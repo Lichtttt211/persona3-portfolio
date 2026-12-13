@@ -1,0 +1,2207 @@
+/* ==========================================================================
+   CAHYA'S _PERSONA — Pure Persona 3 Reload Graphic System (Zero AI Slop)
+   Modeled directly on Atlus Persona 3 Reload Pause / Status / Quest / Equip / Social Link UI
+   Flat razor-sharp geometry · High-contrast editorial ink & white · HiDPI · Mobile native
+   ========================================================================== */
+
+:root {
+  --p3-ink: #040714;
+  --p3-black: #000000;
+  --p3-navy-deep: #070d38;
+  --p3-navy-ledger: #0d134d;
+  --p3-cobalt: #0038d8;
+  --p3-royal: #0052ff;
+  --p3-cyan: #48ecff;
+  --p3-cyan-pale: #8ef5ff;
+  --p3-red: #e60012;
+  --p3-pink: #ff2a85;
+  --p3-white: #ffffff;
+
+  --font-display: 'Anton', Impact, sans-serif;
+  --font-condensed: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --ease-snap: cubic-bezier(0.18, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background: var(--p3-navy-deep);
+  color: var(--p3-white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+.p3-app-root,
+.p3-page-shell,
+.p3r-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.p3-loading-fallback {
+  width: 100%;
+  height: 100%;
+  background: var(--p3-navy-deep);
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(7, 13, 56, 0.7);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--p3-cyan);
+}
+
+/* ==========================================================================
+   HD OCEAN BACKDROP ENGINE (Zero Blurry MP4s)
+   ========================================================================== */
+
+.p3r-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(155deg, #0077ff 0%, #002fb3 46%, #050c3b 100%);
+  pointer-events: none;
+}
+
+.p3r-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-pos, center center);
+  transform: scale(1.025);
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.p3r-bg-video {
+  filter: none;
+}
+
+.p3r-bg-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Giant stark white diagonal canvas used on Resume / Equip screen (matches P3R Equip) */
+.p3r-bg-white-triangle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--p3-white);
+  clip-path: polygon(22% 0, 62% 0, 86% 100%, 2% 100%);
+}
+
+.p3r-bg-watermark {
+  position: absolute;
+  bottom: -26px;
+  left: 24px;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(96px, 16vw, 240px);
+  line-height: 0.82;
+  letter-spacing: 6px;
+  color: rgba(255, 255, 255, 0.08);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.p3r-bg--resume .p3r-bg-watermark {
+  color: rgba(8, 16, 60, 0.08);
+  left: 30%;
+}
+
+.p3r-bg-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+}
+
+/* ==========================================================================
+   MINIMAL FLAT TOP-RIGHT HUD (BGM: Color Your Night + ID/EN)
+   ========================================================================== */
+
+.p3r-yt-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  top: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.p3r-hud-top {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 900;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.p3r-lang-btn {
+  height: 32px;
+  padding: 0 10px;
+  background: var(--p3-black);
+  border: 1.5px solid var(--p3-white);
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.p3r-lang-btn i {
+  font-style: normal;
+  opacity: 0.35;
+}
+
+.p3r-lang-btn .on {
+  color: var(--p3-cyan);
+}
+
+.p3r-bgm-bar {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--p3-black);
+  border: 1.5px solid var(--p3-white);
+}
+
+.p3r-bgm-bar.playing {
+  border-color: var(--p3-cyan);
+}
+
+.p3r-bgm-trigger {
+  width: 30px;
+  height: 100%;
+  border: none;
+  background: var(--p3-red);
+  color: var(--p3-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.p3r-bgm-trigger:hover {
+  background: var(--p3-pink);
+}
+
+.p3r-bgm-track {
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--p3-white);
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.p3r-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.p3r-eq i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.p3r-eq.on i {
+  background: var(--p3-cyan);
+  animation: p3rEq 0.65s ease-in-out infinite alternate;
+}
+.p3r-eq.on i:nth-child(2) { animation-delay: 0.18s; }
+.p3r-eq.on i:nth-child(3) { animation-delay: 0.32s; }
+
+@keyframes p3rEq {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.p3r-bgm-name {
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.p3r-bgm-mute {
+  width: 30px;
+  height: 100%;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--p3-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.p3r-bgm-mute:hover {
+  color: var(--p3-cyan);
+}
+
+.p3r-bgm-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 264px;
+  padding: 14px;
+  background: var(--p3-black);
+  border: 2px solid var(--p3-white);
+  border-top: 4px solid var(--p3-pink);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.p3r-bgm-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p3r-bgm-panel-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 0.6px;
+}
+
+.p3r-bgm-panel-sub {
+  font-size: 11px;
+  color: var(--p3-cyan);
+  margin-top: 2px;
+}
+
+.p3r-bgm-yt {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  background: var(--p3-red);
+  color: var(--p3-white);
+  text-decoration: none;
+  font-family: var(--font-condensed);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.p3r-bgm-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--p3-cyan);
+}
+
+.p3r-bgm-vol-row input {
+  flex: 1;
+  accent-color: var(--p3-cyan);
+}
+
+.p3r-bgm-panel-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p3r-bgm-sfx-btn,
+.p3r-bgm-close-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1.2px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.p3r-bgm-sfx-btn.on {
+  border-color: var(--p3-cyan);
+  color: var(--p3-cyan);
+}
+
+/* ==========================================================================
+   HOME MENU — EXACT ATLUS PERSONA 3 RELOAD PAUSE MENU
+   ========================================================================== */
+
+.p3r-home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Giant monochrome vertical typography bleeding along far-left edge (matches v1_01.jpg) */
+.p3r-left-edge-type {
+  position: fixed;
+  left: -18px;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.p3r-left-edge-type span {
+  font-family: var(--font-display);
+  font-size: clamp(120px, 16vh, 210px);
+  line-height: 0.8;
+  letter-spacing: 4px;
+  color: rgba(0, 0, 0, 0.86);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* Top-Left Authentic Stark White Wallet-Style Box (mirrors ¥47,407 / current wallet) */
+.p3r-wallet-box {
+  position: fixed;
+  top: 26px;
+  left: 72px;
+  z-index: 25;
+  background: var(--p3-white);
+  border: 1.5px solid var(--p3-black);
+  padding: 7px 18px 6px 14px;
+  min-width: 184px;
+  color: var(--p3-black);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.36s var(--ease-snap), transform 0.36s var(--ease-snap);
+}
+
+.p3r-wallet-box.mounted {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.p3r-wallet-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1;
+}
+
+.p3r-wallet-prefix {
+  font-family: var(--font-condensed);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--p3-black);
+}
+
+.p3r-wallet-num {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  color: var(--p3-black);
+}
+
+.p3r-wallet-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: rgba(0, 0, 0, 0.78);
+}
+
+/* Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */
+.p3r-menu-stage {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: clamp(60px, 12vw, 180px);
+}
+
+.p3r-menu-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.p3r-menu-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: -12px;
+  margin-left: var(--item-x, 0px);
+  opacity: 0;
+  transform: translate3d(38px, 0, 0);
+  transition: opacity 0.34s var(--ease-snap), transform 0.34s var(--ease-snap);
+  transition-delay: var(--item-delay, 0ms);
+}
+
+.p3r-menu-item:first-child {
+  margin-top: 0;
+}
+
+.p3r-menu-item.mounted {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.p3r-menu-rotator {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 26px 2px 14px;
+  transform: rotate(var(--item-rot, -10deg));
+  transition: transform 0.22s var(--ease-snap);
+  isolation: isolate;
+}
+
+.p3r-menu-item.active .p3r-menu-rotator {
+  transform: rotate(var(--item-rot, -10deg)) scale(1.09);
+}
+
+/* Hot-Pink Outer Slash Edge (matches v1_01.jpg SKILL & v1_07.jpg CALENDAR) */
+.p3r-menu-shard-pink {
+  position: absolute;
+  inset: -4px -28px -8px -12px;
+  background: var(--p3-pink);
+  clip-path: polygon(0 64%, 100% 0, 88% 100%, 0 92%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.p3r-menu-shard-pink.pop {
+  animation: p3rShardPop 0.26s var(--ease-pop) forwards;
+}
+
+@keyframes p3rShardPop {
+  0% { transform: scaleX(0) translateY(3px); }
+  60% { transform: scaleX(1.08) translateY(3px); }
+  100% { transform: scaleX(1) translateY(3px); }
+}
+
+/* Stark White Diagonal Shard Cutting Behind Lower-Right of Active Word */
+.p3r-menu-shard-white {
+  position: absolute;
+  inset: -4px -22px -6px -10px;
+  background: var(--p3-white);
+  clip-path: polygon(0 66%, 100% 2%, 86% 96%, 0 88%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.2s var(--ease-snap);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.p3r-menu-item.active .p3r-menu-shard-white {
+  transform: scaleX(1);
+}
+
+.p3r-menu-text-wrap {
+  position: relative;
+  z-index: 3;
+  display: block;
+}
+
+.p3r-menu-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  letter-spacing: 1px;
+  line-height: 0.9;
+  white-space: nowrap;
+  display: block;
+  user-select: none;
+  padding-right: 6px;
+}
+
+.p3r-menu-item--lg .p3r-menu-text { font-size: clamp(50px, 6.2vw, 82px); }
+.p3r-menu-item--md .p3r-menu-text { font-size: clamp(44px, 5.4vw, 72px); }
+.p3r-menu-item--sm .p3r-menu-text { font-size: clamp(36px, 4.5vw, 58px); }
+
+/* Inactive: Electric P3R Cyan | Active Base (upper-left protruding): Pure Black */
+.p3r-menu-text--base {
+  color: var(--p3-cyan);
+  text-shadow: 0 3px 0 rgba(0, 20, 96, 0.35);
+  transition: color 0.1s ease;
+}
+
+.p3r-menu-item:hover:not(.active) .p3r-menu-text--base {
+  color: #9ff8ff;
+}
+
+.p3r-menu-item.active .p3r-menu-text--base {
+  color: var(--p3-black);
+  text-shadow: none;
+}
+
+/* Active Overlay Clipped to Exact Same Diagonal White Shard: Pure Scarlet Red */
+.p3r-menu-text--red {
+  position: absolute;
+  inset: 0;
+  color: var(--p3-red);
+  clip-path: polygon(0 64%, 100% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.p3r-menu-item.active .p3r-menu-text--red {
+  opacity: 1;
+}
+
+/* Bottom-Right Authentic Persona 3 Reload Command Guide */
+.p3r-command-guide {
+  position: fixed;
+  right: 26px;
+  bottom: 22px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  opacity: 0;
+  transition: opacity 0.4s ease 0.25s;
+}
+
+.p3r-command-guide.mounted {
+  opacity: 1;
+}
+
+.p3r-guide-desc {
+  font-size: 20px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.2px;
+  color: var(--p3-white);
+  text-shadow: 0 2px 10px rgba(0, 10, 48, 0.8);
+}
+
+.p3r-guide-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  width: 240px;
+}
+
+.p3r-guide-rule span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--p3-white);
+}
+
+.p3r-guide-rule i {
+  flex: 1;
+  height: 1.5px;
+  background: var(--p3-white);
+  display: block;
+}
+
+.p3r-guide-keys {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.p3r-guide-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p3r-guide-keys b {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--p3-white);
+  background: var(--p3-black);
+  color: var(--p3-white);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   SHARED SUBPAGE L/R BUMPERS & BOTTOM-RIGHT FOOTER GUIDE
+   ========================================================================== */
+
+.p3r-lr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: transform 0.15s ease;
+}
+
+.p3r-lr-btn:hover {
+  transform: scale(1.08);
+}
+
+.p3r-lr-arrow {
+  font-size: 14px;
+  color: var(--p3-red);
+  text-shadow: 0 0 0 var(--p3-white);
+}
+
+.p3r-lr-letter {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 32px;
+  line-height: 0.9;
+  color: var(--p3-white);
+  -webkit-text-stroke: 2px var(--p3-black);
+}
+
+.p3r-lr-btn.dark .p3r-lr-letter {
+  color: var(--p3-white);
+  -webkit-text-stroke: 2px var(--p3-black);
+}
+
+.p3r-sub-guide {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.p3r-sub-guide-btn {
+  border: none;
+  background: transparent;
+  color: var(--p3-white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+.p3r-sub-guide-btn:hover {
+  color: var(--p3-cyan);
+}
+
+.p3r-sub-guide-btn b {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 2px solid var(--p3-white);
+  background: var(--p3-black);
+  color: var(--p3-white);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p3r-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--p3-black);
+  border: 2px solid var(--p3-white);
+  color: var(--p3-white);
+  text-decoration: none;
+  font-family: var(--font-condensed);
+  font-size: 16px;
+  letter-spacing: 1.4px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.p3r-action-link:hover {
+  background: var(--p3-red);
+  border-color: var(--p3-white);
+}
+
+/* ==========================================================================
+   STATUS / ABOUT PAGE (Direct Match to P3R Status Screen v1_04.jpg)
+   ========================================================================== */
+
+.p3r-status-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.p3r-status-ribbon {
+  position: relative;
+  z-index: 20;
+  margin-top: 26px;
+  margin-left: -40px;
+  width: 78%;
+  background: var(--p3-white);
+  border-top: 3px solid var(--p3-red);
+  border-bottom: 10px solid var(--p3-cobalt);
+  transform: rotate(-4.5deg);
+  padding: 14px 48px 14px 76px;
+  color: var(--p3-black);
+  box-shadow: 0 12px 0 rgba(4, 10, 44, 0.4);
+  flex-shrink: 0;
+}
+
+.p3r-status-ribbon-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.p3r-status-ribbon-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.p3r-status-owner {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--p3-cobalt);
+}
+
+.p3r-status-arcana-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.p3r-status-arcana-ghost {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 34px);
+  color: rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+.p3r-status-archetype {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(26px, 2.8vw, 40px);
+  line-height: 1;
+  color: var(--p3-black);
+}
+
+.p3r-status-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.p3r-status-metrics em {
+  font-style: italic;
+  font-size: 12px;
+  color: #4a5472;
+  margin-right: 3px;
+}
+
+.p3r-status-metrics b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--p3-black);
+}
+
+.p3r-status-major-inline {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #273257;
+}
+
+.p3r-status-main {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 1.35fr) minmax(300px, 0.9fr);
+  gap: 28px;
+  padding: 28px 40px 58px 40px;
+  align-items: end;
+}
+
+/* Solid Flat Navy Skill/Dossier Box (mirrors bottom-left dark navy box in v1_04.jpg) */
+.p3r-status-dossier {
+  background: var(--p3-navy-deep);
+  border-top: 4px solid var(--p3-cobalt);
+  border-left: 4px solid var(--p3-cyan);
+  padding: 18px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 100%;
+  overflow-y: auto;
+  animation: p3rEnter 0.25s var(--ease-snap) both;
+}
+
+@keyframes p3rEnter {
+  from { opacity: 0; transform: translate3d(20px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.p3r-status-dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(72, 236, 255, 0.28);
+}
+
+.p3r-arcana-thumb {
+  border: 1.5px solid var(--p3-white);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.p3r-status-dossier-kicker {
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--p3-cyan);
+}
+
+.p3r-status-dossier-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.1;
+}
+
+.p3r-status-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.p3r-status-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--p3-white);
+}
+
+.p3r-status-line-num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--p3-cyan);
+  min-width: 22px;
+}
+
+.p3r-status-switcher {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.p3r-status-tab {
+  flex: 1;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--p3-cyan);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1.4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.p3r-status-tab.active {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  border-top: 3px solid var(--p3-pink);
+}
+
+.p3r-status-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.p3r-cutin-box {
+  position: relative;
+  height: clamp(200px, 31vh, 290px);
+  background: var(--p3-navy-deep);
+  border: 2px solid var(--p3-white);
+  box-shadow: 8px 8px 0 var(--p3-cobalt);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p3r-cutin-box.is-photo {
+  background: linear-gradient(150deg, #0b2c88 0%, #06103a 100%);
+  padding: 12px 12px 42px;
+}
+
+.p3r-cutin-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.p3r-cutin-box.is-photo .p3r-cutin-img {
+  object-fit: contain;
+}
+
+.p3r-cutin-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 12px;
+  background: var(--p3-black);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1.8px;
+}
+
+/* Authentic Slanted Cyan Parameter Bars (mirrors St/Ma/En/Ag/Lu in v1_04.jpg) */
+.p3r-stat-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transform: rotate(-5deg);
+  padding: 6px 10px 8px 0;
+}
+
+.p3r-stat-row {
+  display: grid;
+  grid-template-columns: 44px 36px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.p3r-stat-code {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--p3-cyan);
+  text-shadow: 2px 2px 0 var(--p3-black);
+}
+
+.p3r-stat-val {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--p3-white);
+  text-align: right;
+  text-shadow: 2px 2px 0 var(--p3-black);
+}
+
+.p3r-stat-track {
+  height: 11px;
+  background: rgba(5, 10, 32, 0.85);
+  border-bottom: 2px solid rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+
+.p3r-stat-fill {
+  height: 100%;
+  background: var(--p3-cyan);
+  transition: width 0.35s var(--ease-snap);
+}
+
+/* ==========================================================================
+   QUEST LEDGER LAYOUT — WORKS & AWARDS (Direct Match to v1_05.jpg)
+   ========================================================================== */
+
+.p3r-quest-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.p3r-quest-layout {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(460px, 1.18fr) minmax(360px, 0.95fr);
+  gap: 28px;
+  padding: 58px 34px 56px 34px;
+  align-items: stretch;
+}
+
+.p3r-quest-layout--certs {
+  grid-template-columns: minmax(520px, 1.38fr) minmax(240px, 0.62fr);
+}
+
+/* Giant Midnight-Navy Ledger Slab (mirrors Quest slab in v1_05.jpg) */
+.p3r-quest-slab {
+  position: relative;
+  background: var(--p3-navy-ledger);
+  border-top: 6px solid var(--p3-cobalt);
+  border-left: 6px solid var(--p3-white);
+  padding: 18px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  box-shadow: 12px 12px 0 rgba(0, 8, 42, 0.55);
+}
+
+.p3r-quest-watermark {
+  position: absolute;
+  top: -36px;
+  left: 16px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 56px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  user-select: none;
+}
+
+.p3r-quest-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.p3r-quest-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.p3r-quest-tab {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-style: italic;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.p3r-quest-tab:hover {
+  color: var(--p3-cyan);
+}
+
+.p3r-quest-tab.active {
+  background: var(--p3-white);
+  color: var(--p3-black);
+}
+
+.p3r-ledger-cols {
+  display: grid;
+  grid-template-columns: 38px 1fr 78px 116px;
+  gap: 10px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  color: rgba(142, 245, 255, 0.72);
+  border-bottom: 1px solid rgba(142, 245, 255, 0.22);
+}
+
+.p3r-ledger-cols .col-year,
+.p3r-ledger-cols .col-status {
+  text-align: center;
+}
+
+.p3r-ledger-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.p3r-ledger-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--p3-cyan-pale);
+  display: grid;
+  grid-template-columns: 38px 1fr 78px 116px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  border-top: 3px solid transparent;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.p3r-ledger-row:hover:not(.active) {
+  background: rgba(72, 236, 255, 0.1);
+}
+
+/* Exact P3R Active Ledger Row: Pure Stark White + Hot-Pink Top Stripe */
+.p3r-ledger-row.active {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  border-top: 3px solid var(--p3-pink);
+}
+
+.p3r-ledger-row .row-no {
+  font-style: italic;
+  font-weight: 700;
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.p3r-ledger-row .row-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p3r-ledger-row .row-year {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.p3r-ledger-row .row-pill {
+  background: var(--p3-cyan);
+  color: var(--p3-black);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  padding: 3px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p3r-ledger-row.active .row-pill {
+  background: var(--p3-black);
+  color: var(--p3-white);
+}
+
+.p3r-ledger-task {
+  padding-top: 10px;
+  border-top: 1px solid rgba(142, 245, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.p3r-ledger-task--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.p3r-ledger-task-label {
+  font-size: 17px;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--p3-cyan);
+}
+
+.p3r-ledger-task-text {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--p3-white);
+}
+
+/* Right HD Project Preview Monitor */
+.p3r-quest-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.p3r-work-monitor {
+  background: var(--p3-navy-deep);
+  border: 2px solid var(--p3-white);
+  border-top: 5px solid var(--p3-pink);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  animation: p3rEnter 0.22s var(--ease-snap) both;
+}
+
+.p3r-work-screen-wrap {
+  position: relative;
+  height: clamp(190px, 31vh, 290px);
+  background: var(--p3-black);
+  border-bottom: 2px solid var(--p3-cobalt);
+  flex-shrink: 0;
+}
+
+.p3r-work-screen-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.p3r-work-screen-img.contain {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.p3r-img-switch {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--p3-black);
+  border: 1.5px solid var(--p3-white);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.p3r-img-switch:hover {
+  background: var(--p3-red);
+}
+
+.p3r-work-meta-box {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.p3r-work-meta-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.p3r-work-meta-cat {
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--p3-cyan);
+}
+
+.p3r-work-meta-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.08;
+}
+
+.p3r-work-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p3r-work-bullets li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 13px;
+  line-height: 1.46;
+  color: rgba(242, 250, 255, 0.94);
+}
+
+.p3r-work-bullets li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--p3-cyan);
+  font-weight: 800;
+}
+
+.p3r-work-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p3r-work-stack span {
+  padding: 2px 9px;
+  background: var(--p3-cobalt);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.p3r-archive-focus {
+  background: var(--p3-navy-deep);
+  border: 2px solid var(--p3-white);
+  border-top: 5px solid var(--p3-pink);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.p3r-archive-focus-kicker {
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--p3-cyan);
+}
+
+.p3r-archive-focus-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 32px;
+  line-height: 1.05;
+}
+
+.p3r-archive-focus-meta {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p3-cyan-pale);
+}
+
+.p3r-archive-focus-desc {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Certs Side Arcana Plate */
+.p3r-cert-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.p3r-cert-arcana-img {
+  width: min(220px, 100%);
+  height: auto;
+  border: 2px solid var(--p3-white);
+  box-shadow: 10px 10px 0 var(--p3-navy-deep);
+}
+
+.p3r-cert-side-note {
+  width: 100%;
+  background: var(--p3-black);
+  border-top: 3px solid var(--p3-cyan);
+  padding: 12px 14px;
+}
+
+.p3r-cert-side-tag {
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--p3-cyan);
+}
+
+.p3r-cert-side-note p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   RESUME / EQUIP ROSTER SCREEN (Direct Match to v1_09.jpg)
+   ========================================================================== */
+
+.p3r-equip-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.p3r-equip-layout {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(270px, 340px) minmax(420px, 640px);
+  gap: 44px;
+  padding: 62px 40px 56px 0;
+  align-items: center;
+}
+
+/* Flat Jet-Black Horizontal Roster Strips (matches Makoto/SEES left column in v1_09.jpg) */
+.p3r-equip-roster {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.p3r-equip-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 62px;
+  padding: 0 22px 0 18px;
+  border: none;
+  background: var(--p3-black);
+  color: var(--p3-white);
+  cursor: pointer;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  transition: transform 0.16s var(--ease-snap), background 0.15s ease, color 0.15s ease;
+}
+
+.p3r-equip-strip:hover:not(.active) {
+  transform: translateX(6px);
+}
+
+/* Active Roster Strip: Pure Stark White + Crisp Red Top Edge (matches Shinjiro active bar in v1_09.jpg) */
+.p3r-equip-strip.active {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  border-top: 3px solid var(--p3-red);
+  transform: translateX(12px);
+}
+
+.p3r-equip-stamp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1;
+  transform: rotate(-18deg);
+  color: var(--p3-white);
+  min-width: 56px;
+  text-align: center;
+  z-index: 2;
+}
+
+.p3r-equip-strip.active .p3r-equip-stamp {
+  color: var(--p3-black);
+}
+
+.p3r-equip-slash {
+  width: 24px;
+  height: 100%;
+  background: var(--strip-accent, var(--p3-cobalt));
+  transform: skewX(-24deg);
+  margin: 0 14px 0 4px;
+  flex-shrink: 0;
+}
+
+.p3r-equip-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 26px;
+  letter-spacing: 1px;
+}
+
+.p3r-equip-linkedin {
+  margin-top: 14px;
+  margin-left: 18px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--p3-cobalt);
+  border: 2px solid var(--p3-white);
+  color: var(--p3-white);
+  text-decoration: none;
+  font-family: var(--font-condensed);
+  font-size: 16px;
+  letter-spacing: 1.5px;
+}
+
+.p3r-equip-linkedin:hover {
+  background: var(--p3-red);
+}
+
+/* Center-Right Editorial Sheet Directly Over Giant White Diagonal Field (mirrors Equip list in v1_09.jpg) */
+.p3r-equip-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 12px 16px;
+  color: var(--p3-black);
+  animation: p3rEnter 0.22s var(--ease-snap) both;
+}
+
+.p3r-equip-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--p3-black);
+}
+
+.p3r-equip-pill-label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(22px, 2.3vw, 30px);
+  color: var(--p3-black);
+}
+
+.p3r-equip-progress {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--p3-navy-deep);
+  color: var(--p3-cyan);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1.2px;
+}
+
+.p3r-equip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.p3r-equip-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--p3-black);
+}
+
+.p3r-equip-item.clickable:hover .p3r-equip-item-text {
+  color: var(--p3-red);
+  text-decoration: underline;
+}
+
+/* Navy Rounded Pill Category Tag (exact match to Weapon / Armor / Accessory pills in v1_09.jpg) */
+.p3r-equip-item-pill {
+  align-self: flex-start;
+  padding: 1px 14px;
+  border-radius: 999px;
+  background: var(--p3-navy-deep);
+  color: var(--p3-cyan-pale);
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.4px;
+}
+
+.p3r-equip-item-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0 3px 4px;
+}
+
+.p3r-equip-item-idx {
+  padding: 1px 8px;
+  background: var(--p3-cobalt);
+  color: var(--p3-white);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 14px;
+}
+
+.p3r-equip-item-text {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--p3-black);
+}
+
+.p3r-equip-item-arrow {
+  color: var(--p3-red);
+  flex-shrink: 0;
+}
+
+.p3r-equip-notes {
+  margin-top: 4px;
+  padding: 12px 14px;
+  background: var(--p3-navy-deep);
+  color: var(--p3-white);
+  border-left: 4px solid var(--p3-red);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p3r-equip-notes p {
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+
+/* ==========================================================================
+   SOCIAL LINK SCREEN (Direct Match to v1_06.jpg)
+   ========================================================================== */
+
+.p3r-slink-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.p3r-slink-layout {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(420px, 1.15fr) minmax(300px, 0.85fr);
+  gap: 32px;
+  padding: 46px 40px 56px 36px;
+  align-items: center;
+}
+
+.p3r-slink-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.p3r-slink-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p3r-slink-giant {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 0.9;
+  color: var(--p3-white);
+  text-shadow: 3px 3px 0 rgba(0, 14, 72, 0.55);
+}
+
+/* Exact Black & White Slanted Arcana/Rank Plate (mirrors Hermit RANK 5 in v1_06.jpg) */
+.p3r-rank-plate {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  box-shadow: 0 8px 0 var(--p3-cobalt);
+  animation: p3rEnter 0.22s var(--ease-snap) both;
+}
+
+.p3r-rank-plate-top {
+  background: var(--p3-black);
+  color: var(--p3-white);
+  padding: 6px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.p3r-rank-plate-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 32px 14px 18px;
+}
+
+.p3r-arcana-black-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  background: var(--p3-black);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 13px;
+  letter-spacing: 1.4px;
+  transform: skewX(-12deg);
+}
+
+.p3r-rank-plate-name {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1;
+}
+
+.p3r-rank-stars {
+  margin-top: 6px;
+  display: flex;
+  gap: 3px;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.2);
+}
+
+.p3r-rank-stars .filled {
+  color: var(--p3-black);
+}
+
+.p3r-rank-plate-right {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.p3r-rank-word {
+  font-family: var(--font-condensed);
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.p3r-rank-big {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 0.85;
+}
+
+.p3r-slink-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p3r-slink-tab {
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: var(--p3-navy-deep);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 1.2px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.p3r-slink-tab.active {
+  background: var(--p3-white);
+  border-color: var(--p3-white);
+  color: var(--p3-black);
+}
+
+.p3r-slink-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p3r-slink-row {
+  width: 100%;
+  border: none;
+  background: var(--p3-navy-deep);
+  border-left: 4px solid var(--p3-cyan);
+  color: var(--p3-white);
+  text-decoration: none;
+  text-align: left;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.p3r-slink-row:hover {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  border-left-color: var(--p3-red);
+}
+
+.p3r-slink-row-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.p3r-slink-row-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  background: var(--p3-black);
+  color: var(--p3-cyan);
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* Bottom-Right Authentic P3R Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */
+.p3r-slink-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  padding-bottom: 24px;
+}
+
+.p3r-dialogue-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.p3r-dialogue-nameplate {
+  position: relative;
+  z-index: 2;
+  margin-left: 22px;
+  margin-bottom: -14px;
+  padding: 3px 22px;
+  background: var(--p3-royal);
+  color: var(--p3-cyan);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  letter-spacing: 1px;
+  transform: skewX(-14deg);
+}
+
+.p3r-dialogue-card {
+  width: 100%;
+  background: var(--p3-navy-deep);
+  padding: 26px 24px 20px;
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.p3r-dialogue-text {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--p3-white);
+}
+
+/* ==========================================================================
+   MOBILE BOTTOM DOCK (Hidden on Desktop)
+   ========================================================================== */
+
+.p3r-mobile-dock {
+  display: none;
+}
+
+/* ==========================================================================
+   MOBILE OPTIMIZATION (<= 880px) — CRISP, NATIVE SCROLL, ZERO SCALE BLUR
+   ========================================================================== */
+
+@media (max-width: 880px) {
+  .p3r-bg-art {
+    object-position: var(--art-pos-mobile, center center);
+  }
+
+  .p3r-bg-white-triangle {
+    display: none;
+  }
+
+  /* Flat dark top scrim so fixed top HUD stays crystal clear during mobile scroll */
+  .p3-app-root::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    z-index: 840;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(4, 9, 36, 0.96) 0%, rgba(4, 9, 36, 0.72) 72%, rgba(4, 9, 36, 0) 100%);
+  }
+
+  .p3r-hud-top {
+    top: 8px;
+    right: 10px;
+  }
+
+  .p3r-lang-btn,
+  .p3r-bgm-bar {
+    height: 30px;
+  }
+
+  .p3r-bgm-name {
+    font-size: 13px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Home Menu Mobile */
+  .p3r-left-edge-type {
+    display: none;
+  }
+
+  .p3r-wallet-box {
+    top: 52px;
+    left: 14px;
+    min-width: 156px;
+    padding: 5px 12px;
+  }
+
+  .p3r-wallet-num {
+    font-size: 21px;
+  }
+
+  .p3r-menu-stage {
+    padding: 90px 14px calc(76px + env(safe-area-inset-bottom)) 14px;
+    justify-content: flex-end;
+    padding-right: 26px;
+  }
+
+  .p3r-menu-item {
+    margin-top: -2px;
+    margin-left: 0;
+  }
+
+  .p3r-menu-item--lg .p3r-menu-text { font-size: clamp(38px, 11vw, 50px); }
+  .p3r-menu-item--md .p3r-menu-text { font-size: clamp(34px, 10vw, 44px); }
+  .p3r-menu-item--sm .p3r-menu-text { font-size: clamp(28px, 8.5vw, 38px); }
+
+  .p3r-command-guide {
+    right: 14px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .p3r-guide-desc {
+    font-size: 14px;
+  }
+
+  .p3r-guide-rule {
+    width: 170px;
+  }
+
+  .p3r-guide-keys {
+    display: none;
+  }
+
+  .p3r-sub-guide {
+    display: none;
+  }
+
+  /* Subpages Mobile Native Vertical Flow */
+  .p3r-status-screen,
+  .p3r-quest-screen,
+  .p3r-equip-screen,
+  .p3r-slink-screen {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  .p3r-status-ribbon {
+    margin-top: 52px;
+    margin-left: 0;
+    width: 100%;
+    transform: none;
+    padding: 12px 14px;
+  }
+
+  .p3r-status-arcana-ghost {
+    display: none;
+  }
+
+  .p3r-status-main {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 24px;
+    gap: 16px;
+    flex: none;
+  }
+
+  .p3r-stat-bars {
+    transform: none;
+    padding: 8px 12px;
+    background: var(--p3-navy-deep);
+  }
+
+  .p3r-quest-layout,
+  .p3r-quest-layout--certs {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 56px 12px 24px;
+    gap: 16px;
+    flex: none;
+  }
+
+  .p3r-quest-watermark {
+    display: none;
+  }
+
+  .p3r-ledger-cols,
+  .p3r-ledger-row {
+    grid-template-columns: 30px 1fr 86px;
+  }
+
+  .p3r-ledger-cols .col-year,
+  .p3r-ledger-row .row-year {
+    display: none;
+  }
+
+  .p3r-ledger-rows {
+    overflow-y: visible;
+  }
+
+  .p3r-work-screen-wrap {
+    height: 205px;
+  }
+
+  .p3r-work-meta-head {
+    flex-direction: column;
+  }
+
+  .p3r-equip-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 56px 12px 24px;
+    gap: 16px;
+    flex: none;
+  }
+
+  .p3r-equip-sheet {
+    background: var(--p3-white);
+    padding: 16px 14px;
+  }
+
+  .p3r-slink-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 56px 12px 24px;
+    gap: 20px;
+    flex: none;
+  }
+
+  .p3r-slink-left {
+    overflow-y: visible;
+  }
+
+  .p3r-slink-right {
+    width: 100%;
+    padding-bottom: 0;
+  }
+
+  /* Flat Razor-Sharp Mobile Bottom Dock */
+  .p3r-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 880;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--p3-black);
+    border-top: 2px solid var(--p3-cyan);
+    padding: 5px 2px calc(5px + env(safe-area-inset-bottom));
+  }
+
+  .p3r-mobile-tab {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.62);
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: var(--font-condensed);
+    font-size: 11px;
+    letter-spacing: 0.9px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .p3r-mobile-tab.active {
+    color: var(--p3-white);
+  }
+
+  .p3r-mobile-tab.active::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    width: 26px;
+    height: 3px;
+    background: var(--p3-pink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

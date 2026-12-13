@@ -1,0 +1,326 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Image as ImageIcon } from 'lucide-react';
+import P3Backdrop from '../components/P3Backdrop';
+import { ARCHIVE_ENTRIES, FEATURED_WORKS } from '../data/cahyaPortfolio';
+import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
+import { assetUrl } from '../utils/asset';
+
+const FILTERS = [
+  { id: 'all', label: { en: 'All Works', id: 'Semua' } },
+  { id: 'software-ai', label: { en: 'Software & AI', id: 'Software & AI' } },
+  { id: 'research', label: { en: 'Research', id: 'Riset' } },
+  { id: 'creative', label: { en: 'Creative', id: 'Kreatif' } },
+  { id: 'archive', label: { en: 'Archive', id: 'Arsip' } },
+];
+
+export default function WorksPage({ locale }) {
+  const navigate = useNavigate();
+  const [filterIdx, setFilterIdx] = useState(0);
+  const [selectedId, setSelectedId] = useState(FEATURED_WORKS[0].id);
+  const [archiveIdx, setArchiveIdx] = useState(0);
+  const [showAltImg, setShowAltImg] = useState(false);
+
+  const filter = FILTERS[filterIdx].id;
+
+  const visibleWorks = useMemo(() => {
+    if (filter === 'all') return FEATURED_WORKS;
+    if (filter === 'archive') return [];
+    return FEATURED_WORKS.filter((w) => w.category === filter);
+  }, [filter]);
+
+  const selectedWork = useMemo(() => {
+    return visibleWorks.find((w) => w.id === selectedId) || visibleWorks[0] || FEATURED_WORKS[0];
+  }, [visibleWorks, selectedId]);
+
+  const switchFilter = (nextIdx) => {
+    const idx = (nextIdx + FILTERS.length) % FILTERS.length;
+    playTabSfx();
+    setFilterIdx(idx);
+    const nextFilter = FILTERS[idx].id;
+    if (nextFilter !== 'archive') {
+      const first =
+        nextFilter === 'all'
+          ? FEATURED_WORKS[0]
+          : FEATURED_WORKS.find((w) => w.category === nextFilter);
+      if (first) setSelectedId(first.id);
+    }
+  };
+
+  useEffect(() => {
+    setShowAltImg(false);
+  }, [selectedWork?.id]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' || e.key === 'Backspace') {
+        playBackSfx();
+        navigate('/');
+      } else if (e.key === 'ArrowLeft') {
+        switchFilter(filterIdx - 1);
+      } else if (e.key === 'ArrowRight') {
+        switchFilter(filterIdx + 1);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filter === 'archive') {
+          playHoverSfx();
+          setArchiveIdx((i) => (i + 1) % ARCHIVE_ENTRIES.length);
+        } else if (visibleWorks.length > 0) {
+          const cur = visibleWorks.findIndex((w) => w.id === selectedWork.id);
+          playHoverSfx();
+          setSelectedId(visibleWorks[(cur + 1) % visibleWorks.length].id);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filter === 'archive') {
+          playHoverSfx();
+          setArchiveIdx((i) => (i - 1 + ARCHIVE_ENTRIES.length) % ARCHIVE_ENTRIES.length);
+        } else if (visibleWorks.length > 0) {
+          const cur = visibleWorks.findIndex((w) => w.id === selectedWork.id);
+          playHoverSfx();
+          setSelectedId(visibleWorks[(cur - 1 + visibleWorks.length) % visibleWorks.length].id);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filter, filterIdx, navigate, selectedWork, visibleWorks]);
+
+  const activeImage =
+    showAltImg && selectedWork?.secondaryImage ? selectedWork.secondaryImage : selectedWork?.image;
+
+  const selectedArchive = ARCHIVE_ENTRIES[archiveIdx] || ARCHIVE_ENTRIES[0];
+
+  return (
+    <section className="p3r-screen p3r-quest-screen" aria-label="Works Ledger">
+      <P3Backdrop variant="works" />
+
+      <div className="p3r-quest-layout">
+        {/* Left Authentic P3R Tilted Midnight-Navy Quest Ledger Slab */}
+        <div className="p3r-quest-slab">
+          <div className="p3r-quest-watermark" aria-hidden="true">WORKS</div>
+
+          {/* L / R Category Capsule Header (mirrors Requests / Missing Persons in real P3R) */}
+          <div className="p3r-quest-tabs-row">
+            <button
+              type="button"
+              className="p3r-lr-btn"
+              onClick={() => switchFilter(filterIdx - 1)}
+              aria-label="Previous category"
+            >
+              <span className="p3r-lr-arrow">◄</span>
+              <span className="p3r-lr-letter">L</span>
+            </button>
+
+            <div className="p3r-quest-tabs" role="tablist">
+              {FILTERS.map((f, idx) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === filterIdx}
+                  className={`p3r-quest-tab${idx === filterIdx ? ' active' : ''}`}
+                  onClick={() => switchFilter(idx)}
+                >
+                  {f.label[locale]}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="p3r-lr-btn"
+              onClick={() => switchFilter(filterIdx + 1)}
+              aria-label="Next category"
+            >
+              <span className="p3r-lr-letter">R</span>
+              <span className="p3r-lr-arrow">►</span>
+            </button>
+          </div>
+
+          {/* Table Column Header */}
+          <div className="p3r-ledger-cols">
+            <span>No.</span>
+            <span>{filter === 'archive' ? 'Archive Entry' : 'Project'}</span>
+            <span className="col-year">Year</span>
+            <span className="col-status">Status</span>
+          </div>
+
+          {/* Ledger Rows (Pure White + Hot-Pink Top Hairline on Active Row) */}
+          <div className="p3r-ledger-rows" role="listbox">
+            {filter === 'archive'
+              ? ARCHIVE_ENTRIES.map((item, idx) => {
+                  const isActive = idx === archiveIdx;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      className={`p3r-ledger-row${isActive ? ' active' : ''}`}
+                      onMouseEnter={() => {
+                        if (!isActive) {
+                          playHoverSfx();
+                          setArchiveIdx(idx);
+                        }
+                      }}
+                      onClick={() => {
+                        playConfirmSfx();
+                        setArchiveIdx(idx);
+                      }}
+                    >
+                      <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="row-title">{item.title}</span>
+                      <span className="row-year">{item.year}</span>
+                      <span className="row-pill">{item.group.toUpperCase()}</span>
+                    </button>
+                  );
+                })
+              : visibleWorks.map((work, idx) => {
+                  const isActive = work.id === selectedWork.id;
+                  return (
+                    <button
+                      key={work.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isActive}
+                      className={`p3r-ledger-row${isActive ? ' active' : ''}`}
+                      onMouseEnter={() => {
+                        if (!isActive) {
+                          playHoverSfx();
+                          setSelectedId(work.id);
+                        }
+                      }}
+                      onClick={() => {
+                        playConfirmSfx();
+                        setSelectedId(work.id);
+                      }}
+                    >
+                      <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="row-title">{work.title}</span>
+                      <span className="row-year">{work.year}</span>
+                      <span className="row-pill">✓ {work.tech[0]}</span>
+                    </button>
+                  );
+                })}
+          </div>
+
+          {/* Authentic P3R Bottom "Task" Summary Block inside Ledger */}
+          <div className="p3r-ledger-task">
+            <div className="p3r-ledger-task-label">
+              {filter === 'archive' ? 'Archive Note' : 'Scope'}
+            </div>
+            <p className="p3r-ledger-task-text">
+              {filter === 'archive'
+                ? selectedArchive.description[locale]
+                : selectedWork.summary[locale]}
+            </p>
+          </div>
+        </div>
+
+        {/* Right Side: Sharp HD Preview Monitor + Tech Specs */}
+        <div className="p3r-quest-preview">
+          {filter === 'archive' ? (
+            <div key={selectedArchive.title} className="p3r-archive-focus">
+              <div className="p3r-archive-focus-kicker">
+                {selectedArchive.year} · {selectedArchive.group.toUpperCase()}
+              </div>
+              <h2 className="p3r-archive-focus-title">{selectedArchive.title}</h2>
+              <div className="p3r-archive-focus-meta">{selectedArchive.meta}</div>
+              <p className="p3r-archive-focus-desc">{selectedArchive.description[locale]}</p>
+              {selectedArchive.url && (
+                <a
+                  href={selectedArchive.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p3r-action-link"
+                >
+                  Open Link <ArrowUpRight size={15} />
+                </a>
+              )}
+            </div>
+          ) : (
+            selectedWork && (
+              <article key={selectedWork.id} className="p3r-work-monitor">
+                <div className="p3r-work-screen-wrap">
+                  <img
+                    src={assetUrl(activeImage)}
+                    alt={selectedWork.title}
+                    className={`p3r-work-screen-img${selectedWork.imageFit === 'contain' ? ' contain' : ''}`}
+                    decoding="async"
+                  />
+                  {selectedWork.secondaryImage && (
+                    <button
+                      type="button"
+                      className="p3r-img-switch"
+                      onClick={() => {
+                        playHoverSfx();
+                        setShowAltImg((v) => !v);
+                      }}
+                    >
+                      <ImageIcon size={13} />
+                      <span>{showAltImg ? '1 / 2' : '2 / 2'}</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="p3r-work-meta-box">
+                  <div className="p3r-work-meta-head">
+                    <div>
+                      <div className="p3r-work-meta-cat">
+                        {selectedWork.categoryLabel[locale]} · {selectedWork.year}
+                      </div>
+                      <h2 className="p3r-work-meta-title">{selectedWork.title}</h2>
+                    </div>
+                    {selectedWork.link && (
+                      <a
+                        href={selectedWork.link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p3r-action-link"
+                      >
+                        {selectedWork.link.label[locale]} <ArrowUpRight size={14} />
+                      </a>
+                    )}
+                  </div>
+
+                  <ul className="p3r-work-bullets">
+                    {(selectedWork.highlights[locale] || selectedWork.highlights.en).map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+
+                  <div className="p3r-work-stack">
+                    {selectedWork.tech.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            )
+          )}
+        </div>
+      </div>
+
+      <footer className="p3r-sub-guide">
+        <button
+          type="button"
+          className="p3r-sub-guide-btn"
+          onClick={() => switchFilter(filterIdx + 1)}
+        >
+          <b>L/R</b> Filter
+        </button>
+        <button
+          type="button"
+          className="p3r-sub-guide-btn"
+          onClick={() => {
+            playBackSfx();
+            navigate('/');
+          }}
+        >
+          <b>⎋</b> Back
+        </button>
+      </footer>
+    </section>
+  );
+}

@@ -1,0 +1,192 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Copy, Check } from 'lucide-react';
+import P3Backdrop from '../components/P3Backdrop';
+import { SOCIAL_CHANNELS } from '../data/cahyaPortfolio';
+import { playBackSfx, playConfirmSfx, playTabSfx } from '../utils/sfx';
+
+const CHANNEL_RANKS = [
+  { rank: 'MAX', stars: 10, arcana: 'THE STAR', note: 'Software engineering, applied AI & creative technology collaborations.' },
+  { rank: '09', stars: 9, arcana: 'THE MAGICIAN', note: 'Source code for SIDIK CV pipeline, Burjo 3D POS, Last Forest Unity 6 & more.' },
+  { rank: '08', stars: 8, arcana: 'THE SUN', note: '2× 1st Place National short film & creative video reels with Team JOS.' },
+  { rank: 'MAX', stars: 10, arcana: 'THE FOOL', note: 'Direct campus & personal email — based in Semarang / Pemalang, Central Java.' },
+];
+
+export default function SocialsPage() {
+  const navigate = useNavigate();
+  const [active, setActive] = useState(0);
+  const [copied, setCopied] = useState(null);
+
+  const step = (delta) => {
+    playTabSfx();
+    setActive((i) => (i + delta + SOCIAL_CHANNELS.length) % SOCIAL_CHANNELS.length);
+  };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' || e.key === 'Backspace') {
+        playBackSfx();
+        navigate('/');
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        step(-1);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        step(1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
+
+  const handleCopy = async (value) => {
+    playConfirmSfx();
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(value);
+      setTimeout(() => setCopied(null), 2200);
+    } catch {
+      window.location.href = `mailto:${value}`;
+    }
+  };
+
+  const current = SOCIAL_CHANNELS[active];
+  const meta = CHANNEL_RANKS[active] || CHANNEL_RANKS[0];
+
+  return (
+    <section className="p3r-screen p3r-slink-screen" aria-label="Social Links">
+      <P3Backdrop variant="socials" />
+
+      <div className="p3r-slink-layout">
+        {/* Top-Left Authentic P3R Social Link Header + Black/White Rank Plate (mirrors v1_06.jpg) */}
+        <div className="p3r-slink-left">
+          <div className="p3r-slink-header">
+            <button type="button" className="p3r-lr-btn" onClick={() => step(-1)} aria-label="Previous channel">
+              <span className="p3r-lr-arrow">◄</span>
+              <span className="p3r-lr-letter">L</span>
+            </button>
+            <h1 className="p3r-slink-giant">SOCIAL LINK</h1>
+            <button type="button" className="p3r-lr-btn" onClick={() => step(1)} aria-label="Next channel">
+              <span className="p3r-lr-letter">R</span>
+              <span className="p3r-lr-arrow">►</span>
+            </button>
+          </div>
+
+          {/* Authentic Black-and-White Slanted Rank Plate */}
+          <div key={`plate-${active}`} className="p3r-rank-plate">
+            <div className="p3r-rank-plate-top">{current.handle}</div>
+            <div className="p3r-rank-plate-body">
+              <div className="p3r-rank-plate-left">
+                <span className="p3r-arcana-black-tag">ARCANA · {meta.arcana}</span>
+                <div className="p3r-rank-plate-name">{current.label}</div>
+                <div className="p3r-rank-stars" aria-label={`Rank ${meta.rank}`}>
+                  {Array.from({ length: 10 }, (_, idx) => (
+                    <span key={idx} className={idx < meta.stars ? 'filled' : ''}>
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="p3r-rank-plate-right">
+                <span className="p3r-rank-word">RANK</span>
+                <span className="p3r-rank-big">{meta.rank}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Channel Quick Tabs */}
+          <div className="p3r-slink-tabs" role="tablist">
+            {SOCIAL_CHANNELS.map((ch, idx) => (
+              <button
+                key={ch.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === active}
+                className={`p3r-slink-tab${idx === active ? ' active' : ''}`}
+                onClick={() => {
+                  playConfirmSfx();
+                  setActive(idx);
+                }}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Direct Links List */}
+          <div className="p3r-slink-actions">
+            {current.links.map((item) => {
+              const isCopied = item.copyValue && copied === item.copyValue;
+              if (item.copyValue) {
+                return (
+                  <button
+                    key={item.text}
+                    type="button"
+                    className="p3r-slink-row"
+                    onClick={() => handleCopy(item.copyValue)}
+                  >
+                    <span className="p3r-slink-row-title">{item.text}</span>
+                    <span className="p3r-slink-row-tag">
+                      {isCopied ? 'COPIED' : 'COPY'}
+                      {isCopied ? <Check size={13} /> : <Copy size={13} />}
+                    </span>
+                  </button>
+                );
+              }
+              const Tag = item.href ? 'a' : 'div';
+              return (
+                <Tag
+                  key={item.text}
+                  href={item.href || undefined}
+                  target={item.href?.startsWith('http') ? '_blank' : undefined}
+                  rel={item.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className={`p3r-slink-row${item.href ? ' linkable' : ''}`}
+                >
+                  <span className="p3r-slink-row-title">{item.text}</span>
+                  <span className="p3r-slink-row-tag">
+                    {item.pillValue}
+                    {item.href && <ArrowUpRight size={13} />}
+                  </span>
+                </Tag>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right Side: Authentic P3R Dark-Navy Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */}
+        <aside className="p3r-slink-right">
+          <div className="p3r-dialogue-wrap">
+            <div className="p3r-dialogue-nameplate">Cahya</div>
+            <div className="p3r-dialogue-card">
+              <p className="p3r-dialogue-text">{meta.note}</p>
+              {current.href && (
+                <a
+                  href={current.href}
+                  target={current.href.startsWith('http') ? '_blank' : undefined}
+                  rel={current.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="p3r-action-link"
+                >
+                  Open {current.label} <ArrowUpRight size={14} />
+                </a>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer className="p3r-sub-guide">
+        <button type="button" className="p3r-sub-guide-btn" onClick={() => step(1)}>
+          <b>L/R</b> Switch Channel
+        </button>
+        <button
+          type="button"
+          className="p3r-sub-guide-btn"
+          onClick={() => {
+            playBackSfx();
+            navigate('/');
+          }}
+        >
+          <b>⎋</b> Back
+        </button>
+      </footer>
+    </section>
+  );
+}
