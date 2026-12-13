@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="Cahya's _persona — Persona 3 Reload HD Interactive Portfolio">
+  <defs>
+    <linearGradient id="p3-ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0077ff"/>
+      <stop offset="42%" stop-color="#0038d8"/>
+      <stop offset="78%" stop-color="#070d38"/>
+      <stop offset="100%" stop-color="#040714"/>
+    </linearGradient>
+
+    <linearGradient id="p3-cyan-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#48ecff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0052ff" stop-opacity="0.15"/>
+    </linearGradient>
+
+    <linearGradient id="p3-slash-white" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#d8f9ff" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <linearGradient id="p3-red-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e60012"/>
+      <stop offset="100%" stop-color="#ff2a85"/>
+    </linearGradient>
+
+    <radialGradient id="p3-moon-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#48ecff" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#0052ff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#040714" stop-opacity="0"/>
+    </radialGradient>
+
+    <clipPath id="frame-clip">
+      <rect x="0" y="0" width="1280" height="380" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame-clip)">
+    <!-- Base Deep Ocean Backdrop -->
+    <rect width="1280" height="380" fill="url(#p3-ocean)"/>
+
+    <!-- Subtle Underwater Caustic Rays -->
+    <g opacity="0.18">
+      <polygon points="120,0 260,0 90,380 -40,380" fill="#48ecff"/>
+      <polygon points="350,0 440,0 290,380 210,380" fill="#8ef5ff"/>
+      <polygon points="620,0 710,0 540,380 460,380" fill="#48ecff"/>
+      <polygon points="910,0 980,0 820,380 760,380" fill="#8ef5ff"/>
+    </g>
+
+    <!-- Giant Signature P3R Diagonal Geometric Panels -->
+    <polygon points="0,0 460,0 315,380 0,380" fill="#040714" opacity="0.52"/>
+    <polygon points="820,0 1280,0 1280,380 655,380" fill="#070d38" opacity="0.72"/>
+    <polygon points="865,0 908,0 743,380 700,380" fill="#48ecff" opacity="0.88"/>
+    <polygon points="916,0 930,0 765,380 751,380" fill="#ffffff" opacity="0.92"/>
+    <polygon points="0,310 1280,255 1280,380 0,380" fill="#040714" opacity="0.62"/>
+
+    <!-- Moon / Dark Hour Celestial Dial (Right Side) -->
+    <circle cx="1068" cy="196" r="158" fill="url(#p3-moon-glow)"/>
+    <circle cx="1068" cy="196" r="100" fill="none" stroke="#48ecff" stroke-width="2" opacity="0.55"/>
+    <circle cx="1068" cy="196" r="86" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="6 8" opacity="0.35"/>
+    <circle cx="1068" cy="196" r="66" fill="#0d134d" stroke="#48ecff" stroke-width="2.5" opacity="0.92"/>
+    <!-- Crescent Moon Icon inside Dial -->
+    <path d="M1077 151 A45 45 0 1 0 1110 226 A35 35 0 1 1 1077 151 Z" fill="#48ecff"/>
+    <circle cx="1093" cy="173" r="4.5" fill="#ffffff"/>
+    <!-- Dial Cardinal Marks -->
+    <g fill="#8ef5ff" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.5" text-anchor="middle" opacity="0.9">
+      <text x="1068" y="88">XII</text>
+      <text x="1182" y="200">III</text>
+      <text x="1068" y="313">VI</text>
+      <text x="953" y="200">IX</text>
+    </g>
+
+    <!-- Floating P3R Shards (Crimson, Pink & Cyan) -->
+    <polygon points="72,62 104,48 88,78" fill="#48ecff" opacity="0.9"/>
+    <polygon points="755,58 785,44 776,76" fill="#e60012"/>
+    <polygon points="688,118 708,108 699,130" fill="#ff2a85"/>
+    <polygon points="815,245 846,232 832,262" fill="#48ecff"/>
+    <polygon points="1188,74 1218,62 1205,90" fill="#e60012"/>
+    <polygon points="1195,274 1218,262 1212,286" fill="#ff2a85"/>
+    <polygon points="62,284 82,275 74,296" fill="#ff2a85" opacity="0.85"/>
+
+    <!-- Top-Right Liquid Glass HUD Pill Accent -->
+    <g transform="translate(968, 22)">
+      <rect x="0" y="0" width="276" height="32" rx="16" fill="#0d134d" fill-opacity="0.72" stroke="#8ef5ff" stroke-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="20" cy="16" r="8" fill="#e60012"/>
+      <polygon points="18,12 24,16 18,20" fill="#ffffff"/>
+      <rect x="36" y="13" width="3" height="8" rx="1" fill="#48ecff"/>
+      <rect x="41" y="9" width="3" height="12" rx="1" fill="#48ecff"/>
+      <rect x="46" y="12" width="3" height="9" rx="1" fill="#48ecff"/>
+      <text x="58" y="20" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">COLOR YOUR NIGHT</text>
+      <line x1="214" y1="8" x2="214" y2="24" stroke="#8ef5ff" stroke-opacity="0.35"/>
+      <text x="245" y="20" fill="#48ecff" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="1">ID / EN</text>
+    </g>
+
+    <!-- Left Editorial Content Block -->
+    <g transform="translate(68, 56)">
+      <!-- Eyebrow Tag -->
+      <polygon points="0,0 416,0 404,28 -8,28" fill="#0052ff"/>
+      <polygon points="408,0 422,0 410,28 396,28" fill="#48ecff"/>
+      <text x="14" y="18.5" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="2">PERSONA 3 RELOAD · INTERACTIVE PORTFOLIO</text>
+
+      <!-- Kinetic Slanted Main Title -->
+      <g transform="translate(0, 44) skewX(-10)">
+        <!-- Red / Pink Highlight Slab behind _PERSONA -->
+        <polygon points="282,20 620,13 608,87 270,94" fill="url(#p3-red-accent)"/>
+        <polygon points="274,12 612,5 600,79 262,86" fill="url(#p3-slash-white)"/>
+
+        <text x="6" y="72" fill="#ffffff" font-family="Impact, 'Arial Black', 'Segoe UI', sans-serif" font-size="74" font-weight="900" letter-spacing="2">CAHYA'S</text>
+        <text x="290" y="69" fill="#040714" font-family="Impact, 'Arial Black', 'Segoe UI', sans-serif" font-size="68" font-weight="900" letter-spacing="1.5">_PERSONA</text>
+      </g>
+
+      <!-- Subtitle & Identity -->
+      <text x="6" y="168" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="0.4">
+        Cahya Din Ramadhan
+        <tspan fill="#48ecff" font-weight="800"> · </tspan>
+        <tspan fill="#d8f9ff" font-weight="500">Software Developer, AI &amp; Creative Builder</tspan>
+      </text>
+      <text x="6" y="196" fill="#8ef5ff" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="500" opacity="0.92" letter-spacing="0.4">
+        S1 Informatics Engineering — FMIPA Universitas Negeri Semarang (UNNES) · GPA 3.77 / 4.00
+      </text>
+
+      <!-- Feature Chips Row -->
+      <g transform="translate(8, 224)" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="1">
+        <polygon points="0,0 162,0 154,28 -8,28" fill="#48ecff"/>
+        <text x="77" y="18.5" fill="#040714" text-anchor="middle">HD VIDEO + CANVAS</text>
+
+        <polygon points="174,0 330,0 322,28 166,28" fill="#0d134d" stroke="#48ecff" stroke-width="1.4"/>
+        <text x="248" y="18.5" fill="#ffffff" text-anchor="middle">LIQUID GLASS HUD</text>
+
+        <polygon points="342,0 498,0 490,28 334,28" fill="#0d134d" stroke="#48ecff" stroke-width="1.4"/>
+        <text x="416" y="18.5" fill="#ffffff" text-anchor="middle">DUAL BGM + UI SFX</text>
+
+        <polygon points="510,0 672,0 664,28 502,28" fill="#0d134d" stroke="#ff2a85" stroke-width="1.4"/>
+        <text x="587" y="18.5" fill="#ffffff" text-anchor="middle">TOUCH-DRAG + 60FPS</text>
+      </g>
+    </g>
+
+    <!-- Bottom Status Ticker Line -->
+    <line x1="0" y1="342" x2="1280" y2="342" stroke="#48ecff" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="68" y="365" fill="#8ef5ff" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="1.4">
+      ARCANA 0 // THE FOOL · REACT 19 · VITE 6 · FRAMER MOTION 12 · GITHUB PAGES
+    </text>
+    <text x="1212" y="365" fill="#ffffff" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="700" text-anchor="end" letter-spacing="1.2" opacity="0.88">
+      lichtttt211.github.io/persona3-portfolio
+    </text>
+
+    <!-- Crisp Outer Border -->
+    <rect x="1" y="1" width="1278" height="378" rx="17" fill="none" stroke="#48ecff" stroke-opacity="0.45" stroke-width="2"/>
+  </g>
+</svg>
