@@ -74,7 +74,7 @@ export default function CertsPage() {
   }, [catIdx, currentCat.items.length, navigate]);
 
   return (
-    <section className="p3r-screen p3r-quest-screen" aria-label="Awards and Certificates">
+    <section className="p3r-screen p3r-quest-screen p3r-certs-screen" aria-label="Awards and Certificates">
       <P3Backdrop variant="certs" />
 
       <div className="p3r-quest-layout p3r-quest-layout--certs">

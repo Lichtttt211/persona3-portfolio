@@ -844,6 +844,22 @@ body,
   justify-content: center;
 }
 
+/* Crisp dark ink hints over the white lower band of Makoto MP3 Player background on desktop */
+@media (min-width: 769px) {
+  .p3r-certs-screen .p3r-sub-guide-btn {
+    color: #061028;
+    text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92);
+  }
+
+  .p3r-certs-screen .p3r-sub-guide-btn:hover {
+    color: #0046d5;
+  }
+
+  .p3r-certs-screen .p3r-sub-guide-btn b {
+    border-color: #061028;
+  }
+}
+
 .p3r-action-link {
   display: inline-flex;
   align-items: center;
