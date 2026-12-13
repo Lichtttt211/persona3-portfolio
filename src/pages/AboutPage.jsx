@@ -318,16 +318,23 @@ export default function AboutPage({ locale }) {
           </div>
         </div>
 
-        {/* Lower-Left Compact Midnight Navy Dossier / Skills Panel */}
+        {/* Lower-Left Authentic P3R Midnight Navy Dossier / Skills Panel */}
         <div key={`panel-${active}-${panelMode}`} className="p3r-stats-lower-panel p3r-pop-left">
+          <div className="p3r-stats-lower-watermark" aria-hidden="true">
+            {hero.arcanaWord.toUpperCase()}
+          </div>
+
           <div className="p3r-stats-lower-head">
-            <img
-              src={assetUrl('/images/portrait.png')}
-              alt={PROFILE.fullName}
-              className="p3r-stats-avatar"
-              width="38"
-              height="38"
-            />
+            <div className="p3r-stats-cobalt-wedge" aria-hidden="true" />
+            <div className="p3r-stats-avatar-frame">
+              <img
+                src={assetUrl('/images/portrait.png')}
+                alt={PROFILE.fullName}
+                className="p3r-stats-avatar"
+                width="42"
+                height="42"
+              />
+            </div>
             <div className="p3r-stats-lower-meta">
               <div className="p3r-stats-lower-kicker-row">
                 <span className="p3r-info-pill">Info</span>
@@ -335,6 +342,10 @@ export default function AboutPage({ locale }) {
               </div>
               <h2 className="p3r-stats-lower-title">{t(current.major, locale)}</h2>
             </div>
+
+            <span className="p3r-stats-arcana-chip">
+              ARCANA {hero.num} · {hero.arcanaWord.toUpperCase()}
+            </span>
 
             <div className="p3r-stats-mobile-toggle">
               <button
@@ -353,6 +364,8 @@ export default function AboutPage({ locale }) {
               </button>
             </div>
           </div>
+
+          <div className="p3r-stats-divider" aria-hidden="true" />
 
           {panelMode === 'dossier' ? (
             <div className="p3r-status-lines">

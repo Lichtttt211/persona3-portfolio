@@ -4182,44 +4182,63 @@ body,
   margin-left: 2px;
 }
 
-/* Lower-Left Authentic P3R Persona Skill-Sheet Dossier Panel (mirrors 10_theurgy.jpg) */
+/* Lower-Left Authentic P3R Persona Skill-Sheet Dossier Panel */
 .p3r-stats-lower-panel {
+  position: relative;
   margin-left: clamp(24px, 3.6vw, 48px);
   margin-top: auto;
   width: min(55vw, 680px);
-  max-height: 41vh;
+  max-height: 42vh;
   overflow-y: auto;
-  background: rgba(4, 10, 42, 0.94);
+  overflow-x: hidden;
+  background: linear-gradient(135deg, rgba(7, 17, 59, 0.96) 0%, rgba(5, 10, 38, 0.96) 72%, rgba(4, 8, 33, 0.97) 100%);
   border: none;
-  border-top: 3px solid var(--hero-accent, var(--p3-cyan));
+  border-top: 2px solid var(--p3-cyan);
+  border-left: 4px solid var(--p3-white);
   clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
-  padding: 10px 22px 12px 14px;
+  padding: 12px 24px 12px 15px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  box-shadow: 0 12px 28px rgba(2, 8, 34, 0.52);
+  gap: 8px;
+  box-shadow: 0 12px 28px rgba(2, 8, 34, 0.54);
+}
+
+.p3r-stats-lower-watermark {
+  position: absolute;
+  right: 16px;
+  bottom: 4px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(50px, 4.8vw, 72px);
+  line-height: 0.85;
+  color: rgba(29, 86, 255, 0.14);
+  pointer-events: none;
+  user-select: none;
 }
 
 .p3r-stats-lower-panel .p3r-status-lines {
-  gap: 3px;
+  position: relative;
+  z-index: 2;
+  gap: 4px;
 }
 
 .p3r-stats-lower-panel .p3r-status-line {
-  padding: 5px 10px 5px 6px;
+  padding: 5px 12px 5px 8px;
   font-size: 13.5px;
-  line-height: 1.35;
-  background: rgba(56, 76, 134, 0.42);
+  line-height: 1.38;
+  background: rgba(21, 36, 89, 0.88);
   border: none;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  transition: background 0.14s ease;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: transform 0.14s var(--ease-snap), background 0.14s ease;
 }
 
 .p3r-stats-lower-panel .p3r-status-line:nth-child(even) {
-  background: rgba(8, 17, 58, 0.86);
+  background: rgba(12, 22, 64, 0.92);
 }
 
 .p3r-stats-lower-panel .p3r-status-line:hover {
-  background: rgba(72, 236, 255, 0.16);
+  transform: translateX(4px);
+  background: rgba(13, 59, 255, 0.42);
 }
 
 .p3r-stats-lower-panel .p3r-status-line-num {
@@ -4227,35 +4246,61 @@ body,
   align-items: center;
   justify-content: center;
   min-width: 30px;
-  padding: 1px 7px;
-  background: rgba(2, 8, 32, 0.94);
-  border-left: 3px solid var(--hero-accent, var(--p3-cyan));
+  padding: 1px 8px;
+  background: #0d3bff;
+  border-left: none;
   color: var(--p3-cyan);
-  font-size: 13px;
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12.5px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
 .p3r-stats-lower-head {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(72, 236, 255, 0.24);
+  gap: 11px;
 }
 
-.p3r-stats-avatar {
-  width: 40px;
-  height: 36px;
-  border-radius: 0;
-  object-fit: cover;
-  border: none;
-  border-left: 3px solid var(--hero-accent, var(--p3-cyan));
-  background: var(--p3-navy-mid);
+.p3r-stats-cobalt-wedge {
+  position: absolute;
+  left: 44px;
+  top: -6px;
+  width: min(220px, 65%);
+  height: 50px;
+  background: linear-gradient(118deg, #1b4bff 0%, #092be0 68%, #041aa8 100%);
+  clip-path: polygon(0% 72%, 100% 0%, 66% 100%);
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.p3r-stats-avatar-frame {
+  position: relative;
+  z-index: 2;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--p3-cyan) 0%, #0d3bff 65%, var(--p3-white) 100%);
   clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  filter: drop-shadow(3px 3px 0 #0d3bff);
   flex-shrink: 0;
 }
 
+.p3r-stats-avatar {
+  display: block;
+  width: 42px;
+  height: 40px;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center top;
+  border: none;
+  background: var(--p3-navy-mid);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
 .p3r-stats-lower-meta {
+  position: relative;
+  z-index: 2;
   flex: 1;
   min-width: 0;
 }
@@ -4267,23 +4312,69 @@ body,
   margin-bottom: 2px;
 }
 
+.p3r-stats-lower-panel .p3r-info-pill {
+  padding: 1px 10px;
+  border: none;
+  border-radius: 0;
+  background: var(--p3-cyan);
+  color: #050b24;
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
 .p3r-stats-lower-kicker {
   display: inline-block;
   font-family: var(--font-condensed);
   font-style: italic;
   font-size: 12.5px;
-  letter-spacing: 1.6px;
+  letter-spacing: 1.5px;
   color: var(--p3-cyan);
 }
 
 .p3r-stats-lower-title {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--p3-white);
+  text-shadow: 1px 2px 0 rgba(9, 39, 196, 0.72);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.p3r-stats-arcana-chip {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  padding: 2px 11px;
+  background: var(--p3-white);
+  color: #050b24;
+  border-bottom: 2px solid var(--p3-cyan);
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.p3r-stats-divider {
+  position: relative;
+  z-index: 2;
+  height: 3px;
+  width: 100%;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    var(--p3-cyan) 0%,
+    var(--p3-cyan) 22%,
+    var(--p3-white) 22%,
+    var(--p3-white) 30%,
+    rgba(72, 236, 255, 0.26) 30%,
+    rgba(72, 236, 255, 0.08) 100%
+  );
 }
 
 .p3r-stats-mobile-toggle {
@@ -4291,6 +4382,8 @@ body,
 }
 
 .p3r-stats-bars-panel {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -4458,13 +4551,23 @@ body,
     margin: 0;
     width: 100%;
     max-height: none;
-    overflow: visible;
-    padding: 12px;
+    overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    padding: 12px 16px 12px 12px;
+  }
+
+  .p3r-stats-lower-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .p3r-stats-arcana-chip {
+    display: none;
   }
 
   .p3r-stats-lower-title {
     white-space: normal;
-    font-size: 12px;
+    font-size: 12.5px;
   }
 
   .p3r-stats-mobile-toggle {
