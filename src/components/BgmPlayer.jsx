@@ -40,10 +40,12 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
     audio.muted = isMuted;
   }, [volume, isMuted]);
 
-  // Gracefully start BGM on first user gesture anywhere on screen
+  // Gracefully start BGM on first user gesture anywhere on screen (iOS Safari + Android + Desktop)
   useEffect(() => {
     const cleanup = () => {
+      window.removeEventListener('touchstart', unlockOnGesture);
       window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('click', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
     };
 
@@ -53,19 +55,23 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
         return;
       }
       if (e.target?.closest?.('.p3r-hud-top')) return;
-      autoAttemptedRef.current = true;
-      cleanup();
       const audio = audioRef.current;
       if (!audio) return;
       audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
       audio.muted = mutedRef.current;
       audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          autoAttemptedRef.current = true;
+          cleanup();
+          setIsPlaying(true);
+        })
         .catch(() => {});
     };
 
+    window.addEventListener('touchstart', unlockOnGesture, { passive: true });
     window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('click', unlockOnGesture, { passive: true });
     window.addEventListener('keydown', unlockOnGesture, { passive: true });
     return cleanup;
   }, []);

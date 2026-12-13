@@ -100,8 +100,29 @@ body,
   pointer-events: none;
 }
 
+.p3r-bg-poster-fallback {
+  z-index: 0;
+}
+
 .p3r-bg-video {
   filter: none;
+  z-index: 0;
+  transition: opacity 0.25s ease;
+}
+
+.p3r-bg-video.is-blocked {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.p3r-bg-video::-webkit-media-controls,
+.p3r-bg-video::-webkit-media-controls-panel,
+.p3r-bg-video::-webkit-media-controls-play-button,
+.p3r-bg-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .p3r-bg-tint {
@@ -980,15 +1001,15 @@ body,
 @keyframes p3rPopRibbon {
   0% {
     opacity: 0;
-    transform: rotate(-4.5deg) translate3d(-105%, -28px, 0) scale(0.96);
+    transform: rotate(var(--ribbon-rot, -6deg)) translate3d(-105%, -28px, 0) scale(0.96);
   }
   72% {
     opacity: 1;
-    transform: rotate(-4.5deg) translate3d(14px, 3px, 0) scale(1.015);
+    transform: rotate(var(--ribbon-rot, -6deg)) translate3d(14px, 3px, 0) scale(1.015);
   }
   100% {
     opacity: 1;
-    transform: rotate(-4.5deg) translate3d(0, 0, 0) scale(1);
+    transform: rotate(var(--ribbon-rot, -6deg)) translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -2787,6 +2808,748 @@ body,
     width: 26px;
     height: 3px;
     background: var(--p3-pink);
+  }
+}
+
+/* ==========================================================================
+   AUTHENTIC PERSONA 3 RELOAD STATS SCREEN (/about — Aigis / Makoto / Akihiko)
+   ========================================================================== */
+
+.p3r-stats-screen {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top-Right Slanted Dual Pills (mirrors ZL THEURGY / PERSONA ZR) */
+.p3r-stats-top-pills {
+  position: fixed;
+  top: 56px;
+  right: 22px;
+  z-index: 38;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.p3r-stats-pill {
+  border: 2px solid var(--p3-white);
+  background: rgba(12, 22, 54, 0.92);
+  color: var(--p3-white);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  letter-spacing: 1px;
+  padding: 4px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  transform: rotate(-10deg) skewX(-8deg);
+  box-shadow: 0 5px 0 rgba(0, 8, 36, 0.45);
+  transition: transform 0.16s var(--ease-snap), background 0.16s ease, color 0.16s ease;
+}
+
+.p3r-stats-pill:hover {
+  transform: rotate(-10deg) skewX(-8deg) scale(1.06);
+}
+
+.p3r-stats-pill.active {
+  background: var(--p3-white);
+  color: var(--p3-black);
+  border-color: var(--p3-black);
+}
+
+.p3r-pill-key {
+  font-family: var(--font-condensed);
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--p3-cobalt);
+  color: var(--p3-white);
+  border: 1.5px solid var(--p3-white);
+}
+
+.p3r-stats-pill.active .p3r-pill-key {
+  background: var(--p3-black);
+  color: var(--p3-cyan);
+}
+
+/* Right Full-Height Character Bust with Colored Offset Ghost (exact P3R Stats look) */
+.p3r-stats-portrait-stage {
+  position: fixed;
+  right: clamp(-10px, 1.5vw, 32px);
+  bottom: -10px;
+  width: clamp(360px, 42vw, 610px);
+  height: min(92vh, 760px);
+  z-index: 26;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.p3r-stats-portrait-ghost {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-ghost, rgba(0, 88, 255, 0.45));
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: right bottom;
+  mask-position: right bottom;
+  transform: translate3d(-26px, 14px, 0) scale(1.01);
+  z-index: 1;
+}
+
+.p3r-stats-portrait-img {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  filter: drop-shadow(-8px 10px 0 rgba(4, 10, 44, 0.36));
+}
+
+.p3r-stats-role-plate {
+  position: absolute;
+  right: 18px;
+  bottom: 92px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 22px 7px 14px;
+  background: rgba(16, 18, 24, 0.92);
+  border-left: 5px solid var(--hero-accent, var(--p3-cyan));
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  letter-spacing: 1.6px;
+  transform: skewX(-12deg);
+  box-shadow: 0 6px 0 rgba(0, 6, 30, 0.42);
+}
+
+.p3r-role-checkers {
+  display: grid;
+  grid-template-columns: repeat(2, 8px);
+  grid-template-rows: repeat(2, 8px);
+  gap: 1px;
+}
+
+.p3r-role-checkers i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.p3r-role-checkers i:nth-child(2) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Left Content Flow: L/R Dots + Giant Slanted STATS Ribbon + Dossier/Skills Panel */
+.p3r-stats-content {
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 58px 0 42px;
+  pointer-events: none;
+}
+
+.p3r-stats-content > * {
+  pointer-events: auto;
+}
+
+/* Diagonal < L • • • R > Switcher Bar */
+.p3r-stats-lr-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: clamp(28px, 4vw, 56px);
+  margin-top: 12px;
+  transform: rotate(-6deg);
+  transform-origin: left center;
+  width: fit-content;
+}
+
+.p3r-stats-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.p3r-stats-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s var(--ease-snap), background 0.18s ease;
+}
+
+.p3r-stats-dot.active {
+  width: 16px;
+  height: 16px;
+  background: var(--p3-white);
+  box-shadow: 0 0 0 3px rgba(5, 16, 62, 0.7), 0 0 0 5px var(--p3-white);
+}
+
+/* Giant Diagonal White + Jet-Black STATS Ribbon (exact Aigis / Chariot geometry) */
+.p3r-stats-diag-ribbon {
+  position: relative;
+  margin-left: -30px;
+  margin-top: 14px;
+  width: min(70vw, 900px);
+  background: var(--p3-white);
+  border-top: 4px solid #ff1f5a;
+  box-shadow: 0 14px 0 rgba(4, 10, 44, 0.42);
+  transform: rotate(-6deg);
+  transform-origin: left center;
+  display: flex;
+  align-items: stretch;
+  color: var(--p3-black);
+  overflow: hidden;
+}
+
+.p3r-stats-giant-num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(110px, 12.2vw, 178px);
+  line-height: 0.82;
+  color: var(--p3-black);
+  padding: 12px 10px 8px 34px;
+  letter-spacing: -6px;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.p3r-stats-ribbon-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-right: clamp(148px, 15.5vw, 215px);
+}
+
+/* Upper Jet-Black Bar inside Ribbon */
+.p3r-stats-black-top {
+  background: var(--p3-black);
+  color: var(--p3-white);
+  padding: 10px 20px 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.p3r-stats-name-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p3r-stats-owner-name {
+  font-size: clamp(14px, 1.35vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.p3r-stats-sub-char {
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: var(--p3-cyan);
+}
+
+.p3r-stats-lv-block {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.p3r-stats-lv-slash {
+  font-size: 28px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.5);
+  margin-right: 2px;
+}
+
+.p3r-stats-lv-lbl {
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.p3r-stats-lv-num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 0.9;
+  color: var(--p3-white);
+}
+
+.p3r-stats-mini-bars {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.p3r-mini-meter {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+}
+
+.p3r-mini-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-condensed);
+  font-style: italic;
+  line-height: 1;
+}
+
+.p3r-mini-nums b {
+  font-size: 21px;
+  color: var(--p3-white);
+}
+
+.p3r-mini-nums span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.p3r-mini-track {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 3px 0 2px;
+}
+
+.p3r-mini-track i {
+  display: block;
+  height: 100%;
+}
+
+.p3r-mini-meter.cyan .p3r-mini-track i {
+  background: var(--p3-cyan);
+}
+
+.p3r-mini-meter.yellow .p3r-mini-track i {
+  background: #f5df2e;
+}
+
+.p3r-mini-meter em {
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.p3r-mini-meter.cyan em {
+  color: var(--p3-cyan);
+}
+
+.p3r-mini-meter.yellow em {
+  color: #f5df2e;
+}
+
+/* Middle White Arcana + Role Band */
+.p3r-stats-arcana-band {
+  padding: 10px 18px 8px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.p3r-stats-arcana-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1;
+  color: var(--p3-black);
+}
+
+.p3r-stats-arcana-lv {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--p3-cobalt);
+}
+
+.p3r-stats-persona-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(19px, 2vw, 26px);
+  color: var(--p3-black);
+  letter-spacing: -0.3px;
+}
+
+/* Thick Jet-Black Divider Bar */
+.p3r-stats-black-rule {
+  height: 12px;
+  background: var(--p3-black);
+  width: 100%;
+}
+
+/* Bottom White Band: Starburst Specialty Badge + Metrics */
+.p3r-stats-bottom-band {
+  padding: 8px 18px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.p3r-stats-atk-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.p3r-atk-burst {
+  width: 52px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.p3r-stats-atk-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.p3r-stats-atk-kicker {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--p3-white);
+  -webkit-text-stroke: 2.5px var(--p3-black);
+  paint-order: stroke fill;
+}
+
+.p3r-stats-atk-val {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(19px, 1.9vw, 25px);
+  color: var(--p3-black);
+}
+
+.p3r-stats-inline-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(14px, 1.3vw, 17px);
+  color: var(--p3-black);
+}
+
+.p3r-stats-inline-metrics b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(20px, 1.9vw, 26px);
+  margin-left: 2px;
+}
+
+/* Lower-Left Compact Dossier / Skills Panel (sits cleanly under diagonal ribbon) */
+.p3r-stats-lower-panel {
+  margin-left: clamp(24px, 3.6vw, 48px);
+  margin-top: auto;
+  width: min(55vw, 680px);
+  max-height: 41vh;
+  overflow-y: auto;
+  background: rgba(5, 13, 46, 0.94);
+  border-top: 3px solid var(--hero-accent, var(--p3-cyan));
+  border-left: 4px solid var(--p3-white);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 10px 28px rgba(2, 8, 34, 0.48);
+}
+
+.p3r-stats-lower-panel .p3r-status-lines {
+  gap: 5px;
+}
+
+.p3r-stats-lower-panel .p3r-status-line {
+  padding: 5px 9px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.p3r-stats-lower-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(72, 236, 255, 0.25);
+}
+
+.p3r-stats-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--p3-cyan);
+  background: var(--p3-navy-mid);
+  flex-shrink: 0;
+}
+
+.p3r-stats-lower-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.p3r-stats-lower-kicker {
+  display: block;
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: var(--p3-cyan);
+}
+
+.p3r-stats-lower-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--p3-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p3r-stats-mobile-toggle {
+  display: none;
+}
+
+.p3r-stats-bars-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 2px;
+}
+
+@media (max-width: 880px) {
+  .p3r-stats-screen {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+
+  .p3r-stats-top-pills {
+    display: none;
+  }
+
+  .p3r-stats-portrait-stage {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 225px;
+    margin-top: 44px;
+    justify-content: center;
+    align-items: flex-end;
+    overflow: hidden;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .p3r-stats-portrait-ghost {
+    -webkit-mask-position: center bottom;
+    mask-position: center bottom;
+    transform: translate3d(-14px, 8px, 0) scale(1.01);
+  }
+
+  .p3r-stats-portrait-img {
+    height: 220px;
+    object-position: center bottom;
+  }
+
+  .p3r-stats-role-plate {
+    right: 12px;
+    bottom: 10px;
+    font-size: 16px;
+    padding: 4px 14px 4px 10px;
+  }
+
+  .p3r-stats-content {
+    height: auto;
+    padding: 0 10px calc(72px + env(safe-area-inset-bottom));
+    gap: 12px;
+    justify-content: flex-start;
+  }
+
+  .p3r-stats-lr-bar {
+    position: absolute;
+    top: -214px;
+    left: 12px;
+    margin: 0;
+    transform: none;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .p3r-stats-diag-ribbon {
+    margin: -10px 0 0;
+    width: 100%;
+    transform: none;
+    box-shadow: 0 8px 0 rgba(4, 10, 44, 0.36);
+  }
+
+  .p3r-stats-giant-num {
+    font-size: 56px;
+    padding: 8px 6px 8px 12px;
+    letter-spacing: -2px;
+  }
+
+  .p3r-stats-ribbon-body {
+    padding-right: 0;
+  }
+
+  .p3r-stats-black-top {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .p3r-stats-owner-name {
+    font-size: 13px;
+  }
+
+  .p3r-stats-lv-slash {
+    font-size: 18px;
+  }
+
+  .p3r-stats-lv-num {
+    font-size: 20px;
+  }
+
+  .p3r-stats-mini-bars {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .p3r-mini-meter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .p3r-mini-nums b {
+    font-size: 16px;
+  }
+
+  .p3r-stats-arcana-band {
+    padding: 7px 10px 6px;
+    gap: 6px;
+  }
+
+  .p3r-stats-arcana-name {
+    font-size: 20px;
+  }
+
+  .p3r-stats-arcana-lv {
+    font-size: 14px;
+  }
+
+  .p3r-stats-persona-title {
+    font-size: 16px;
+  }
+
+  .p3r-stats-black-rule {
+    height: 7px;
+  }
+
+  .p3r-stats-bottom-band {
+    padding: 6px 10px 9px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .p3r-atk-burst {
+    width: 36px;
+    height: 28px;
+  }
+
+  .p3r-stats-atk-val {
+    font-size: 17px;
+  }
+
+  .p3r-stats-inline-metrics {
+    font-size: 12.5px;
+    gap: 10px;
+  }
+
+  .p3r-stats-inline-metrics b {
+    font-size: 16px;
+  }
+
+  .p3r-stats-lower-panel {
+    margin: 0;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  .p3r-stats-lower-title {
+    white-space: normal;
+    font-size: 12px;
+  }
+
+  .p3r-stats-mobile-toggle {
+    display: inline-flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .p3r-stats-mobile-toggle button {
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: var(--p3-black);
+    color: var(--p3-white);
+    font-family: var(--font-condensed);
+    font-size: 12px;
+    letter-spacing: 0.8px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+
+  .p3r-stats-mobile-toggle button.active {
+    background: var(--p3-white);
+    color: var(--p3-black);
+    border-color: var(--p3-white);
   }
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../utils/asset';
 
 const VARIANT_CONFIG = {
@@ -61,9 +61,11 @@ const VARIANT_CONFIG = {
 export default function P3Backdrop({ variant = 'menu' }) {
   const canvasRef = useRef(null);
   const mediaRef = useRef(null);
+  const [videoBlocked, setVideoBlocked] = useState(false);
   const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.menu;
 
   useEffect(() => {
+    setVideoBlocked(false);
     if (!cfg.video || !mediaRef.current) return;
     const vid = mediaRef.current;
     vid.muted = true;
@@ -71,14 +73,37 @@ export default function P3Backdrop({ variant = 'menu' }) {
     vid.playsInline = true;
 
     const tryPlay = () => {
-      if (vid.paused) vid.play().catch(() => {});
+      if (!vid.paused) {
+        setVideoBlocked(false);
+        return;
+      }
+      const p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setVideoBlocked(false)).catch(() => {
+          // iOS Low Power Mode blocks autoplay and injects a grey play icon:
+          // hide the video layer cleanly so the sharp HD poster <img> displays until first tap.
+          setVideoBlocked(true);
+        });
+      }
     };
 
+    const onPlaying = () => setVideoBlocked(false);
+
     tryPlay();
-    window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+    vid.addEventListener('playing', onPlaying);
+    window.addEventListener('touchstart', tryPlay, { passive: true });
+    window.addEventListener('pointerdown', tryPlay, { passive: true });
+    window.addEventListener('click', tryPlay, { passive: true });
+
+    const cleanupGestures = () => {
+      vid.removeEventListener('playing', onPlaying);
+      window.removeEventListener('touchstart', tryPlay);
+      window.removeEventListener('pointerdown', tryPlay);
+      window.removeEventListener('click', tryPlay);
+    };
 
     if (cfg.nativeLoop) {
-      return () => window.removeEventListener('pointerdown', tryPlay);
+      return cleanupGestures;
     }
 
     // Menu video: plays native water-splash intro once (0..4s),
@@ -99,7 +124,7 @@ export default function P3Backdrop({ variant = 'menu' }) {
     return () => {
       vid.removeEventListener('timeupdate', onTimeUpdate);
       vid.removeEventListener('ended', loopBack);
-      window.removeEventListener('pointerdown', tryPlay);
+      cleanupGestures();
     };
   }, [cfg.video, cfg.nativeLoop, cfg.loopStart]);
 
@@ -202,16 +227,26 @@ export default function P3Backdrop({ variant = 'menu' }) {
 
   return (
     <div className={`p3r-bg p3r-bg--${variant}`} aria-hidden="true">
+      {/* Crisp HD poster layer stays visible cleanly when iOS Low Power Mode holds autoplay */}
+      <img
+        src={assetUrl(cfg.poster)}
+        alt=""
+        className="p3r-bg-art p3r-bg-poster-fallback"
+        style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
+      />
       <video
         ref={mediaRef}
         key={cfg.video}
-        className="p3r-bg-art p3r-bg-video"
+        className={`p3r-bg-art p3r-bg-video${videoBlocked ? ' is-blocked' : ''}`}
         src={assetUrl(cfg.video)}
         poster={assetUrl(cfg.poster)}
         autoPlay
         loop={Boolean(cfg.nativeLoop)}
         muted
         playsInline
+        controls={false}
+        disablePictureInPicture
+        disableRemotePlayback
         preload="auto"
         style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
       />
