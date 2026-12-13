@@ -104,18 +104,37 @@ export default function P3CriticalCutIn({ active, label = 'GITHUB · LICHTTTT211
 
     let finished = false;
     let rafId = 0;
+    let rvfcId = 0;
+    let lastTime = -1;
+
+    // Temporarily pause underlying full-HD backdrop video so hardware decoder dedicates 100% to cut-in
+    const bgVideos = Array.from(document.querySelectorAll('.p3r-bg-video'));
+    const pausedBg = [];
+    bgVideos.forEach((bv) => {
+      if (!bv.paused) {
+        bv.pause();
+        pausedBg.push(bv);
+      }
+    });
+
+    const resumeBg = () => {
+      pausedBg.forEach((bv) => bv.play().catch(() => {}));
+    };
 
     const finish = () => {
       if (finished) return;
       finished = true;
       cancelAnimationFrame(rafId);
+      if (rvfcId && typeof vid.cancelVideoFrameCallback === 'function') {
+        vid.cancelVideoFrameCallback(rvfcId);
+      }
       onCompleteRef.current?.();
     };
 
-    // Match internal resolution crisply (1920x1080 desktop, 1280x720 mobile)
+    // Crisp 720p internal canvas matches 720p60 source 1:1 (zero redundant upscaling or GPU stall)
     const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
-    const targetW = isCoarse ? 1280 : 1920;
-    const targetH = isCoarse ? 720 : 1080;
+    const targetW = isCoarse ? 960 : 1280;
+    const targetH = isCoarse ? 540 : 720;
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -127,35 +146,48 @@ export default function P3CriticalCutIn({ active, label = 'GITHUB · LICHTTTT211
     const glState = glStateRef.current;
     const ctx2d = !glState ? canvas.getContext('2d', { willReadFrequently: true }) : null;
 
-    const drawFrame = () => {
-      if (finished) return;
-      if (vid.readyState >= 2) {
-        if (glState) {
-          const { gl, tex } = glState;
-          gl.viewport(0, 0, canvas.width, canvas.height);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        } else if (ctx2d) {
-          ctx2d.drawImage(vid, 0, 0, canvas.width, canvas.height);
-          const img = ctx2d.getImageData(0, 0, canvas.width, canvas.height);
-          const d = img.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const rb = d[i] > d[i + 2] ? d[i] : d[i + 2];
-            const gEx = d[i + 1] - rb;
-            if (gEx > 48) {
-              d[i + 3] = 0;
-            } else if (gEx > 18) {
-              d[i + 3] = Math.round(((48 - gEx) / 30) * 255);
-              if (d[i + 1] > rb + 10) d[i + 1] = rb + 10;
-            }
+    const uploadFrame = () => {
+      if (finished || vid.readyState < 2) return;
+      if (vid.currentTime === lastTime) return;
+      lastTime = vid.currentTime;
+
+      if (glState) {
+        const { gl, tex } = glState;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vid);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else if (ctx2d) {
+        ctx2d.drawImage(vid, 0, 0, canvas.width, canvas.height);
+        const img = ctx2d.getImageData(0, 0, canvas.width, canvas.height);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const rb = d[i] > d[i + 2] ? d[i] : d[i + 2];
+          const gEx = d[i + 1] - rb;
+          if (gEx > 48) {
+            d[i + 3] = 0;
+          } else if (gEx > 18) {
+            d[i + 3] = Math.round(((48 - gEx) / 30) * 255);
+            if (d[i + 1] > rb + 10) d[i + 1] = rb + 10;
           }
-          ctx2d.putImageData(img, 0, 0);
         }
+        ctx2d.putImageData(img, 0, 0);
       }
-      if (!vid.ended) {
-        rafId = requestAnimationFrame(drawFrame);
+    };
+
+    const scheduleNext = () => {
+      if (finished || vid.ended) return;
+      if (typeof vid.requestVideoFrameCallback === 'function') {
+        rvfcId = vid.requestVideoFrameCallback(() => {
+          uploadFrame();
+          scheduleNext();
+        });
+      } else {
+        rafId = requestAnimationFrame(() => {
+          uploadFrame();
+          scheduleNext();
+        });
       }
     };
 
@@ -167,18 +199,21 @@ export default function P3CriticalCutIn({ active, label = 'GITHUB · LICHTTTT211
     vid.muted = true;
     vid.playsInline = true;
     vid.play().catch(() => {
-      // If autoplay ever fails, still complete redirect cleanly
       window.setTimeout(finish, 260);
     });
 
-    rafId = requestAnimationFrame(drawFrame);
+    scheduleNext();
 
     return () => {
       finished = true;
       cancelAnimationFrame(rafId);
+      if (rvfcId && typeof vid.cancelVideoFrameCallback === 'function') {
+        vid.cancelVideoFrameCallback(rvfcId);
+      }
       window.clearTimeout(safetyTimer);
       vid.removeEventListener('ended', onEnded);
       vid.pause();
+      resumeBg();
     };
   }, [active]);
 
