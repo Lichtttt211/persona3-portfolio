@@ -2502,23 +2502,41 @@ body,
 
 .p3r-dialogue-nameplate {
   position: relative;
-  z-index: 2;
-  margin-left: 22px;
-  margin-bottom: -14px;
-  padding: 3px 22px;
-  background: var(--p3-royal);
-  color: var(--p3-cyan);
-  font-family: var(--font-display);
+  z-index: 3;
+  isolation: isolate;
+  margin-left: 18px;
+  margin-bottom: -17px;
+  padding: 4px 28px 2px 12px;
+  background: transparent;
+  color: #3cf4ff;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-style: italic;
-  font-size: 24px;
-  letter-spacing: 1px;
-  transform: skewX(-14deg);
+  font-size: clamp(28px, 2.5vw, 36px);
+  line-height: 1.05;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 10px rgba(3, 10, 42, 0.72);
+}
+
+.p3r-dialogue-nameplate::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -20px;
+  top: -14px;
+  width: calc(100% + 52px);
+  height: calc(100% + 26px);
+  background: linear-gradient(122deg, #1b4bff 0%, #0625eb 66%, #0216be 100%);
+  clip-path: polygon(0% 58%, 100% 0%, 70% 100%);
+  pointer-events: none;
 }
 
 .p3r-dialogue-card {
+  position: relative;
+  z-index: 2;
   width: 100%;
   background: var(--p3-navy-deep);
-  padding: 26px 24px 20px;
+  padding: 28px 24px 20px;
   clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
   display: flex;
   flex-direction: column;
