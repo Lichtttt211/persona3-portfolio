@@ -5,8 +5,16 @@ import P3Backdrop from '../components/P3Backdrop';
 import { SOCIAL_CHANNELS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playTabSfx } from '../utils/sfx';
 import { P3BadgeIcon, P3CharCutout, P3NewStamp } from '../components/P3Icons';
+import { assetUrl } from '../utils/asset';
 
 const CHANNEL_BADGES = ['evoker', 'blade', 'star', 'diamond'];
+
+const CHANNEL_PORTRAITS = [
+  { name: 'Makoto Yuki', src: '/art/slink/makoto.webp', scale: 1.0, offsetY: 18 },
+  { name: 'Junpei Iori', src: '/art/slink/junpei.webp', scale: 0.94, offsetY: 0 },
+  { name: 'Mitsuru Kirijo', src: '/art/slink/mitsuru.webp', scale: 0.95, offsetY: 0 },
+  { name: 'Akihiko Sanada', src: '/art/slink/akihiko.webp', scale: 0.95, offsetY: 0 },
+];
 
 const CHANNEL_RANKS = [
   { rank: 'MAX', stars: 10, arcana: 'THE STAR', note: 'Software engineering, applied AI & creative technology collaborations.' },
@@ -53,10 +61,12 @@ export default function SocialsPage() {
 
   const current = SOCIAL_CHANNELS[active];
   const meta = CHANNEL_RANKS[active] || CHANNEL_RANKS[0];
+  const portrait = CHANNEL_PORTRAITS[active] || CHANNEL_PORTRAITS[0];
 
   return (
     <section className="p3r-screen p3r-slink-screen" aria-label="Social Links">
       <P3Backdrop variant="socials" />
+      <div className="p3r-slink-white-slash" aria-hidden="true" />
 
       <div className="p3r-slink-layout">
         {/* Top-Left Authentic P3R Social Link Header + Black/White Rank Plate (mirrors v1_06.jpg) */}
@@ -171,8 +181,21 @@ export default function SocialsPage() {
           </div>
         </div>
 
-        {/* Right Side: Authentic P3R Dark-Navy Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */}
+        {/* Right Side: P3R Monochrome Character Portrait + Dark-Navy Dialogue Box */}
         <aside key={`dlg-${active}`} className="p3r-slink-right">
+          <div className="p3r-slink-char-stage" aria-hidden="true">
+            <img
+              key={`char-${active}`}
+              src={assetUrl(portrait.src)}
+              alt={portrait.name}
+              className="p3r-slink-portrait"
+              style={{
+                '--char-scale': portrait.scale,
+                '--char-offset-y': `${portrait.offsetY}px`,
+              }}
+              decoding="async"
+            />
+          </div>
           <div className="p3r-dialogue-wrap">
             <div className="p3r-dialogue-nameplate p3r-pop-plate">Cahya</div>
             <div className="p3r-dialogue-card p3r-dialogue-slash">

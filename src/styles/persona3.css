@@ -844,18 +844,24 @@ body,
   justify-content: center;
 }
 
-/* Crisp dark ink hints over the white lower band of Makoto MP3 Player background on desktop */
+/* Crisp dark ink hints over bright white lower-right corners on desktop */
 @media (min-width: 769px) {
-  .p3r-certs-screen .p3r-sub-guide-btn {
+  .p3r-certs-screen .p3r-sub-guide-btn,
+  .p3r-slink-screen .p3r-sub-guide-btn {
     color: #061028;
-    text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92);
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.96),
+      0 0 12px rgba(255, 255, 255, 0.92),
+      0 1px 2px rgba(255, 255, 255, 1);
   }
 
-  .p3r-certs-screen .p3r-sub-guide-btn:hover {
+  .p3r-certs-screen .p3r-sub-guide-btn:hover,
+  .p3r-slink-screen .p3r-sub-guide-btn:hover {
     color: #0046d5;
   }
 
-  .p3r-certs-screen .p3r-sub-guide-btn b {
+  .p3r-certs-screen .p3r-sub-guide-btn b,
+  .p3r-slink-screen .p3r-sub-guide-btn b {
     border-color: #061028;
   }
 }
@@ -2484,8 +2490,19 @@ body,
   white-space: nowrap;
 }
 
-/* Bottom-Right Authentic P3R Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */
+/* Diagonal Persona 3 Reload white wedge behind right-side Social Link character */
+.p3r-slink-white-slash {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 249, 255, 0.94) 100%);
+  clip-path: polygon(84% 0, 100% 0, 100% 100%, 62% 100%);
+}
+
+/* Bottom-Right Authentic P3R Dialogue Note Box + Monochrome Character Portrait */
 .p3r-slink-right {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -2493,8 +2510,51 @@ body,
   padding-bottom: 24px;
 }
 
+.p3r-slink-char-stage {
+  position: fixed;
+  right: clamp(8px, 2.6vw, 48px);
+  bottom: 0;
+  z-index: 2;
+  height: clamp(460px, 78vh, 690px);
+  max-height: calc(100vh - 76px);
+  width: clamp(320px, 37vw, 520px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.p3r-slink-portrait {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom right;
+  filter: drop-shadow(-14px 8px 0 rgba(16, 38, 92, 0.22));
+  transform-origin: bottom right;
+  animation: p3rSlinkCharIn 0.44s var(--ease-pop) 0.14s both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rSlinkCharIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(58px, calc(var(--char-offset-y, 0px) + 12px), 0) scale(calc(var(--char-scale, 1) * 0.96));
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-4px, var(--char-offset-y, 0px), 0) scale(var(--char-scale, 1));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, var(--char-offset-y, 0px), 0) scale(var(--char-scale, 1));
+  }
+}
+
 .p3r-dialogue-wrap {
   position: relative;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2916,7 +2976,7 @@ body,
     flex-direction: column;
     width: 100%;
     max-width: 100%;
-    padding: 52px 12px 24px;
+    padding: 52px 12px 76px;
     gap: 18px;
     flex: none;
   }
@@ -3019,9 +3079,29 @@ body,
     line-height: 1.3;
   }
 
+  .p3r-slink-white-slash {
+    display: none;
+  }
+
   .p3r-slink-right {
     width: 100%;
+    padding-top: 112px;
     padding-bottom: 0;
+  }
+
+  .p3r-slink-char-stage {
+    position: absolute;
+    right: 4px;
+    top: 0;
+    bottom: auto;
+    height: 158px;
+    max-height: 158px;
+    width: 170px;
+    z-index: 1;
+  }
+
+  .p3r-slink-portrait {
+    filter: drop-shadow(-8px 5px 0 rgba(8, 22, 64, 0.28));
   }
 
   .p3r-dialogue-card {
