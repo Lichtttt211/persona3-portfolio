@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Play, Pause, ExternalLink } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, SkipForward, ExternalLink } from 'lucide-react';
 import { PROFILE } from '../data/cahyaPortfolio';
-import { setSfxEnabled } from '../utils/sfx';
+import { playHoverSfx, setSfxEnabled } from '../utils/sfx';
 
 let ytApiPromise = null;
 
@@ -25,17 +25,50 @@ function loadYouTubeAPI() {
   return ytApiPromise;
 }
 
+const TRACKS = PROFILE.bgmTracks || [PROFILE.bgm];
+
 export default function BgmPlayer({ locale, onToggleLocale }) {
   const playerHostRef = useRef(null);
   const playerRef = useRef(null);
   const autoAttemptedRef = useRef(false);
+  const trackIdxRef = useRef(0);
 
   const [ready, setReady] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(45);
   const [isMuted, setIsMuted] = useState(false);
   const [sfxOn, setSfxOn] = useState(true);
   const [expanded, setExpanded] = useState(false);
+
+  const currentTrack = TRACKS[trackIdx] || TRACKS[0];
+
+  const switchTrack = (nextIdx, autoPlay = true) => {
+    const idx = (nextIdx + TRACKS.length) % TRACKS.length;
+    trackIdxRef.current = idx;
+    setTrackIdx(idx);
+    autoAttemptedRef.current = true;
+    playHoverSfx();
+
+    const p = playerRef.current;
+    if (!p || !ready) return;
+    try {
+      const targetId = TRACKS[idx].videoId;
+      if (autoPlay) {
+        p.loadVideoById(targetId);
+        if (!isMuted) {
+          p.unMute();
+          p.setVolume(volume);
+        }
+        setIsPlaying(true);
+      } else {
+        p.cueVideoById(targetId);
+        setIsPlaying(false);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -44,17 +77,15 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
       playerRef.current = new YT.Player(playerHostRef.current, {
         width: '1',
         height: '1',
-        videoId: PROFILE.bgm.videoId,
+        videoId: TRACKS[0].videoId,
         playerVars: {
           autoplay: 0,
           controls: 0,
           disablekb: 1,
           fs: 0,
           iv_load_policy: 3,
-          loop: 1,
           modestbranding: 1,
           playsinline: 1,
-          playlist: PROFILE.bgm.videoId,
           rel: 0,
           origin: window.location.origin,
         },
@@ -75,8 +106,12 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
             } else if (ev.data === 2 || ev.data === -1) {
               setIsPlaying(false);
             } else if (ev.data === 0) {
+              // Auto-advance seamlessly to next P3R track and loop playlist
+              const next = (trackIdxRef.current + 1) % TRACKS.length;
+              trackIdxRef.current = next;
+              setTrackIdx(next);
               try {
-                ev.target.playVideo();
+                ev.target.loadVideoById(TRACKS[next].videoId);
               } catch {
                 // ignore
               }
@@ -186,7 +221,7 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
         <div ref={playerHostRef} />
       </div>
 
-      {/* Pure Persona 3 Reload Flat Stark Top-Right HUD (Zero Glass Slop) */}
+      {/* Pure Persona 3 Reload Flat Stark Top-Right HUD */}
       <div className="p3r-hud-top">
         <button
           type="button"
@@ -205,7 +240,7 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
             type="button"
             className="p3r-bgm-trigger"
             onClick={togglePlay}
-            aria-label={isPlaying ? 'Pause Color Your Night' : 'Play Color Your Night'}
+            aria-label={isPlaying ? `Pause ${currentTrack.title}` : `Play ${currentTrack.title}`}
           >
             {isPlaying ? <Pause size={13} strokeWidth={2.8} /> : <Play size={13} strokeWidth={2.8} />}
           </button>
@@ -214,15 +249,27 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
             type="button"
             className="p3r-bgm-track"
             onClick={() => setExpanded((v) => !v)}
-            title="Audio settings"
+            title="Switch track & audio settings"
           >
             <span className={`p3r-eq${isPlaying && !isMuted ? ' on' : ''}`} aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-            <span className="p3r-bgm-name">{PROFILE.bgm.title}</span>
+            <span className="p3r-bgm-name">{currentTrack.title}</span>
           </button>
+
+          {TRACKS.length > 1 && (
+            <button
+              type="button"
+              className="p3r-bgm-mute"
+              onClick={() => switchTrack(trackIdx + 1, true)}
+              aria-label="Next track"
+              title="Next P3R Track"
+            >
+              <SkipForward size={13} />
+            </button>
+          )}
 
           <button
             type="button"
@@ -238,11 +285,11 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
           <div className="p3r-bgm-panel">
             <div className="p3r-bgm-panel-head">
               <div>
-                <div className="p3r-bgm-panel-title">{PROFILE.bgm.title}</div>
-                <div className="p3r-bgm-panel-sub">{PROFILE.bgm.artist}</div>
+                <div className="p3r-bgm-panel-title">{currentTrack.title}</div>
+                <div className="p3r-bgm-panel-sub">{currentTrack.artist}</div>
               </div>
               <a
-                href={PROFILE.bgm.youtubeUrl}
+                href={currentTrack.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p3r-bgm-yt"
@@ -250,6 +297,22 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
                 YT <ExternalLink size={11} />
               </a>
             </div>
+
+            {/* Track Switcher */}
+            <div className="p3r-bgm-playlist">
+              {TRACKS.map((tr, i) => (
+                <button
+                  key={tr.videoId}
+                  type="button"
+                  className={`p3r-bgm-track-item${i === trackIdx ? ' active' : ''}`}
+                  onClick={() => switchTrack(i, true)}
+                >
+                  <span className="p3r-bgm-track-num">0{i + 1}</span>
+                  <span className="p3r-bgm-track-label">{tr.title}</span>
+                </button>
+              ))}
+            </div>
+
             <label className="p3r-bgm-vol-row">
               <span>VOL</span>
               <input

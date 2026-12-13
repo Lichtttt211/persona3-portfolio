@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import BgmPlayer from './components/BgmPlayer';
-import MobileBottomBar from './components/MobileBottomBar';
 import PageTransition from './components/PageTransition';
 import HomeMenu from './pages/HomeMenu';
 
@@ -99,7 +98,6 @@ export default function App() {
         onToggleLocale={() => setLocale((l) => (l === 'en' ? 'id' : 'en'))}
       />
       <AnimatedRoutes locale={locale} />
-      <MobileBottomBar />
     </main>
   );
 }

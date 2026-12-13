@@ -331,6 +331,43 @@ body,
   letter-spacing: 1px;
 }
 
+.p3r-bgm-playlist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p3r-bgm-track-item {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--p3-white);
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  letter-spacing: 0.9px;
+}
+
+.p3r-bgm-track-item.active {
+  background: var(--p3-white);
+  border-color: var(--p3-white);
+  border-left: 4px solid var(--p3-red);
+  color: var(--p3-black);
+}
+
+.p3r-bgm-track-num {
+  color: var(--p3-cyan);
+}
+
+.p3r-bgm-track-item.active .p3r-bgm-track-num {
+  color: var(--p3-red);
+}
+
 .p3r-bgm-vol-row {
   display: flex;
   align-items: center;
@@ -2185,19 +2222,6 @@ body,
     display: none;
   }
 
-  /* Flat dark top scrim so fixed top HUD stays crystal clear during mobile scroll */
-  .p3-app-root::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 48px;
-    z-index: 840;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(4, 9, 36, 0.96) 0%, rgba(4, 9, 36, 0.72) 72%, rgba(4, 9, 36, 0) 100%);
-  }
-
   .p3r-hud-top {
     top: 8px;
     right: 10px;
@@ -2228,7 +2252,7 @@ body,
   }
 
   .p3r-menu-stage {
-    padding: 90px 14px calc(76px + env(safe-area-inset-bottom)) 14px;
+    padding: 84px 14px calc(62px + env(safe-area-inset-bottom)) 14px;
     justify-content: flex-end;
     padding-right: 26px;
   }
@@ -2244,7 +2268,7 @@ body,
 
   .p3r-command-guide {
     right: 14px;
-    bottom: calc(68px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 
   .p3r-guide-desc {
@@ -2259,8 +2283,19 @@ body,
     display: none;
   }
 
+  /* Clean Persona 3 floating Back / Switch bar on mobile subpages (no heavy bottom dock) */
   .p3r-sub-guide {
-    display: none;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .p3r-sub-guide-btn {
+    background: var(--p3-black);
+    border: 1.5px solid var(--p3-white);
+    padding: 6px 12px;
+    font-size: 13px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   }
 
   /* Subpages Mobile Native Vertical Flow — Strictly Zero Horizontal Overflow */
@@ -2273,7 +2308,7 @@ body,
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
 
   .p3r-status-ribbon {
