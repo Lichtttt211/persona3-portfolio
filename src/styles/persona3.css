@@ -1974,92 +1974,258 @@ body,
 }
 
 .p3r-work-meta-box {
-  padding: 14px 18px 18px;
+  position: relative;
+  flex: 1;
+  padding: 15px 20px 14px;
+  background: linear-gradient(135deg, #07113b 0%, #050a26 68%, #040821 100%);
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.p3r-work-meta-glow {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: linear-gradient(155deg, rgba(13, 59, 255, 0.18) 0%, rgba(4, 11, 46, 0) 68%);
+  clip-path: polygon(45% 0, 100% 0, 100% 100%, 0% 100%);
+  pointer-events: none;
+}
+
+.p3r-work-meta-watermark {
+  position: absolute;
+  right: 16px;
+  bottom: 34px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(56px, 5.4vw, 84px);
+  line-height: 0.85;
+  letter-spacing: -1px;
+  color: rgba(29, 86, 255, 0.14);
+  pointer-events: none;
+  user-select: none;
 }
 
 .p3r-work-meta-head {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(72, 236, 255, 0.22);
+}
+
+.p3r-work-meta-titlewrap {
+  position: relative;
+  min-width: 0;
+}
+
+.p3r-work-cobalt-wedge {
+  position: absolute;
+  left: -10px;
+  top: 2px;
+  width: min(215px, 95%);
+  height: 54px;
+  background: linear-gradient(118deg, #1b4bff 0%, #092be0 68%, #041aa8 100%);
+  clip-path: polygon(0% 72%, 100% 0%, 66% 100%);
+  pointer-events: none;
+  opacity: 0.92;
 }
 
 .p3r-work-meta-cat {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-family: var(--font-condensed);
   font-size: 13.5px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.4px;
   color: var(--p3-cyan);
 }
 
+/* Sharp Persona 3 Reload slanted tags inside Works detail panel */
+.p3r-work-meta-box .p3r-info-pill {
+  padding: 1px 10px;
+  border: none;
+  border-radius: 0;
+  background: var(--p3-cyan);
+  color: #050b24;
+  font-family: var(--font-condensed);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
 .p3r-work-meta-title {
+  position: relative;
+  z-index: 2;
   margin-top: 4px;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1.08;
-  text-shadow: 3px 3px 0 rgba(0, 32, 160, 0.65);
+  text-shadow: 3px 3px 0 rgba(0, 32, 160, 0.72);
 }
 
-/* Persona 3 Reload Skill-Sheet alternating slate/navy highlight rows */
+.p3r-work-cta-shell {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-top: 2px;
+  filter: drop-shadow(5px 5px 0 #0d3bff);
+  transition: transform 0.14s var(--ease-snap), filter 0.14s var(--ease-snap);
+}
+
+.p3r-work-cta-shell:hover {
+  transform: translate(-1px, -1px);
+  filter: drop-shadow(6px 6px 0 var(--p3-pink));
+}
+
+.p3r-work-divider {
+  position: relative;
+  z-index: 2;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--p3-cyan) 0%,
+    var(--p3-cyan) 26%,
+    var(--p3-white) 26%,
+    var(--p3-white) 34%,
+    rgba(72, 236, 255, 0.28) 34%,
+    rgba(72, 236, 255, 0.08) 100%
+  );
+}
+
+/* Persona 3 Reload numbered objective stripes */
 .p3r-work-bullets {
+  position: relative;
+  z-index: 2;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 
 .p3r-work-bullets li {
-  position: relative;
-  padding: 6px 12px 6px 24px;
-  font-size: 14px;
-  line-height: 1.42;
-  color: rgba(242, 250, 255, 0.96);
-  background: rgba(54, 76, 136, 0.34);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: rgba(244, 251, 255, 0.97);
+  background: rgba(21, 36, 89, 0.9);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 
 .p3r-work-bullets li:nth-child(even) {
-  background: rgba(8, 18, 62, 0.78);
+  background: rgba(12, 22, 64, 0.92);
 }
 
-.p3r-work-bullets li::before {
-  content: '';
-  position: absolute;
-  left: 9px;
-  top: 12px;
-  width: 7px;
-  height: 7px;
-  background: var(--p3-cyan);
-  transform: rotate(45deg);
+.p3r-work-bullet-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  background: #0d3bff;
+  color: var(--p3-cyan);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.2;
+  flex-shrink: 0;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
-/* Persona 3 Reload Equip Effect + slanted parallelogram tech chips */
+.p3r-work-bullet-text {
+  min-width: 0;
+}
+
+/* Persona 3 Reload sharp slanted STACK tag + high-contrast cobalt tech chips */
 .p3r-work-stack {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding-top: 4px;
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.p3r-work-meta-box .p3r-effect-pill {
+  padding: 2px 12px;
+  border-radius: 0;
+  background: var(--p3-cyan);
+  color: #050b24;
+  font-family: var(--font-condensed);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 
 .p3r-stack-chip {
   padding: 3px 13px;
-  background: rgba(3, 10, 38, 0.94);
-  border-left: 3px solid var(--p3-cyan);
-  color: var(--p3-cyan-pale);
+  background: #0d3bff;
+  color: var(--p3-white);
   font-family: var(--font-condensed);
   font-style: italic;
   font-size: 13.5px;
   letter-spacing: 1px;
-  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  box-shadow: inset 0 -2px 0 var(--p3-cyan);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Bottom Persona 3 Reload Quest Status Footer Strip */
+.p3r-work-status-bar {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(72, 236, 255, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p3r-work-status-left,
+.p3r-work-status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-condensed);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.p3r-work-status-tag {
+  padding: 1px 9px;
+  background: var(--p3-white);
+  color: #050b24;
+  font-weight: 800;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.p3r-work-status-clear {
+  color: var(--p3-cyan);
+}
+
+.p3r-work-status-right {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.p3r-work-status-dot {
+  color: var(--p3-pink);
+  font-size: 11px;
 }
 
 .p3r-archive-focus {
@@ -3167,7 +3333,7 @@ body,
     flex-direction: column-reverse;
     width: 100%;
     max-width: 100%;
-    padding: 58px 12px 24px;
+    padding: 58px 12px 76px;
     gap: 14px;
     flex: none;
   }
@@ -3232,8 +3398,27 @@ body,
     height: 195px;
   }
 
+  .p3r-work-meta-box {
+    padding: 14px 14px 14px;
+  }
+
   .p3r-work-meta-head {
     flex-direction: column;
+  }
+
+  .p3r-work-meta-watermark {
+    font-size: 52px;
+    right: 10px;
+    bottom: 42px;
+  }
+
+  .p3r-work-bullets li {
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .p3r-work-status-bar {
+    margin-top: 6px;
   }
 
   .p3r-equip-layout {

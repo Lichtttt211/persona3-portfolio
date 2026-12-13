@@ -99,6 +99,24 @@ export default function WorksPage({ locale }) {
     showAltImg && selectedWork?.secondaryImage ? selectedWork.secondaryImage : selectedWork?.image;
 
   const selectedArchive = ARCHIVE_ENTRIES[archiveIdx] || ARCHIVE_ENTRIES[0];
+  const selectedWorkIdx = Math.max(
+    0,
+    visibleWorks.findIndex((w) => w.id === selectedWork?.id)
+  );
+  const workNum = String(selectedWorkIdx + 1).padStart(2, '0');
+  const workTotal = String(Math.max(1, visibleWorks.length)).padStart(2, '0');
+  const workStatusText =
+    selectedWork?.category === 'research'
+      ? locale === 'id'
+        ? '✓ CLEAR · PUBLIKASI ILMIAH'
+        : '✓ CLEAR · PUBLISHED RESEARCH'
+      : selectedWork?.category === 'creative'
+        ? locale === 'id'
+          ? '✓ CLEAR · JUARA NASIONAL'
+          : '✓ CLEAR · NATIONAL WINNER'
+        : locale === 'id'
+          ? '✓ CLEAR · SIAP PRODUKSI'
+          : '✓ CLEAR · PRODUCTION READY';
 
   return (
     <section className="p3r-screen p3r-quest-screen" aria-label="Works Ledger">
@@ -284,8 +302,14 @@ export default function WorksPage({ locale }) {
                 </div>
 
                 <div className="p3r-work-meta-box">
+                  <div className="p3r-work-meta-glow" aria-hidden="true" />
+                  <div className="p3r-work-meta-watermark" aria-hidden="true">
+                    No.{workNum}
+                  </div>
+
                   <div className="p3r-work-meta-head">
-                    <div>
+                    <div className="p3r-work-meta-titlewrap">
+                      <div className="p3r-work-cobalt-wedge" aria-hidden="true" />
                       <div className="p3r-work-meta-cat">
                         <span className="p3r-info-pill">Info</span>
                         <span>
@@ -295,21 +319,32 @@ export default function WorksPage({ locale }) {
                       <h2 className="p3r-work-meta-title">{selectedWork.title}</h2>
                     </div>
                     {selectedWork.link && (
-                      <a
-                        href={selectedWork.link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p3r-action-link p3r-action-link--skew"
-                      >
-                        {selectedWork.link.label[locale]} <ArrowUpRight size={14} />
-                      </a>
+                      <div className="p3r-work-cta-shell">
+                        <a
+                          href={selectedWork.link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p3r-action-link p3r-action-link--skew"
+                        >
+                          {selectedWork.link.label[locale]} <ArrowUpRight size={14} />
+                        </a>
+                      </div>
                     )}
                   </div>
 
+                  <div className="p3r-work-divider" aria-hidden="true" />
+
                   <ul className="p3r-work-bullets">
-                    {(selectedWork.highlights[locale] || selectedWork.highlights.en).map((h) => (
-                      <li key={h}>{h}</li>
-                    ))}
+                    {(selectedWork.highlights[locale] || selectedWork.highlights.en).map(
+                      (h, idx) => (
+                        <li key={h}>
+                          <span className="p3r-work-bullet-idx">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="p3r-work-bullet-text">{h}</span>
+                        </li>
+                      )
+                    )}
                   </ul>
 
                   <div className="p3r-work-stack">
@@ -319,6 +354,22 @@ export default function WorksPage({ locale }) {
                         {tech}
                       </span>
                     ))}
+                  </div>
+
+                  <div className="p3r-work-status-bar">
+                    <div className="p3r-work-status-left">
+                      <span className="p3r-work-status-tag">Status</span>
+                      <span className="p3r-work-status-clear">{workStatusText}</span>
+                    </div>
+                    <div className="p3r-work-status-right">
+                      <span>
+                        REQ {workNum} / {workTotal}
+                      </span>
+                      <span className="p3r-work-status-dot" aria-hidden="true">
+                        ■
+                      </span>
+                      <span>{selectedWork.categoryLabel[locale].toUpperCase()}</span>
+                    </div>
                   </div>
                 </div>
               </article>
