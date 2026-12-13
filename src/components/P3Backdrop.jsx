@@ -5,7 +5,7 @@ const VARIANT_CONFIG = {
   menu: {
     video: '/media/p3r-menu-hd.mp4',
     poster: '/media/p3r-menu-poster.jpg',
-    loopStart: 4.0,
+    loopStart: 6.1,
     artPos: 'center center',
     mobilePos: '16% center',
     tint: 'linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(0,32,140,0.06) 44%, rgba(0,22,118,0.28) 100%)',
