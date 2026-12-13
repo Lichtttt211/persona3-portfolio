@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import P3Backdrop from '../components/P3Backdrop';
+import P3SocialStatsOverlay from '../components/P3SocialStatsOverlay';
 import { ABOUT_PROFILES, PROFILE } from '../data/cahyaPortfolio';
-import { playBackSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
+import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
 
 const STATS_HEROES = [
@@ -109,6 +110,8 @@ export default function AboutPage({ locale }) {
   const navigate = useNavigate();
   const [active, setActive] = useState(0);
   const [panelMode, setPanelMode] = useState('dossier'); // 'dossier' | 'skills'
+  const [socialStatsPhase, setSocialStatsPhase] = useState('closed'); // 'closed' | 'open' | 'closing'
+  const closeTimerRef = useRef(null);
 
   const step = (delta) => {
     playTabSfx();
@@ -121,12 +124,38 @@ export default function AboutPage({ locale }) {
     setPanelMode(mode);
   };
 
+  const openSocialStats = useCallback(() => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    playConfirmSfx();
+    setSocialStatsPhase('open');
+  }, []);
+
+  const closeSocialStats = useCallback(() => {
+    setSocialStatsPhase((prev) => {
+      if (prev !== 'open') return prev;
+      playBackSfx();
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = window.setTimeout(() => {
+        setSocialStatsPhase('closed');
+      }, 420);
+      return 'closing';
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e) => {
+      if (socialStatsPhase !== 'closed') return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') step(1);
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') step(-1);
       else if (e.key.toLowerCase() === 'q') switchPanel('dossier');
       else if (e.key.toLowerCase() === 'e') switchPanel('skills');
+      else if (e.key.toLowerCase() === 's') openSocialStats();
       else if (e.key === 'Escape' || e.key === 'Backspace') {
         playBackSfx();
         navigate('/');
@@ -134,7 +163,7 @@ export default function AboutPage({ locale }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate, panelMode]);
+  }, [navigate, openSocialStats, panelMode, socialStatsPhase]);
 
   const current = ABOUT_PROFILES[active];
   const hero = STATS_HEROES[active] || STATS_HEROES[0];
@@ -399,6 +428,13 @@ export default function AboutPage({ locale }) {
 
       {/* Authentic P3R Bottom-Right Footer Guide */}
       <footer className="p3r-sub-guide">
+        <button
+          type="button"
+          className="p3r-sub-guide-btn p3r-sub-guide-btn--accent"
+          onClick={openSocialStats}
+        >
+          <b>S</b> Social Stats
+        </button>
         <button type="button" className="p3r-sub-guide-btn" onClick={() => step(1)}>
           <b>L/R</b> Switch
         </button>
@@ -420,6 +456,12 @@ export default function AboutPage({ locale }) {
           <b>⎋</b> Back
         </button>
       </footer>
+
+      <P3SocialStatsOverlay
+        phase={socialStatsPhase}
+        locale={locale}
+        onClose={closeSocialStats}
+      />
     </section>
   );
 }

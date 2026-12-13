@@ -3346,17 +3346,20 @@ body,
 
   /* Clean Persona 3 floating Back / Switch bar on mobile subpages (no heavy bottom dock) */
   .p3r-sub-guide {
-    right: 12px;
+    right: 10px;
     bottom: calc(12px + env(safe-area-inset-bottom));
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 20px);
   }
 
   .p3r-sub-guide-btn {
     background: var(--p3-black);
     border: 1.5px solid var(--p3-white);
-    padding: 6px 12px;
-    font-size: 13px;
-    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    padding: 5px 10px;
+    font-size: 12px;
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   }
 
   /* Subpages Mobile Native Vertical Flow — Strictly Zero Horizontal Overflow */
@@ -4842,6 +4845,491 @@ body,
   .p3r-cutin-canvas {
     object-fit: contain;
     transform: scale(1.26);
+  }
+}
+
+/* ==========================================================================
+   PERSONA 3 RELOAD SOCIAL STATS OVERLAY (Max Lv 6 · GPU Enter & Exit)
+   ========================================================================== */
+
+.p3r-sub-guide-btn--accent b {
+  background: var(--p3-cyan);
+  color: #050b24;
+  border-color: var(--p3-cyan);
+}
+
+.p3r-sstats-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.p3r-sstats-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 10, 32, 0.36);
+  animation: p3rSstatsDimIn 0.24s ease-out both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-dim {
+  animation: p3rSstatsDimOut 0.24s ease-in 0.16s both;
+}
+
+/* Giant Dark Charcoal-Slate Diagonal Triangle Sheet */
+.p3r-sstats-sheet {
+  position: absolute;
+  inset: -6%;
+  background: linear-gradient(145deg, #242a39 0%, #1d2230 62%, #181c28 100%);
+  clip-path: polygon(64% -10%, 116% 96%, -8% 112%);
+  transform-origin: 60% 58%;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
+  will-change: transform, opacity;
+  animation: p3rSstatsSheetIn 0.28s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-sheet {
+  animation: p3rSstatsSheetOut 0.25s cubic-bezier(0.55, 0, 0.85, 0.45) 0.15s both;
+}
+
+/* Slanted SOCIAL STATS Banner on Upper-Left */
+.p3r-sstats-header {
+  position: absolute;
+  top: clamp(92px, 14vh, 134px);
+  left: clamp(112px, 13vw, 210px);
+  z-index: 4;
+  transform: rotate(-7.5deg);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: p3rSstatsHeaderIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-header {
+  animation: p3rSstatsHeaderOut 0.22s ease-in 0.12s both;
+}
+
+.p3r-sstats-header-title {
+  display: inline-block;
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(24px, 3.2vw, 44px);
+  letter-spacing: -1px;
+  line-height: 0.95;
+  color: var(--p3-white);
+  -webkit-text-stroke: 3px #070b1a;
+  paint-order: stroke fill;
+  filter: drop-shadow(4px 5px 0 rgba(5, 10, 28, 0.72));
+}
+
+/* Responsive Venn Diagram Container */
+.p3r-sstats-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px clamp(20px, 5.5vw, 96px) 28px 20px;
+  pointer-events: none;
+}
+
+.p3r-sstats-venn {
+  position: relative;
+  width: min(720px, 76vw, calc(88vh * 1.33));
+  aspect-ratio: 680 / 510;
+  container-type: inline-size;
+  pointer-events: auto;
+}
+
+.p3r-sstats-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.p3r-sstats-circles {
+  isolation: isolate;
+}
+
+.p3r-sstats-circle {
+  mix-blend-mode: screen;
+  opacity: 0.92;
+  will-change: transform, opacity;
+}
+
+.p3r-sstats-ring {
+  will-change: transform, opacity;
+}
+
+/* Staggered Enter Bloom for the 3 Stat Circles */
+.p3r-sstats-overlay.is-open .p3r-sstats-circle--top {
+  animation: p3rSstatsCircleIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.13s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-circle--left {
+  animation: p3rSstatsCircleIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.21s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-circle--right {
+  animation: p3rSstatsCircleIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-ring--left {
+  animation: p3rSstatsRingIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-ring--right {
+  animation: p3rSstatsRingIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+}
+
+/* Fast Inward Shrink on Exit (matches P3R Frame 5 -> Frame 2) */
+.p3r-sstats-overlay.is-closing .p3r-sstats-circle {
+  animation: p3rSstatsCircleOut 0.21s cubic-bezier(0.55, 0, 0.85, 0.45) both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-ring {
+  animation: p3rSstatsFadeOut 0.14s ease-in both;
+}
+
+/* Prismatic Glowing Central Triangle */
+.p3r-sstats-prism {
+  filter: drop-shadow(0 0 12px rgba(120, 245, 255, 0.72));
+  will-change: transform, opacity;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-prism {
+  animation: p3rSstatsPrismIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-prism {
+  animation: p3rSstatsPrismOut 0.22s ease-in 0.12s both;
+}
+
+/* Crisp Typography & Tilted Black Rank Strips Over Each Circle */
+.p3r-sstats-node {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%) rotate(-8.5deg);
+  will-change: transform, opacity;
+}
+
+.p3r-sstats-node--top {
+  left: 60%;
+  top: 33%;
+}
+
+.p3r-sstats-node--left {
+  left: 34%;
+  top: 66.5%;
+}
+
+.p3r-sstats-node--right {
+  left: 69.5%;
+  top: 66%;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-node {
+  animation: p3rSstatsNodeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-node {
+  animation: p3rSstatsFadeOut 0.2s ease-in 0.1s both;
+}
+
+.p3r-sstats-heading {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5cqw;
+  white-space: nowrap;
+}
+
+.p3r-sstats-heading--left {
+  align-items: baseline;
+}
+
+.p3r-sstats-label-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.p3r-sstats-max {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.85cqw;
+  letter-spacing: 0.45cqw;
+  color: rgba(255, 255, 255, 0.94);
+  margin-bottom: 0.35cqw;
+  text-shadow: 0 2px 6px rgba(4, 14, 48, 0.55);
+}
+
+.p3r-sstats-num {
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 8.6cqw;
+  line-height: 0.82;
+  color: var(--p3-white);
+  text-shadow: 0 3px 12px rgba(4, 14, 48, 0.42);
+}
+
+.p3r-sstats-label {
+  font-family: var(--font-p3r-heavy);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 3.9cqw;
+  line-height: 1;
+  color: var(--p3-white);
+  letter-spacing: -0.05cqw;
+  text-shadow: 0 2px 10px rgba(4, 14, 48, 0.48);
+}
+
+/* Tilted Jet-Black Rank Strip + Blue Emblem Tile (matches Charismatic / Fearless / Intelligent) */
+.p3r-sstats-bar {
+  margin-top: 1.6cqw;
+  display: inline-flex;
+  align-items: center;
+  min-width: 24.5cqw;
+  background: #060912;
+  border-bottom: 1.5px solid rgba(72, 236, 255, 0.35);
+  box-shadow: 4px 5px 14px rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-bar--top {
+  animation: p3rSstatsBarIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-bar--left {
+  animation: p3rSstatsBarIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-bar--right {
+  animation: p3rSstatsBarIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.43s both;
+}
+
+.p3r-sstats-overlay.is-closing .p3r-sstats-bar {
+  animation: p3rSstatsFadeOut 0.14s ease-in both;
+}
+
+.p3r-sstats-bar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.4cqw;
+  height: 3.7cqw;
+  background: linear-gradient(125deg, #43b4ff 0%, #155bff 75%);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+  flex-shrink: 0;
+}
+
+.p3r-sstats-emblem {
+  width: 3.1cqw;
+  height: 2.7cqw;
+  margin-right: 0.4cqw;
+}
+
+.p3r-sstats-bar-text {
+  flex: 1;
+  padding: 0.45cqw 2cqw 0.55cqw 1.4cqw;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 2.25cqw;
+  letter-spacing: 0.04cqw;
+  color: var(--p3-white);
+  white-space: nowrap;
+}
+
+.p3r-sstats-footer {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  z-index: 10;
+}
+
+/* Social Stats Enter & Exit Keyframes */
+@keyframes p3rSstatsDimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes p3rSstatsDimOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes p3rSstatsSheetIn {
+  from {
+    opacity: 0;
+    transform: scale(0.16) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes p3rSstatsSheetOut {
+  from {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.14) rotate(11deg);
+  }
+}
+
+@keyframes p3rSstatsHeaderIn {
+  from {
+    opacity: 0;
+    transform: rotate(-7.5deg) translate3d(-34px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7.5deg) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes p3rSstatsHeaderOut {
+  from {
+    opacity: 1;
+    transform: rotate(-7.5deg) translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-7.5deg) translate3d(-24px, 0, 0);
+  }
+}
+
+@keyframes p3rSstatsCircleIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  75% {
+    opacity: 0.94;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+}
+
+@keyframes p3rSstatsCircleOut {
+  0% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+  65% {
+    opacity: 0.85;
+    transform: scale(0.32);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.06);
+  }
+}
+
+@keyframes p3rSstatsRingIn {
+  from {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+  to {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+@keyframes p3rSstatsPrismIn {
+  from {
+    opacity: 0;
+    transform: scale(0.16) rotate(-18deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes p3rSstatsPrismOut {
+  from {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.14) rotate(14deg);
+  }
+}
+
+@keyframes p3rSstatsNodeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-8.5deg) scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-8.5deg) scale(1);
+  }
+}
+
+@keyframes p3rSstatsBarIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes p3rSstatsFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 880px) {
+  .p3r-sstats-sheet {
+    clip-path: polygon(82% -6%, 135% 108%, -30% 108%);
+    transform-origin: 50% 54%;
+  }
+
+  .p3r-sstats-header {
+    top: 56px;
+    left: 16px;
+  }
+
+  .p3r-sstats-header-title {
+    font-size: 28px;
+  }
+
+  .p3r-sstats-stage {
+    justify-content: center;
+    padding: 76px 8px 66px;
+  }
+
+  .p3r-sstats-venn {
+    width: min(96vw, 460px);
+  }
+
+  .p3r-sstats-footer {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
 
