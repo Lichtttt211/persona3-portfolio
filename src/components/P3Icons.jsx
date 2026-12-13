@@ -4,6 +4,7 @@ export const SEES_CHARS = [
   '/icons/char1.png',
   '/icons/char2.png',
   '/icons/char3.png',
+  '/icons/char4.png',
 ];
 
 /**
