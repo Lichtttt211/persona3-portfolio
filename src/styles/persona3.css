@@ -1323,6 +1323,9 @@ body,
 }
 
 .p3r-cert-card-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
   perspective: 900px;
 }
 
@@ -1947,6 +1950,8 @@ body,
 }
 
 .p3r-cert-arcana-img {
+  display: block;
+  margin: 0 auto;
   width: min(220px, 100%);
   height: auto;
   border: 2px solid var(--p3-white);
