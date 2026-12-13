@@ -326,15 +326,13 @@ export default function AboutPage({ locale }) {
 
           <div className="p3r-stats-lower-head">
             <div className="p3r-stats-cobalt-wedge" aria-hidden="true" />
-            <div className="p3r-stats-avatar-frame">
-              <img
-                src={assetUrl('/images/portrait.png')}
-                alt={PROFILE.fullName}
-                className="p3r-stats-avatar"
-                width="42"
-                height="42"
-              />
-            </div>
+            <img
+              src={assetUrl('/images/portrait.png')}
+              alt={PROFILE.fullName}
+              className="p3r-stats-avatar"
+              width="42"
+              height="42"
+            />
             <div className="p3r-stats-lower-meta">
               <div className="p3r-stats-lower-kicker-row">
                 <span className="p3r-info-pill">Info</span>
