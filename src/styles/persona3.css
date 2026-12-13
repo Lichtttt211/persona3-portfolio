@@ -1701,16 +1701,21 @@ body,
 }
 
 .p3r-ledger-rows {
+  position: relative;
+  isolation: isolate;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-right: 4px;
+  padding: 4px 4px 4px 8px;
 }
 
 .p3r-ledger-row {
+  position: relative;
+  z-index: 2;
   width: 100%;
   border: none;
   background: transparent;
@@ -1723,7 +1728,7 @@ body,
   text-align: left;
   cursor: pointer;
   border-top: 3px solid transparent;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: transform 0.14s var(--ease-snap), background 0.1s ease, color 0.1s ease;
 }
 
 .p3r-ledger-row:hover:not(.active) {
@@ -1732,9 +1737,63 @@ body,
 
 /* Exact P3R Active Ledger Row: Pure Stark White + Hot-Pink Top Stripe */
 .p3r-ledger-row.active {
+  z-index: 4;
   background: var(--p3-white);
   color: var(--p3-black);
   border-top: 3px solid var(--p3-pink);
+  transform: translate3d(-6px, 0, 0);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+/* Persona 3 Reload Rewind / Save Menu Hot-Pink Afterimage Slide Bar */
+.p3r-pink-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 22, 92, 0.92) 0%,
+    rgba(255, 16, 82, 0.86) 72%,
+    rgba(255, 42, 108, 0.78) 100%
+  );
+  box-shadow:
+    0 0 14px rgba(255, 20, 88, 0.55),
+    0 0 4px rgba(255, 108, 152, 0.72);
+  will-change: transform, width, height;
+}
+
+.p3r-pink-trail.is-ready {
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.p3r-pink-trail.is-gliding {
+  box-shadow:
+    0 0 24px rgba(255, 18, 88, 0.85),
+    0 0 8px rgba(255, 128, 166, 0.92);
+}
+
+.p3r-pink-trail--equip {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.p3r-pink-trail--tabs {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 22, 92, 0.94) 0%,
+    rgba(255, 42, 108, 0.86) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3r-pink-trail.is-ready {
+    transition: none;
+  }
 }
 
 .p3r-ledger-row .row-no {
@@ -2026,6 +2085,8 @@ body,
 
 /* Flat Jet-Black Horizontal Roster Strips (matches Makoto/SEES left column in v1_09.jpg) */
 .p3r-equip-roster {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -2033,6 +2094,7 @@ body,
 
 .p3r-equip-strip {
   position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   height: 62px;
@@ -2052,6 +2114,7 @@ body,
 
 /* Active Roster Strip: Pure Stark White + Crisp Red Top Edge (matches Shinjiro active bar in v1_09.jpg) */
 .p3r-equip-strip.active {
+  z-index: 4;
   background: var(--p3-white);
   color: var(--p3-black);
   border-top: 3px solid var(--p3-red);
@@ -2363,12 +2426,16 @@ body,
 }
 
 .p3r-slink-tabs {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
 .p3r-slink-tab {
+  position: relative;
+  z-index: 2;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   background: var(--p3-black);
   color: var(--p3-white);
@@ -2384,6 +2451,7 @@ body,
 }
 
 .p3r-slink-tab.active {
+  z-index: 4;
   background: var(--p3-white);
   border-color: var(--p3-white);
   border-top: 3px solid var(--p3-red);

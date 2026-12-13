@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
+import P3PinkSlideTrail from '../components/P3PinkSlideTrail';
 import { PROFILE, RESUME_SECTIONS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx } from '../utils/sfx';
 import { P3BadgeIcon, P3CharCutout } from '../components/P3Icons';
@@ -12,6 +13,7 @@ const ACCENT_COLORS = ['#0066ff', '#00b4d8', '#e60026', '#7b2cbf'];
 
 export default function ResumePage({ locale }) {
   const navigate = useNavigate();
+  const rosterRef = useRef(null);
   const [active, setActive] = useState(0);
 
   const select = (idx) => {
@@ -42,8 +44,9 @@ export default function ResumePage({ locale }) {
 
       {/* Authentic P3R Equip Screen Layout (mirrors Makoto / SEES flat black strips + giant white center plane) */}
       <div className="p3r-equip-layout">
-        {/* Left Column: Razor-Sharp Flat Jet-Black Strips */}
-        <div className="p3r-equip-roster" role="tablist" aria-label="Resume categories">
+        {/* Left Column: Razor-Sharp Flat Jet-Black Strips + P3R Pink Slide Trail */}
+        <div ref={rosterRef} className="p3r-equip-roster" role="tablist" aria-label="Resume categories">
+          <P3PinkSlideTrail containerRef={rosterRef} activeKey={active} className="p3r-pink-trail--equip" />
           {RESUME_SECTIONS.map((sec, i) => {
             const isActive = i === active;
             return (

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
+import P3PinkSlideTrail from '../components/P3PinkSlideTrail';
 import { SOCIAL_CHANNELS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playTabSfx } from '../utils/sfx';
 import { P3BadgeIcon, P3CharCutout, P3NewStamp } from '../components/P3Icons';
@@ -25,6 +26,7 @@ const CHANNEL_RANKS = [
 
 export default function SocialsPage() {
   const navigate = useNavigate();
+  const tabsRef = useRef(null);
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(null);
 
@@ -109,8 +111,9 @@ export default function SocialsPage() {
             </div>
           </div>
 
-          {/* Channel Quick Tabs */}
-          <div className="p3r-slink-tabs p3r-pop-up" role="tablist">
+          {/* Channel Quick Tabs + P3R Horizontal Pink Slide Trail */}
+          <div ref={tabsRef} className="p3r-slink-tabs p3r-pop-up" role="tablist">
+            <P3PinkSlideTrail containerRef={tabsRef} activeKey={active} axis="x" className="p3r-pink-trail--tabs" />
             {SOCIAL_CHANNELS.map((ch, idx) => (
               <button
                 key={ch.id}

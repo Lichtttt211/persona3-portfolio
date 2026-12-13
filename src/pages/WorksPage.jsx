@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Image as ImageIcon } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
+import P3PinkSlideTrail from '../components/P3PinkSlideTrail';
 import { ARCHIVE_ENTRIES, FEATURED_WORKS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
@@ -23,6 +24,7 @@ const FILTERS = [
 
 export default function WorksPage({ locale }) {
   const navigate = useNavigate();
+  const listRef = useRef(null);
   const [filterIdx, setFilterIdx] = useState(0);
   const [selectedId, setSelectedId] = useState(FEATURED_WORKS[0].id);
   const [archiveIdx, setArchiveIdx] = useState(0);
@@ -153,8 +155,12 @@ export default function WorksPage({ locale }) {
             <span className="col-status">Status</span>
           </div>
 
-          {/* Ledger Rows (Pure White + Hot-Pink Top Hairline on Active Row) */}
-          <div className="p3r-ledger-rows" role="listbox">
+          {/* Ledger Rows (Pure White + Hot-Pink Trailing Slide Bar) */}
+          <div ref={listRef} className="p3r-ledger-rows" role="listbox">
+            <P3PinkSlideTrail
+              containerRef={listRef}
+              activeKey={`${filter}-${filter === 'archive' ? archiveIdx : selectedWork?.id}`}
+            />
             {filter === 'archive'
               ? ARCHIVE_ENTRIES.map((item, idx) => {
                   const isActive = idx === archiveIdx;

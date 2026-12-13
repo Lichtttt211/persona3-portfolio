@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
+import P3PinkSlideTrail from '../components/P3PinkSlideTrail';
 import { CERT_CATEGORIES } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
@@ -35,6 +36,7 @@ const ARCANA_DECK = [
 
 export default function CertsPage() {
   const navigate = useNavigate();
+  const listRef = useRef(null);
   const [catIdx, setCatIdx] = useState(0);
   const [itemIdx, setItemIdx] = useState(0);
 
@@ -116,7 +118,8 @@ export default function CertsPage() {
             <span className="col-status">Status</span>
           </div>
 
-          <div className="p3r-ledger-rows" role="listbox">
+          <div ref={listRef} className="p3r-ledger-rows" role="listbox">
+            <P3PinkSlideTrail containerRef={listRef} activeKey={`${catIdx}-${itemIdx}`} />
             {currentCat.items.map((item, idx) => {
               const isActive = idx === itemIdx;
               return (
