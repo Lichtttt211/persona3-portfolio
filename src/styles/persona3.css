@@ -104,16 +104,6 @@ body,
   filter: none;
 }
 
-.p3r-bg-intro {
-  z-index: 1;
-  opacity: 1;
-  transition: opacity 0.28s ease-out;
-}
-
-.p3r-bg-intro.fading {
-  opacity: 0;
-}
-
 .p3r-bg-tint {
   position: absolute;
   inset: 0;

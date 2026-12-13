@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { assetUrl } from '../utils/asset';
 
 const VARIANT_CONFIG = {
   menu: {
-    introVideo: '/media/p3r-menu-intro.mp4',
     video: '/media/p3r-menu-hd.mp4',
     poster: '/media/p3r-menu-poster.jpg',
+    loopStart: 4.0,
     artPos: 'center center',
     mobilePos: '16% center',
     tint: 'linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(0,32,140,0.06) 44%, rgba(0,22,118,0.28) 100%)',
@@ -63,33 +63,42 @@ const VARIANT_CONFIG = {
 export default function P3Backdrop({ variant = 'menu' }) {
   const canvasRef = useRef(null);
   const mediaRef = useRef(null);
-  const introRef = useRef(null);
   const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.menu;
 
-  const [introFading, setIntroFading] = useState(false);
-  const [introDone, setIntroDone] = useState(!cfg.introVideo);
-
-  // Ensure both intro splash video & seamless background loop autoplay reliably on desktop/mobile
+  // Single continuous video: plays native water-splash intro once (0..4s),
+  // then loops seamlessly from keyframe at 4.0s -> end without ever replaying intro or fading.
   useEffect(() => {
-    if (!cfg.video) return;
+    if (!cfg.video || !mediaRef.current) return;
+    const vid = mediaRef.current;
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
 
-    const ensurePlay = (el) => {
-      if (!el) return;
-      el.muted = true;
-      el.defaultMuted = true;
-      el.playsInline = true;
-      if (el.paused) el.play().catch(() => {});
+    const tryPlay = () => {
+      if (vid.paused) vid.play().catch(() => {});
     };
 
-    const playBoth = () => {
-      ensurePlay(mediaRef.current);
-      if (!introDone) ensurePlay(introRef.current);
+    const loopBack = () => {
+      vid.currentTime = cfg.loopStart || 4.0;
+      if (vid.paused) vid.play().catch(() => {});
     };
 
-    playBoth();
-    window.addEventListener('pointerdown', playBoth, { once: true, passive: true });
-    return () => window.removeEventListener('pointerdown', playBoth);
-  }, [cfg.video, introDone]);
+    const onTimeUpdate = () => {
+      if (vid.duration && vid.currentTime >= vid.duration - 0.06) {
+        loopBack();
+      }
+    };
+
+    tryPlay();
+    vid.addEventListener('timeupdate', onTimeUpdate);
+    vid.addEventListener('ended', loopBack);
+    window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+    return () => {
+      vid.removeEventListener('timeupdate', onTimeUpdate);
+      vid.removeEventListener('ended', loopBack);
+      window.removeEventListener('pointerdown', tryPlay);
+    };
+  }, [cfg.video, cfg.loopStart]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -159,14 +168,12 @@ export default function P3Backdrop({ variant = 'menu' }) {
       const t = (now - startTime) * 0.001;
       ctx.clearRect(0, 0, width, height);
 
-      if (!prefersReduced && !isCoarsePointer) {
+      if (mediaRef.current && !prefersReduced && !isCoarsePointer) {
         curPx += (targetPx - curPx) * 0.055;
         curPy += (targetPy - curPy) * 0.055;
         const scale = cfg.video ? 1.025 : 1.04;
         const floatY = cfg.video ? 0 : Math.sin(t * 0.9) * 3.5;
-        const transformStr = `translate3d(${(-curPx).toFixed(2)}px, ${(floatY - curPy).toFixed(2)}px, 0) scale(${scale})`;
-        if (mediaRef.current) mediaRef.current.style.transform = transformStr;
-        if (introRef.current) introRef.current.style.transform = transformStr;
+        mediaRef.current.style.transform = `translate3d(${(-curPx).toFixed(2)}px, ${(floatY - curPy).toFixed(2)}px, 0) scale(${scale})`;
       }
 
       if (!cfg.video) {
@@ -235,44 +242,17 @@ export default function P3Backdrop({ variant = 'menu' }) {
   return (
     <div className={`p3r-bg p3r-bg--${variant}`} aria-hidden="true">
       {cfg.video ? (
-        <>
-          {/* Seamless 24s Underwater Loop (always running underneath) */}
-          <video
-            ref={mediaRef}
-            className="p3r-bg-art p3r-bg-video"
-            src={assetUrl(cfg.video)}
-            poster={assetUrl(cfg.poster)}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-          />
-          {/* One-Shot Persona 3 Reload Water-Splash Plunge Intro */}
-          {cfg.introVideo && !introDone && (
-            <video
-              ref={introRef}
-              className={`p3r-bg-art p3r-bg-video p3r-bg-intro${introFading ? ' fading' : ''}`}
-              src={assetUrl(cfg.introVideo)}
-              autoPlay
-              muted
-              playsInline
-              preload="auto"
-              style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (!introFading && v.duration && v.currentTime >= v.duration - 0.3) {
-                  setIntroFading(true);
-                }
-              }}
-              onEnded={() => {
-                setIntroFading(true);
-                setTimeout(() => setIntroDone(true), 280);
-              }}
-            />
-          )}
-        </>
+        <video
+          ref={mediaRef}
+          className="p3r-bg-art p3r-bg-video"
+          src={assetUrl(cfg.video)}
+          poster={assetUrl(cfg.poster)}
+          autoPlay
+          muted
+          playsInline
+          preload="auto"
+          style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
+        />
       ) : (
         <img
           ref={mediaRef}
