@@ -2454,101 +2454,218 @@ body,
 .p3r-slink-left {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   max-height: 100%;
-  overflow-y: auto;
+  overflow: visible;
 }
 
-.p3r-slink-header {
+/* Unified Persona 3 Reload SOCIAL LINK Banner + Overhanging L/R + Slanted Rank Plate */
+.p3r-slink-banner {
+  position: relative;
+  width: 100%;
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+.p3r-slink-banner .p3r-pop-plate {
+  animation-duration: 0.34s;
+  animation-delay: 0.04s;
 }
 
 .p3r-slink-giant {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 -14px 4px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(34px, 4.2vw, 56px);
-  line-height: 0.9;
+  font-size: clamp(48px, 5.6vw, 78px);
+  line-height: 0.8;
+  letter-spacing: -0.5px;
   color: var(--p3-white);
-  -webkit-text-stroke: 1.5px var(--p3-navy-deep);
-  text-shadow: 4px 4px 0 var(--p3-navy-deep);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 4px 18px rgba(0, 42, 132, 0.25);
+  user-select: none;
 }
 
-/* Exact Black & White Slanted Arcana/Rank Plate (mirrors Hermit RANK 5 in v1_06.jpg) */
+.p3r-slink-lr-overlay {
+  position: absolute;
+  top: clamp(20px, 2.5vw, 32px);
+  left: 6px;
+  right: 2px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.p3r-slink-bumper {
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-snap);
+}
+
+.p3r-slink-bumper:hover {
+  transform: scale(1.08);
+}
+
+.p3r-slink-key {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(32px, 3.4vw, 46px);
+  line-height: 0.9;
+  color: var(--p3-white);
+  -webkit-text-stroke: 2.5px #05080f;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.p3r-slink-arrow {
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1;
+  color: #e6002b;
+  -webkit-text-stroke: 1.5px #ffffff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px #b8001f);
+}
+
+/* Solid Cobalt-Blue Diagonal Drop-Shadow Slab beneath the Slanted White Plate */
+.p3r-rank-plate-shell {
+  position: relative;
+  z-index: 3;
+  filter: drop-shadow(8px 9px 0 rgba(8, 36, 168, 0.88));
+}
+
 .p3r-rank-plate {
+  position: relative;
   background: var(--p3-white);
   color: var(--p3-black);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
-  box-shadow: 0 8px 0 var(--p3-cobalt);
+  border-top: 4px solid var(--p3-white);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%);
+  overflow: visible;
 }
 
 .p3r-rank-plate-top {
   background: var(--p3-black);
   color: var(--p3-white);
-  padding: 6px 20px;
-  font-size: 13px;
+  min-height: 52px;
+  padding: 15px 92px 11px 72px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: clamp(16px, 1.55vw, 20px);
   font-weight: 700;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.6px;
 }
 
 .p3r-rank-plate-body {
+  position: relative;
+  padding: 10px 36px 12px 22px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 32px 14px 18px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.p3r-arcana-black-tag {
-  display: inline-block;
-  padding: 2px 10px;
+/* Iconic P3R Tilted Black ARCANA Tab fused to underside of the black bar */
+.p3r-arcana-notch {
+  position: absolute;
+  left: 16px;
+  top: -6px;
+  z-index: 4;
+  padding: 4px 22px 5px 14px;
   background: var(--p3-black);
   color: var(--p3-white);
   font-family: var(--font-condensed);
+  font-style: italic;
   font-size: 13px;
-  letter-spacing: 1.4px;
-  transform: skewX(-12deg);
+  letter-spacing: 1.8px;
+  transform: rotate(-11deg) skewX(-12deg);
+  transform-origin: top left;
+}
+
+.p3r-rank-plate-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-left: clamp(82px, 8.2vw, 108px);
+}
+
+.p3r-rank-plate-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
 }
 
 .p3r-rank-plate-name {
-  margin-top: 4px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(24px, 2.5vw, 34px);
-  line-height: 1;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 0.96;
+  color: #05080f;
+}
+
+.p3r-rank-plate-arcana {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  color: rgba(5, 11, 44, 0.58);
 }
 
 .p3r-rank-stars {
-  margin-top: 6px;
+  margin-top: 2px;
   display: flex;
-  gap: 3px;
-  font-size: 15px;
-  color: rgba(0, 0, 0, 0.2);
+  justify-content: center;
+  gap: 4px;
+  font-size: 19px;
+  color: #c8cfd8;
 }
 
 .p3r-rank-stars .filled {
-  color: var(--p3-black);
+  color: #080c18;
 }
 
 .p3r-rank-plate-right {
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
+  margin-top: -36px;
 }
 
 .p3r-rank-word {
-  font-family: var(--font-condensed);
-  font-size: 18px;
-  letter-spacing: 1px;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(16px, 1.5vw, 20px);
+  letter-spacing: 0.8px;
+  color: #05080f;
 }
 
 .p3r-rank-big {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(40px, 4.4vw, 60px);
-  line-height: 0.85;
+  font-size: clamp(64px, 7vw, 96px);
+  line-height: 0.8;
+  color: #05080f;
+  -webkit-text-stroke: 8px var(--p3-white);
+  paint-order: stroke fill;
+}
+
+.p3r-rank-big.is-max {
+  font-size: clamp(48px, 5.2vw, 72px);
+  letter-spacing: -1px;
+  transform: translateY(-6px);
 }
 
 .p3r-slink-tabs {
@@ -3190,22 +3307,54 @@ body,
   }
 
   .p3r-slink-giant {
-    font-size: 30px;
+    font-size: 38px;
+    margin: 0 0 -10px 2px;
+  }
+
+  .p3r-slink-lr-overlay {
+    top: 14px;
+    left: 4px;
+    right: 2px;
+  }
+
+  .p3r-slink-key {
+    font-size: 26px;
+    -webkit-text-stroke: 2px #05080f;
+  }
+
+  .p3r-slink-arrow {
+    font-size: 18px;
+  }
+
+  .p3r-rank-plate-shell {
+    filter: drop-shadow(5px 6px 0 rgba(8, 36, 168, 0.88));
   }
 
   .p3r-rank-plate {
-    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
   }
 
   .p3r-rank-plate-top {
-    padding: 5px 12px;
-    font-size: 12px;
-    word-break: break-all;
+    min-height: 40px;
+    padding: 12px 54px 8px 46px;
+    font-size: 13px;
+    word-break: break-word;
   }
 
   .p3r-rank-plate-body {
-    padding: 10px 18px 12px 12px;
-    gap: 8px;
+    padding: 8px 20px 10px 12px;
+    gap: 6px;
+  }
+
+  .p3r-arcana-notch {
+    left: 8px;
+    top: -5px;
+    padding: 3px 14px 3px 10px;
+    font-size: 10.5px;
+  }
+
+  .p3r-rank-plate-mid {
+    padding-left: 62px;
   }
 
   .p3r-rank-plate-left {
@@ -3218,16 +3367,26 @@ body,
   }
 
   .p3r-rank-stars {
-    font-size: 12px;
-    gap: 2px;
+    font-size: 14px;
+    gap: 3px;
+  }
+
+  .p3r-rank-plate-right {
+    margin-top: -22px;
+    gap: 4px;
   }
 
   .p3r-rank-word {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .p3r-rank-big {
-    font-size: 34px;
+    font-size: 46px;
+    -webkit-text-stroke: 5px var(--p3-white);
+  }
+
+  .p3r-rank-big.is-max {
+    font-size: 36px;
   }
 
   .p3r-slink-tabs {

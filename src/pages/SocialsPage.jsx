@@ -71,42 +71,67 @@ export default function SocialsPage() {
       <div className="p3r-slink-white-slash" aria-hidden="true" />
 
       <div className="p3r-slink-layout">
-        {/* Top-Left Authentic P3R Social Link Header + Black/White Rank Plate (mirrors v1_06.jpg) */}
+        {/* Top-Left Authentic P3R Social Link Banner + Black/White Rank Plate */}
         <div className="p3r-slink-left">
-          <div className="p3r-slink-header p3r-pop-left">
-            <button type="button" className="p3r-lr-btn" onClick={() => step(-1)} aria-label="Previous channel">
-              <span className="p3r-lr-arrow">◄</span>
-              <span className="p3r-lr-letter">L</span>
-            </button>
-            <h1 className="p3r-slink-giant">SOCIAL LINK</h1>
-            <button type="button" className="p3r-lr-btn" onClick={() => step(1)} aria-label="Next channel">
-              <span className="p3r-lr-letter">R</span>
-              <span className="p3r-lr-arrow">►</span>
-            </button>
-          </div>
+          <div className="p3r-slink-banner">
+            <h1 className="p3r-slink-giant p3r-pop-left">SOCIAL LINK</h1>
 
-          {/* Authentic Black-and-White Slanted Rank Plate */}
-          <div key={`plate-${active}`} className="p3r-rank-plate p3r-pop-plate">
-            <div className="p3r-rank-plate-top">{current.handle}</div>
-            <div className="p3r-rank-plate-body">
-              <div className="p3r-rank-plate-left">
-                <span className="p3r-arcana-black-tag">ARCANA · {meta.arcana}</span>
-                <div className="p3r-rank-plate-name">{current.label}</div>
-                <div className="p3r-rank-stars" aria-label={`Rank ${meta.rank}`}>
-                  {Array.from({ length: 10 }, (_, idx) => (
-                    <span
-                      key={idx}
-                      className={idx < meta.stars ? 'filled p3r-star-pop' : ''}
-                      style={idx < meta.stars ? { '--star-delay': `${340 + idx * 42}ms` } : undefined}
-                    >
-                      ★
-                    </span>
-                  ))}
+            <div className="p3r-slink-lr-overlay">
+              <button
+                type="button"
+                className="p3r-slink-bumper"
+                onClick={() => step(-1)}
+                aria-label="Previous channel"
+              >
+                <span className="p3r-slink-arrow">◄</span>
+                <span className="p3r-slink-key">L</span>
+              </button>
+              <button
+                type="button"
+                className="p3r-slink-bumper"
+                onClick={() => step(1)}
+                aria-label="Next channel"
+              >
+                <span className="p3r-slink-key">R</span>
+                <span className="p3r-slink-arrow">►</span>
+              </button>
+            </div>
+
+            {/* Authentic Black & White Slanted Rank Plate with Cobalt Offset Shadow */}
+            <div key={`plate-${active}`} className="p3r-rank-plate-shell p3r-pop-plate">
+              <div className="p3r-rank-plate">
+                <div className="p3r-rank-plate-top">{current.handle}</div>
+                <div className="p3r-rank-plate-body">
+                  <span className="p3r-arcana-notch">ARCANA</span>
+
+                  <div className="p3r-rank-plate-mid">
+                    <div className="p3r-rank-plate-left">
+                      <div className="p3r-rank-plate-name">{current.label}</div>
+                      <div className="p3r-rank-plate-arcana">{meta.arcana}</div>
+                    </div>
+
+                    <div className="p3r-rank-plate-right">
+                      <span className="p3r-rank-word">RANK</span>
+                      <span
+                        className={`p3r-rank-big${meta.rank === 'MAX' ? ' is-max' : ''}`}
+                      >
+                        {meta.rank}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p3r-rank-stars" aria-label={`Rank ${meta.rank}`}>
+                    {Array.from({ length: 10 }, (_, idx) => (
+                      <span
+                        key={idx}
+                        className={idx < meta.stars ? 'filled p3r-star-pop' : ''}
+                        style={idx < meta.stars ? { '--star-delay': `${110 + idx * 24}ms` } : undefined}
+                      >
+                        ★
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-              <div className="p3r-rank-plate-right">
-                <span className="p3r-rank-word">RANK</span>
-                <span className="p3r-rank-big">{meta.rank}</span>
               </div>
             </div>
           </div>
@@ -137,7 +162,7 @@ export default function SocialsPage() {
           <div key={`links-${active}`} className="p3r-slink-actions">
             {current.links.map((item, rowIdx) => {
               const isCopied = item.copyValue && copied === item.copyValue;
-              const rowStyle = { '--stagger': `${340 + rowIdx * 55}ms` };
+              const rowStyle = { '--stagger': `${120 + rowIdx * 40}ms` };
               if (item.copyValue) {
                 return (
                   <button
