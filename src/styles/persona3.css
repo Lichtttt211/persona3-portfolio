@@ -2416,11 +2416,11 @@ body,
 }
 
 .p3r-equip-notes {
-  margin-top: 4px;
-  padding: 12px 14px;
+  margin-top: 6px;
+  padding: 15px 30px 15px 32px;
   background: var(--p3-navy-deep);
   color: var(--p3-white);
-  border-left: 4px solid var(--p3-red);
+  clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -3288,6 +3288,11 @@ body,
 
   .p3r-equip-item-text {
     font-size: 13px;
+  }
+
+  .p3r-equip-notes {
+    padding: 12px 20px 12px 22px;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
   }
 
   .p3r-slink-layout {
