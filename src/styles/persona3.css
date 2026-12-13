@@ -377,6 +377,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: none;
+  overscroll-behavior: none;
 }
 
 /* Top-Left Iconic Slanted Typography (Cahya's / persona) */

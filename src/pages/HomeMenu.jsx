@@ -84,16 +84,21 @@ export default function HomeMenu({ locale }) {
   const [active, setActive] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [popKey, setPopKey] = useState(0);
-  const touchJustSelectedRef = useRef(false);
-  const touchMovedRef = useRef(false);
+
+  const stackRef = useRef(null);
+  const activeRef = useRef(0);
+  const touchStartPos = useRef({ x: 0, y: 0 });
+  const touchTotalMove = useRef(0);
+  const touchJustSelected = useRef(false);
+  const suppressNextClick = useRef(false);
 
   const activate = (idx) => {
-    setActive((prev) => {
-      if (prev === idx) return prev;
-      playHoverSfx();
-      setPopKey((k) => k + 1);
-      return idx;
-    });
+    if (idx < 0 || idx >= MENU_ITEMS.length) return;
+    if (activeRef.current === idx) return;
+    activeRef.current = idx;
+    playHoverSfx();
+    setActive(idx);
+    setPopKey((k) => k + 1);
   };
 
   const trigger = (item) => {
@@ -105,32 +110,31 @@ export default function HomeMenu({ locale }) {
     }
   };
 
-  // Support finger-drag scrubbing & 1st-tap select / 2nd-tap confirm on touch devices
-  const getIdxFromTouch = (e) => {
-    const touch = e.touches?.[0];
-    if (!touch) return -1;
-    const hit = document.elementFromPoint(touch.clientX, touch.clientY);
-    const row = hit?.closest?.('[data-menu-idx]');
-    if (!row) return -1;
-    const idx = Number(row.getAttribute('data-menu-idx'));
-    return Number.isNaN(idx) ? -1 : idx;
-  };
-
-  const handleTouchStart = (e) => {
-    touchMovedRef.current = false;
-    const idx = getIdxFromTouch(e);
-    if (idx >= 0 && idx !== active) {
-      touchJustSelectedRef.current = true;
-      activate(idx);
-    } else {
-      touchJustSelectedRef.current = false;
+  // Zero-dead-zone hit resolver: checks exact element first, then nearest vertical menu item
+  const findMenuIdxAtPoint = (clientX, clientY, allowVerticalSnap = false) => {
+    const hit = document.elementFromPoint(clientX, clientY);
+    const directRow = hit?.closest?.('[data-menu-idx]');
+    if (directRow) {
+      const idx = Number(directRow.getAttribute('data-menu-idx'));
+      if (!Number.isNaN(idx)) return idx;
     }
-  };
 
-  const handleTouchMove = (e) => {
-    touchMovedRef.current = true;
-    const idx = getIdxFromTouch(e);
-    if (idx >= 0) activate(idx);
+    if (!allowVerticalSnap || !stackRef.current) return -1;
+    const rows = stackRef.current.querySelectorAll('[data-menu-idx]');
+    let bestIdx = -1;
+    let bestDist = Infinity;
+
+    rows.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const centerY = r.top + r.height * 0.5;
+      const dist = Math.abs(clientY - centerY);
+      if (clientY >= r.top - 14 && clientY <= r.bottom + 14 && dist < bestDist) {
+        bestDist = dist;
+        bestIdx = Number(el.getAttribute('data-menu-idx'));
+      }
+    });
+
+    return bestIdx;
   };
 
   useEffect(() => {
@@ -142,19 +146,80 @@ export default function HomeMenu({ locale }) {
     const onKey = (e) => {
       if (e.key === 'ArrowUp') {
         e.preventDefault();
-        activate((active - 1 + MENU_ITEMS.length) % MENU_ITEMS.length);
+        activate((activeRef.current - 1 + MENU_ITEMS.length) % MENU_ITEMS.length);
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        activate((active + 1) % MENU_ITEMS.length);
+        activate((activeRef.current + 1) % MENU_ITEMS.length);
       } else if (e.key === 'Enter' || e.key === ' ') {
         if (document.activeElement?.tagName === 'BUTTON') return;
         e.preventDefault();
-        trigger(MENU_ITEMS[active]);
+        trigger(MENU_ITEMS[activeRef.current]);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active]);
+  }, []);
+
+  // Global full-screen touch cursor tracking on Home Menu (like X5464 TouchNav, zero dead zones)
+  useEffect(() => {
+    const isInteractiveHud = (target) =>
+      Boolean(target?.closest?.('.p3r-hud-top, .p3r-mobile-dock'));
+
+    const onTouchStart = (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (isInteractiveHud(e.target)) return;
+      const t = e.touches[0];
+      touchStartPos.current = { x: t.clientX, y: t.clientY };
+      touchTotalMove.current = 0;
+      suppressNextClick.current = false;
+
+      const idx = findMenuIdxAtPoint(t.clientX, t.clientY, true);
+      if (idx >= 0 && idx !== activeRef.current) {
+        touchJustSelected.current = true;
+        activate(idx);
+      } else {
+        touchJustSelected.current = false;
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (isInteractiveHud(e.target)) return;
+      const t = e.touches[0];
+      const dist = Math.hypot(
+        t.clientX - touchStartPos.current.x,
+        t.clientY - touchStartPos.current.y
+      );
+      if (dist > 8) {
+        touchTotalMove.current = dist;
+        suppressNextClick.current = true;
+      }
+
+      const idx = findMenuIdxAtPoint(t.clientX, t.clientY, true);
+      if (idx >= 0) {
+        activate(idx);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (touchTotalMove.current > 8 || touchJustSelected.current) {
+        suppressNextClick.current = true;
+        setTimeout(() => {
+          suppressNextClick.current = false;
+          touchJustSelected.current = false;
+        }, 360);
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, []);
 
   const activeItem = MENU_ITEMS[active];
 
@@ -171,10 +236,9 @@ export default function HomeMenu({ locale }) {
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">
         <nav
+          ref={stackRef}
           className="p3r-menu-stack"
           aria-label="Portfolio menu"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
         >
           {MENU_ITEMS.map((item, i) => {
             const isActive = active === i;
@@ -198,10 +262,10 @@ export default function HomeMenu({ locale }) {
                 }}
                 onFocus={() => activate(i)}
                 onClick={(e) => {
-                  if (touchMovedRef.current || touchJustSelectedRef.current) {
+                  if (suppressNextClick.current || touchJustSelected.current) {
                     e.preventDefault();
-                    touchJustSelectedRef.current = false;
-                    touchMovedRef.current = false;
+                    suppressNextClick.current = false;
+                    touchJustSelected.current = false;
                     return;
                   }
                   activate(i);
