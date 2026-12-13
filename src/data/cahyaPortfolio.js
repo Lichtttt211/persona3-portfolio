@@ -39,13 +39,15 @@ export const PROFILE = {
   },
   bgmTracks: [
     {
-      videoId: "j9Sn1nFGQQ8",
+      id: "color-your-night",
+      src: "/music/color-your-night.mp3",
       title: "Color Your Night",
       artist: "Lotus Juice & Azumi Takahashi · P3R OST",
       youtubeUrl: "https://www.youtube.com/watch?v=j9Sn1nFGQQ8",
     },
     {
-      videoId: "H5Qtu8fCycE",
+      id: "memories-of-you",
+      src: "/music/memories-of-you.mp3",
       title: "Memories of You -Reload-",
       artist: "Azumi Takahashi · キミの記憶",
       youtubeUrl: "https://youtu.be/H5Qtu8fCycE",

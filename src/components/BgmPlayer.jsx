@@ -1,212 +1,123 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Play, Pause, SkipForward, ExternalLink } from 'lucide-react';
 import { PROFILE } from '../data/cahyaPortfolio';
+import { assetUrl } from '../utils/asset';
 import { playHoverSfx, setSfxEnabled } from '../utils/sfx';
 
-let ytApiPromise = null;
-
-function loadYouTubeAPI() {
-  if (typeof window === 'undefined') return Promise.resolve(null);
-  if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-  if (ytApiPromise) return ytApiPromise;
-
-  ytApiPromise = new Promise((resolve) => {
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if (prevReady) prevReady();
-      resolve(window.YT);
-    };
-    const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
-    script.async = true;
-    document.head.appendChild(script);
-  });
-
-  return ytApiPromise;
-}
-
-const TRACKS = PROFILE.bgmTracks || [PROFILE.bgm];
+const TRACKS = PROFILE.bgmTracks || [];
 
 export default function BgmPlayer({ locale, onToggleLocale }) {
-  const playerHostRef = useRef(null);
-  const playerRef = useRef(null);
+  const audioRef = useRef(null);
   const autoAttemptedRef = useRef(false);
-  const trackIdxRef = useRef(0);
+  const volumeRef = useRef(42);
+  const mutedRef = useRef(false);
 
-  const [ready, setReady] = useState(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(45);
+  const [volume, setVolume] = useState(42);
   const [isMuted, setIsMuted] = useState(false);
   const [sfxOn, setSfxOn] = useState(true);
   const [expanded, setExpanded] = useState(false);
 
   const currentTrack = TRACKS[trackIdx] || TRACKS[0];
 
-  const switchTrack = (nextIdx, autoPlay = true) => {
+  // Set initial audio source once so React re-renders never reset audio.src mid-play
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !TRACKS[0]) return;
+    audio.src = assetUrl(TRACKS[0].src);
+    audio.volume = volumeRef.current / 100;
+    audio.muted = mutedRef.current;
+  }, []);
+
+  // Sync audio element volume & mute
+  useEffect(() => {
+    volumeRef.current = volume;
+    mutedRef.current = isMuted;
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = Math.max(0, Math.min(1, volume / 100));
+    audio.muted = isMuted;
+  }, [volume, isMuted]);
+
+  // Gracefully start BGM on first user gesture anywhere on screen
+  useEffect(() => {
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+
+    const unlockOnGesture = (e) => {
+      if (autoAttemptedRef.current) {
+        cleanup();
+        return;
+      }
+      if (e.target?.closest?.('.p3r-hud-top')) return;
+      autoAttemptedRef.current = true;
+      cleanup();
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
+      audio.muted = mutedRef.current;
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
+    };
+
+    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockOnGesture, { passive: true });
+    return cleanup;
+  }, []);
+
+  const switchTrack = (nextIdx, shouldPlay = true) => {
     const idx = (nextIdx + TRACKS.length) % TRACKS.length;
-    trackIdxRef.current = idx;
     setTrackIdx(idx);
     autoAttemptedRef.current = true;
     playHoverSfx();
 
-    const p = playerRef.current;
-    if (!p || !ready) return;
-    try {
-      const targetId = TRACKS[idx].videoId;
-      if (autoPlay) {
-        p.loadVideoById(targetId);
-        if (!isMuted) {
-          p.unMute();
-          p.setVolume(volume);
-        }
-        setIsPlaying(true);
-      } else {
-        p.cueVideoById(targetId);
-        setIsPlaying(false);
-      }
-    } catch {
-      // ignore
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.src = assetUrl(TRACKS[idx].src);
+    audio.currentTime = 0;
+    audio.load();
+    if (shouldPlay) {
+      audio.muted = mutedRef.current;
+      audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    } else {
+      setIsPlaying(false);
     }
   };
 
-  useEffect(() => {
-    let cancelled = false;
-    loadYouTubeAPI().then((YT) => {
-      if (cancelled || !YT || !playerHostRef.current) return;
-      playerRef.current = new YT.Player(playerHostRef.current, {
-        width: '1',
-        height: '1',
-        videoId: TRACKS[0].videoId,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          iv_load_policy: 3,
-          modestbranding: 1,
-          playsinline: 1,
-          rel: 0,
-          origin: window.location.origin,
-        },
-        events: {
-          onReady: (ev) => {
-            if (cancelled) return;
-            setReady(true);
-            try {
-              ev.target.setVolume(volume);
-            } catch {
-              // ignore
-            }
-          },
-          onStateChange: (ev) => {
-            if (cancelled) return;
-            if (ev.data === 1) {
-              setIsPlaying(true);
-            } else if (ev.data === 2 || ev.data === -1) {
-              setIsPlaying(false);
-            } else if (ev.data === 0) {
-              // Auto-advance seamlessly to next P3R track and loop playlist
-              const next = (trackIdxRef.current + 1) % TRACKS.length;
-              trackIdxRef.current = next;
-              setTrackIdx(next);
-              try {
-                ev.target.loadVideoById(TRACKS[next].videoId);
-              } catch {
-                // ignore
-              }
-            }
-          },
-        },
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      try {
-        playerRef.current?.destroy?.();
-      } catch {
-        // ignore
-      }
-      playerRef.current = null;
-    };
-  }, []);
-
-  // Gracefully unlock BGM on first user gesture anywhere on screen
-  useEffect(() => {
-    if (!ready || autoAttemptedRef.current) return;
-    const unlockOnGesture = (e) => {
-      if (autoAttemptedRef.current) return;
-      if (e.target?.closest?.('.p3r-hud-top')) return;
-      autoAttemptedRef.current = true;
-      try {
-        playerRef.current?.setVolume?.(volume);
-        playerRef.current?.unMute?.();
-        playerRef.current?.playVideo?.();
-      } catch {
-        // ignore
-      }
-    };
-    window.addEventListener('pointerdown', unlockOnGesture, { once: true, passive: true });
-    window.addEventListener('keydown', unlockOnGesture, { once: true, passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', unlockOnGesture);
-      window.removeEventListener('keydown', unlockOnGesture);
-    };
-  }, [ready, volume]);
-
   const togglePlay = () => {
     autoAttemptedRef.current = true;
-    const p = playerRef.current;
-    if (!p || !ready) return;
-    try {
-      if (isPlaying) {
-        p.pauseVideo();
-        setIsPlaying(false);
-      } else {
-        p.setVolume(isMuted ? 0 : volume);
-        if (!isMuted) p.unMute();
-        p.playVideo();
-        setIsPlaying(true);
-      }
-    } catch {
-      // ignore
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio.muted = isMuted;
+      audio.volume = Math.max(0, Math.min(1, volume / 100));
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     }
   };
 
   const toggleMute = () => {
-    const p = playerRef.current;
-    const next = !isMuted;
-    setIsMuted(next);
-    if (p && ready) {
-      try {
-        if (next) p.mute();
-        else {
-          p.unMute();
-          p.setVolume(volume);
-        }
-      } catch {
-        // ignore
-      }
-    }
+    setIsMuted((m) => !m);
   };
 
   const handleVolumeChange = (e) => {
     const val = Number(e.target.value);
     setVolume(val);
-    const nextMuted = val === 0;
-    setIsMuted(nextMuted);
-    if (playerRef.current && ready) {
-      try {
-        if (nextMuted) playerRef.current.mute();
-        else {
-          playerRef.current.unMute();
-          playerRef.current.setVolume(val);
-        }
-      } catch {
-        // ignore
-      }
-    }
+    setIsMuted(val === 0);
   };
 
   const toggleSfx = () => {
@@ -217,9 +128,14 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
 
   return (
     <>
-      <div className="p3r-yt-host" aria-hidden="true">
-        <div ref={playerHostRef} />
-      </div>
+      {/* Native Ad-Free HTML5 Audio Element (persists seamlessly across all routes) */}
+      <audio
+        ref={audioRef}
+        preload="metadata"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onEnded={() => switchTrack(trackIdx + 1, true)}
+      />
 
       {/* Pure Persona 3 Reload Flat Stark Top-Right HUD */}
       <div className="p3r-hud-top">
@@ -298,11 +214,10 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
               </a>
             </div>
 
-            {/* Track Switcher */}
             <div className="p3r-bgm-playlist">
               {TRACKS.map((tr, i) => (
                 <button
-                  key={tr.videoId}
+                  key={tr.id}
                   type="button"
                   className={`p3r-bgm-track-item${i === trackIdx ? ' active' : ''}`}
                   onClick={() => switchTrack(i, true)}
