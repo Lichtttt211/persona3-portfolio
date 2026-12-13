@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import P3Backdrop from '../components/P3Backdrop';
 import { PROFILE } from '../data/cahyaPortfolio';
@@ -84,6 +84,8 @@ export default function HomeMenu({ locale }) {
   const [active, setActive] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [popKey, setPopKey] = useState(0);
+  const touchJustSelectedRef = useRef(false);
+  const touchMovedRef = useRef(false);
 
   const activate = (idx) => {
     setActive((prev) => {
@@ -103,16 +105,32 @@ export default function HomeMenu({ locale }) {
     }
   };
 
-  // Support finger-drag scrubbing across menu items on mobile & DevTools touch mode
-  const handleTouchScrub = (e) => {
+  // Support finger-drag scrubbing & 1st-tap select / 2nd-tap confirm on touch devices
+  const getIdxFromTouch = (e) => {
     const touch = e.touches?.[0];
-    if (!touch) return;
+    if (!touch) return -1;
     const hit = document.elementFromPoint(touch.clientX, touch.clientY);
     const row = hit?.closest?.('[data-menu-idx]');
-    if (row) {
-      const idx = Number(row.getAttribute('data-menu-idx'));
-      if (!Number.isNaN(idx)) activate(idx);
+    if (!row) return -1;
+    const idx = Number(row.getAttribute('data-menu-idx'));
+    return Number.isNaN(idx) ? -1 : idx;
+  };
+
+  const handleTouchStart = (e) => {
+    touchMovedRef.current = false;
+    const idx = getIdxFromTouch(e);
+    if (idx >= 0 && idx !== active) {
+      touchJustSelectedRef.current = true;
+      activate(idx);
+    } else {
+      touchJustSelectedRef.current = false;
     }
+  };
+
+  const handleTouchMove = (e) => {
+    touchMovedRef.current = true;
+    const idx = getIdxFromTouch(e);
+    if (idx >= 0) activate(idx);
   };
 
   useEffect(() => {
@@ -155,8 +173,8 @@ export default function HomeMenu({ locale }) {
         <nav
           className="p3r-menu-stack"
           aria-label="Portfolio menu"
-          onTouchStart={handleTouchScrub}
-          onTouchMove={handleTouchScrub}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
         >
           {MENU_ITEMS.map((item, i) => {
             const isActive = active === i;
@@ -180,12 +198,10 @@ export default function HomeMenu({ locale }) {
                 }}
                 onFocus={() => activate(i)}
                 onClick={(e) => {
-                  const isTouchDevice =
-                    window.matchMedia?.('(pointer: coarse)').matches ||
-                    window.matchMedia?.('(hover: none)').matches;
-                  if (isTouchDevice && !isActive) {
+                  if (touchMovedRef.current || touchJustSelectedRef.current) {
                     e.preventDefault();
-                    activate(i);
+                    touchJustSelectedRef.current = false;
+                    touchMovedRef.current = false;
                     return;
                   }
                   activate(i);
