@@ -481,7 +481,7 @@ body,
   justify-content: center;
   text-decoration: none;
   cursor: pointer;
-  margin-top: -12px;
+  margin-top: 6px;
   margin-left: var(--item-x, 0px);
   opacity: 0;
   transform: translate3d(96px, 0, 0);
@@ -491,6 +491,10 @@ body,
 
 .p3r-menu-item:first-child {
   margin-top: 0;
+}
+
+.p3r-menu-item:last-child {
+  margin-top: 10px;
 }
 
 .p3r-menu-item.mounted {
@@ -561,16 +565,16 @@ body,
   font-family: var(--font-display);
   font-style: italic;
   letter-spacing: 1px;
-  line-height: 0.9;
+  line-height: 0.98;
   white-space: nowrap;
   display: block;
   user-select: none;
   padding-right: 6px;
 }
 
-.p3r-menu-item--lg .p3r-menu-text { font-size: clamp(50px, 6.2vw, 82px); }
-.p3r-menu-item--md .p3r-menu-text { font-size: clamp(44px, 5.4vw, 72px); }
-.p3r-menu-item--sm .p3r-menu-text { font-size: clamp(36px, 4.5vw, 58px); }
+.p3r-menu-item--lg .p3r-menu-text { font-size: clamp(48px, min(5.6vw, 8.2vh), 76px); }
+.p3r-menu-item--md .p3r-menu-text { font-size: clamp(42px, min(4.9vw, 7.2vh), 68px); }
+.p3r-menu-item--sm .p3r-menu-text { font-size: clamp(34px, min(4.1vw, 6vh), 54px); }
 
 /* Inactive: Electric P3R Cyan | Active Base (upper-left protruding): Pure Black */
 .p3r-menu-text--base {
@@ -2260,6 +2264,14 @@ body,
   .p3r-menu-item {
     margin-top: -2px;
     margin-left: 0;
+  }
+
+  .p3r-menu-item:last-child {
+    margin-top: -2px;
+  }
+
+  .p3r-menu-text {
+    line-height: 0.9;
   }
 
   .p3r-menu-item--lg .p3r-menu-text { font-size: clamp(38px, 11vw, 50px); }
