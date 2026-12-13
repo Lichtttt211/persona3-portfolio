@@ -103,6 +103,18 @@ export default function HomeMenu({ locale }) {
     }
   };
 
+  // Support finger-drag scrubbing across menu items on mobile & DevTools touch mode
+  const handleTouchScrub = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+    const row = hit?.closest?.('[data-menu-idx]');
+    if (row) {
+      const idx = Number(row.getAttribute('data-menu-idx'));
+      if (!Number.isNaN(idx)) activate(idx);
+    }
+  };
+
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 320);
     return () => clearTimeout(t);
@@ -140,12 +152,18 @@ export default function HomeMenu({ locale }) {
 
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">
-        <nav className="p3r-menu-stack" aria-label="Portfolio menu">
+        <nav
+          className="p3r-menu-stack"
+          aria-label="Portfolio menu"
+          onTouchStart={handleTouchScrub}
+          onTouchMove={handleTouchScrub}
+        >
           {MENU_ITEMS.map((item, i) => {
             const isActive = active === i;
             return (
               <a
                 key={item.id}
+                data-menu-idx={i}
                 href={item.href || item.path}
                 target={item.href ? '_blank' : undefined}
                 rel={item.href ? 'noopener noreferrer' : undefined}
@@ -157,8 +175,19 @@ export default function HomeMenu({ locale }) {
                   zIndex: isActive ? 30 : 10 + i,
                 }}
                 onMouseEnter={() => activate(i)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'touch') activate(i);
+                }}
                 onFocus={() => activate(i)}
                 onClick={(e) => {
+                  const isTouchDevice =
+                    window.matchMedia?.('(pointer: coarse)').matches ||
+                    window.matchMedia?.('(hover: none)').matches;
+                  if (isTouchDevice && !isActive) {
+                    e.preventDefault();
+                    activate(i);
+                    return;
+                  }
                   activate(i);
                   if (item.href) {
                     playConfirmSfx();
