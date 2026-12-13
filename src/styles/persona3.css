@@ -771,12 +771,13 @@ body,
 .p3r-lr-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   border: none;
   background: transparent;
   cursor: pointer;
   padding: 2px 4px;
-  transition: transform 0.15s ease;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--ease-snap);
 }
 
 .p3r-lr-btn:hover {
@@ -784,23 +785,63 @@ body,
 }
 
 .p3r-lr-arrow {
-  font-size: 14px;
-  color: var(--p3-red);
-  text-shadow: 0 0 0 var(--p3-white);
+  display: inline-block;
+  font-size: clamp(19px, 1.8vw, 24px);
+  line-height: 1;
+  color: #e6002b;
+  -webkit-text-stroke: 1.5px #ffffff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0 1px #b8001f);
+  will-change: transform;
 }
 
 .p3r-lr-letter {
-  font-family: var(--font-display);
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
   font-style: italic;
-  font-size: 32px;
+  font-size: clamp(26px, 2.4vw, 34px);
   line-height: 0.9;
   color: var(--p3-white);
-  -webkit-text-stroke: 2px var(--p3-black);
+  -webkit-text-stroke: 2.5px #05080f;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 .p3r-lr-btn.dark .p3r-lr-letter {
   color: var(--p3-white);
-  -webkit-text-stroke: 2px var(--p3-black);
+  -webkit-text-stroke: 2.5px #05080f;
+}
+
+@keyframes p3rArrowIdleLeft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  42%,
+  56% {
+    transform: translate3d(-5px, 0, 0);
+  }
+}
+
+@keyframes p3rArrowIdleRight {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  42%,
+  56% {
+    transform: translate3d(5px, 0, 0);
+  }
+}
+
+.p3r-lr-arrow:first-child,
+.p3r-slink-arrow:first-child {
+  animation: p3rArrowIdleLeft 1.25s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.p3r-lr-arrow:last-child,
+.p3r-slink-arrow:last-child {
+  animation: p3rArrowIdleRight 1.25s cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
 .p3r-sub-guide {
@@ -2786,12 +2827,14 @@ body,
 }
 
 .p3r-slink-arrow {
+  display: inline-block;
   font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1;
   color: #e6002b;
   -webkit-text-stroke: 1.5px #ffffff;
   paint-order: stroke fill;
   filter: drop-shadow(0 0 1px #b8001f);
+  will-change: transform;
 }
 
 /* Solid Cobalt-Blue Diagonal Drop-Shadow Slab beneath the Slanted White Plate */
@@ -3343,7 +3386,12 @@ body,
   }
 
   .p3r-lr-letter {
-    font-size: 24px;
+    font-size: 21px;
+    -webkit-text-stroke: 2px #05080f;
+  }
+
+  .p3r-lr-arrow {
+    font-size: 16px;
   }
 
   .p3r-status-archetype {
