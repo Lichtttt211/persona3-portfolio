@@ -227,10 +227,10 @@ export default function HomeMenu({ locale }) {
     <section className="p3r-screen p3r-home" aria-label="Persona 3 Reload Main Menu">
       <P3Backdrop variant="menu" />
 
-      {/* Top-Left Iconic Slanted Persona Typography (Cahya's / persona) */}
+      {/* Top-Left Iconic Slanted Persona Typography (Cahya / Portofolio) */}
       <h1 className={`p3r-brand-title${mounted ? ' mounted' : ''}`}>
-        <span>Cahya&apos;s</span>
-        <span>persona</span>
+        <span>Cahya</span>
+        <span>Portofolio</span>
       </h1>
 
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
