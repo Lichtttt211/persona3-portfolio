@@ -287,7 +287,10 @@ export default function WorksPage({ locale }) {
                   <div className="p3r-work-meta-head">
                     <div>
                       <div className="p3r-work-meta-cat">
-                        {selectedWork.categoryLabel[locale]} · {selectedWork.year}
+                        <span className="p3r-info-pill">Info</span>
+                        <span>
+                          {selectedWork.categoryLabel[locale]} · {selectedWork.year}
+                        </span>
                       </div>
                       <h2 className="p3r-work-meta-title">{selectedWork.title}</h2>
                     </div>
@@ -296,7 +299,7 @@ export default function WorksPage({ locale }) {
                         href={selectedWork.link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p3r-action-link"
+                        className="p3r-action-link p3r-action-link--skew"
                       >
                         {selectedWork.link.label[locale]} <ArrowUpRight size={14} />
                       </a>
@@ -310,8 +313,11 @@ export default function WorksPage({ locale }) {
                   </ul>
 
                   <div className="p3r-work-stack">
+                    <span className="p3r-effect-pill">Stack</span>
                     {selectedWork.tech.map((tech) => (
-                      <span key={tech}>{tech}</span>
+                      <span key={tech} className="p3r-stack-chip">
+                        {tech}
+                      </span>
                     ))}
                   </div>
                 </div>

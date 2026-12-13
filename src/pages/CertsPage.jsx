@@ -186,11 +186,17 @@ export default function CertsPage() {
               decoding="async"
             />
           </div>
-          <div className="p3r-cert-side-note">
-            <div className="p3r-cert-side-tag">
-              {currentCat.role} · {currentCard.label}
+          <div key={`note-${catIdx}-${itemIdx}`} className="p3r-cert-side-note">
+            <div className="p3r-cert-side-tag p3r-pop-plate">{currentCard.label}</div>
+            <div className="p3r-cert-side-body p3r-dialogue-slash">
+              <div className="p3r-cert-side-meta">
+                <span className="p3r-info-pill">{currentCat.role}</span>
+                {currentItem?.pillValue && (
+                  <span className="p3r-cert-side-rank">{currentItem.pillValue}</span>
+                )}
+              </div>
+              <p>{currentItem?.text}</p>
             </div>
-            <p>{currentItem?.text}</p>
           </div>
         </aside>
       </div>

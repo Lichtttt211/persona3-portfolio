@@ -329,7 +329,10 @@ export default function AboutPage({ locale }) {
               height="38"
             />
             <div className="p3r-stats-lower-meta">
-              <span className="p3r-stats-lower-kicker">{t(current.lower, locale)}</span>
+              <div className="p3r-stats-lower-kicker-row">
+                <span className="p3r-info-pill">Info</span>
+                <span className="p3r-stats-lower-kicker">{t(current.lower, locale)}</span>
+              </div>
               <h2 className="p3r-stats-lower-title">{t(current.major, locale)}</h2>
             </div>
 

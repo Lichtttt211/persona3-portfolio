@@ -1869,10 +1869,61 @@ body,
   min-height: 0;
 }
 
+/* Authentic Persona 3 Reload outlined "Info" & solid cyan "Effect / Stack" micro-pills */
+.p3r-info-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  border: 1.5px solid var(--p3-cyan);
+  border-radius: 999px;
+  color: var(--p3-cyan);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.25;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.p3r-effect-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--p3-cyan);
+  color: var(--p3-navy-deep);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.p3r-action-link--skew {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  padding: 7px 18px;
+  border: none;
+  background: var(--p3-white);
+  color: var(--p3-navy-deep);
+  border-bottom: 3px solid var(--p3-cyan);
+}
+
+.p3r-action-link--skew:hover {
+  background: var(--p3-pink);
+  color: var(--p3-white);
+  border-bottom-color: var(--p3-white);
+}
+
 .p3r-work-monitor {
-  background: var(--p3-navy-deep);
-  border: 2px solid var(--p3-white);
-  border-top: 5px solid var(--p3-pink);
+  background: rgba(5, 11, 44, 0.96);
+  border: none;
+  border-top: 4px solid var(--p3-pink);
+  border-left: 3px solid var(--p3-cyan);
+  box-shadow: 10px 10px 0 rgba(2, 8, 34, 0.58);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -1922,7 +1973,7 @@ body,
 }
 
 .p3r-work-meta-box {
-  padding: 16px 18px 18px;
+  padding: 14px 18px 18px;
   display: flex;
   flex-direction: column;
   gap: 11px;
@@ -1933,58 +1984,81 @@ body,
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(72, 236, 255, 0.22);
 }
 
 .p3r-work-meta-cat {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-condensed);
-  font-size: 14px;
+  font-size: 13.5px;
   letter-spacing: 1.5px;
   color: var(--p3-cyan);
 }
 
 .p3r-work-meta-title {
+  margin-top: 4px;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(22px, 2.2vw, 30px);
   line-height: 1.08;
+  text-shadow: 3px 3px 0 rgba(0, 32, 160, 0.65);
 }
 
+/* Persona 3 Reload Skill-Sheet alternating slate/navy highlight rows */
 .p3r-work-bullets {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .p3r-work-bullets li {
   position: relative;
-  padding-left: 14px;
-  font-size: 14.5px;
-  line-height: 1.44;
-  color: rgba(242, 250, 255, 0.94);
+  padding: 6px 12px 6px 24px;
+  font-size: 14px;
+  line-height: 1.42;
+  color: rgba(242, 250, 255, 0.96);
+  background: rgba(54, 76, 136, 0.34);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+.p3r-work-bullets li:nth-child(even) {
+  background: rgba(8, 18, 62, 0.78);
 }
 
 .p3r-work-bullets li::before {
-  content: '•';
+  content: '';
   position: absolute;
-  left: 0;
-  color: var(--p3-cyan);
-  font-weight: 800;
+  left: 9px;
+  top: 12px;
+  width: 7px;
+  height: 7px;
+  background: var(--p3-cyan);
+  transform: rotate(45deg);
 }
 
+/* Persona 3 Reload Equip Effect + slanted parallelogram tech chips */
 .p3r-work-stack {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
+  padding-top: 4px;
 }
 
-.p3r-work-stack span {
-  padding: 2px 9px;
-  background: var(--p3-cobalt);
-  color: var(--p3-white);
+.p3r-stack-chip {
+  padding: 3px 13px;
+  background: rgba(3, 10, 38, 0.94);
+  border-left: 3px solid var(--p3-cyan);
+  color: var(--p3-cyan-pale);
   font-family: var(--font-condensed);
-  font-size: 14px;
+  font-style: italic;
+  font-size: 13.5px;
   letter-spacing: 1px;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 
 .p3r-archive-focus {
@@ -2041,25 +2115,77 @@ body,
   box-shadow: 10px 10px 0 var(--p3-navy-deep);
 }
 
+/* Authentic P3R Arcana Dialogue Plaque (cobalt triangle wedge + slanted navy trapezoid) */
 .p3r-cert-side-note {
   width: 100%;
-  background: var(--p3-black);
-  border-top: 3px solid var(--p3-cyan);
-  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 4px;
 }
 
 .p3r-cert-side-tag {
-  font-family: var(--font-condensed);
-  font-size: 14px;
-  letter-spacing: 2px;
-  color: var(--p3-cyan);
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
+  margin-left: 16px;
+  margin-bottom: -13px;
+  padding: 2px 20px 2px 10px;
+  background: transparent;
+  color: #3cf4ff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 10px rgba(3, 10, 42, 0.85);
 }
 
-.p3r-cert-side-note p {
-  margin-top: 4px;
-  font-size: 12.5px;
+.p3r-cert-side-tag::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -14px;
+  top: -10px;
+  width: calc(100% + 36px);
+  height: calc(100% + 18px);
+  background: linear-gradient(122deg, #1b4bff 0%, #0625eb 66%, #0216be 100%);
+  clip-path: polygon(0% 60%, 100% 0%, 72% 100%);
+  pointer-events: none;
+}
+
+.p3r-cert-side-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: rgba(5, 11, 44, 0.96);
+  padding: 20px 18px 14px 20px;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-bottom: 3px solid var(--p3-pink);
+}
+
+.p3r-cert-side-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.p3r-cert-side-rank {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  color: rgba(226, 245, 255, 0.82);
+}
+
+.p3r-cert-side-body p {
+  margin: 0;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.42;
+  color: var(--p3-white);
 }
 
 /* ==========================================================================
@@ -3469,7 +3595,7 @@ body,
 .p3r-stats-black-top {
   background: var(--p3-black);
   color: var(--p3-white);
-  padding: 10px 20px 10px 18px;
+  padding: 10px 20px 10px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3696,48 +3822,76 @@ body,
   margin-left: 2px;
 }
 
-/* Lower-Left Compact Dossier / Skills Panel (sits cleanly under diagonal ribbon) */
+/* Lower-Left Authentic P3R Persona Skill-Sheet Dossier Panel (mirrors 10_theurgy.jpg) */
 .p3r-stats-lower-panel {
   margin-left: clamp(24px, 3.6vw, 48px);
   margin-top: auto;
   width: min(55vw, 680px);
   max-height: 41vh;
   overflow-y: auto;
-  background: rgba(5, 13, 46, 0.94);
+  background: rgba(4, 10, 42, 0.94);
+  border: none;
   border-top: 3px solid var(--hero-accent, var(--p3-cyan));
-  border-left: 4px solid var(--p3-white);
-  padding: 10px 14px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  padding: 10px 22px 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 10px 28px rgba(2, 8, 34, 0.48);
+  box-shadow: 0 12px 28px rgba(2, 8, 34, 0.52);
 }
 
 .p3r-stats-lower-panel .p3r-status-lines {
-  gap: 5px;
+  gap: 3px;
 }
 
 .p3r-stats-lower-panel .p3r-status-line {
-  padding: 5px 9px;
+  padding: 5px 10px 5px 6px;
   font-size: 13.5px;
   line-height: 1.35;
+  background: rgba(56, 76, 134, 0.42);
+  border: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background 0.14s ease;
+}
+
+.p3r-stats-lower-panel .p3r-status-line:nth-child(even) {
+  background: rgba(8, 17, 58, 0.86);
+}
+
+.p3r-stats-lower-panel .p3r-status-line:hover {
+  background: rgba(72, 236, 255, 0.16);
+}
+
+.p3r-stats-lower-panel .p3r-status-line-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 1px 7px;
+  background: rgba(2, 8, 32, 0.94);
+  border-left: 3px solid var(--hero-accent, var(--p3-cyan));
+  color: var(--p3-cyan);
+  font-size: 13px;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .p3r-stats-lower-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid rgba(72, 236, 255, 0.25);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(72, 236, 255, 0.24);
 }
 
 .p3r-stats-avatar {
-  width: 36px;
+  width: 40px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: 0;
   object-fit: cover;
-  border: 2px solid var(--p3-cyan);
+  border: none;
+  border-left: 3px solid var(--hero-accent, var(--p3-cyan));
   background: var(--p3-navy-mid);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   flex-shrink: 0;
 }
 
@@ -3746,10 +3900,18 @@ body,
   min-width: 0;
 }
 
+.p3r-stats-lower-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
 .p3r-stats-lower-kicker {
-  display: block;
+  display: inline-block;
   font-family: var(--font-condensed);
-  font-size: 12px;
+  font-style: italic;
+  font-size: 12.5px;
   letter-spacing: 1.6px;
   color: var(--p3-cyan);
 }
