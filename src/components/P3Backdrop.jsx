@@ -48,12 +48,12 @@ const VARIANT_CONFIG = {
     crimsonShards: false,
   },
   socials: {
-    video: '/media/p3r-bg-equip.mp4',
-    poster: '/media/p3r-bg-equip-poster.jpg',
+    video: '/media/p3r-bg-socials.mp4',
+    poster: '/media/p3r-bg-socials-poster.jpg',
     nativeLoop: true,
     artPos: 'center center',
-    mobilePos: '76% bottom',
-    tint: 'linear-gradient(98deg, rgba(4,14,68,0.42) 0%, rgba(0,28,125,0.18) 54%, rgba(0,18,88,0.08) 100%)',
+    mobilePos: '72% center',
+    tint: 'linear-gradient(98deg, rgba(4,10,44,0.46) 0%, rgba(4,16,66,0.22) 52%, rgba(2,10,42,0.12) 100%)',
     crimsonShards: false,
   },
 };
