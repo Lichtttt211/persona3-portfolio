@@ -34,9 +34,13 @@ const ARCANA_DECK = [
   ],
 ];
 
+const ALL_TAROT_CARDS = ARCANA_DECK.flat();
+
 export default function CertsPage() {
   const navigate = useNavigate();
   const listRef = useRef(null);
+  const tiltRef = useRef(null);
+  const auraRef = useRef(null);
   const swapTimerRef = useRef(null);
   const [catIdx, setCatIdx] = useState(0);
   const [itemIdx, setItemIdx] = useState(0);
@@ -46,19 +50,25 @@ export default function CertsPage() {
   const deckForCat = ARCANA_DECK[catIdx] || ARCANA_DECK[0];
   const currentCard = deckForCat[itemIdx % deckForCat.length] || deckForCat[0];
 
-  const [frontCard, setFrontCard] = useState(currentCard);
-  const [flipState, setFlipState] = useState({ nonce: 0, dir: 1, mode: 'intro' });
+  const [frontSrc, setFrontSrc] = useState(currentCard.src);
+  const [flipAngle, setFlipAngle] = useState(0);
+  const [isIntro, setIsIntro] = useState(true);
   const prevTargetSrcRef = useRef(currentCard.src);
 
-  // Preload all 12 Tarot fronts + official P3 card back so mid-flip swaps are 0ms instant
+  // Pre-decode all 12 Tarot cards + official back into GPU memory on mount for 0ms swaps
   useEffect(() => {
-    const urls = ['/art/tarot/back.webp', ...ARCANA_DECK.flat().map((c) => c.src)];
+    const urls = ['/art/tarot/back.webp', ...ALL_TAROT_CARDS.map((c) => c.src)];
     urls.forEach((u) => {
       const img = new Image();
       img.decoding = 'async';
       img.src = assetUrl(u);
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
     });
+    const introTimer = window.setTimeout(() => setIsIntro(false), 540);
     return () => {
+      window.clearTimeout(introTimer);
       if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
     };
   }, []);
@@ -67,12 +77,39 @@ export default function CertsPage() {
     if (!nextCard || nextCard.src === prevTargetSrcRef.current) return;
     prevTargetSrcRef.current = nextCard.src;
     if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+    setIsIntro(false);
 
-    setFlipState((prev) => ({ nonce: prev.nonce + 1, dir, mode: 'swap' }));
-    // Swap front texture right when card is strictly face-down (~165ms, showing back.webp)
+    // Continuous GPU-composited 360deg rotation (single smooth curve, zero DOM remount)
+    setFlipAngle((prev) => prev + dir * 360);
+
+    // Smooth single-arc 3D tilt & scale on outer wrapper via Web Animations API
+    if (tiltRef.current && typeof tiltRef.current.animate === 'function') {
+      tiltRef.current.animate(
+        [
+          { transform: 'rotateZ(0deg) scale(1)' },
+          { transform: `rotateZ(${dir * 5}deg) scale(1.06)`, offset: 0.36 },
+          { transform: 'rotateZ(0deg) scale(1)' },
+        ],
+        { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
+      );
+    }
+
+    // Electric-blue aura flash peaking right at 180deg (168ms)
+    if (auraRef.current && typeof auraRef.current.animate === 'function') {
+      auraRef.current.animate(
+        [
+          { opacity: 0, transform: 'scale(0.68)' },
+          { opacity: 0.9, transform: 'scale(1.16)', offset: 0.36 },
+          { opacity: 0, transform: 'scale(1.3)' },
+        ],
+        { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
+      );
+    }
+
+    // Swap front texture at exact 180deg midpoint (~168ms) while card is face-down showing back.webp
     swapTimerRef.current = window.setTimeout(() => {
-      setFrontCard(nextCard);
-    }, 165);
+      setFrontSrc(nextCard.src);
+    }, 168);
   };
 
   const selectItem = (nextIdx, explicitDir) => {
@@ -219,44 +256,42 @@ export default function CertsPage() {
           )}
         </div>
 
-        {/* Right Side: Authentic 2-Sided 3D Flipping Persona 3 Reload Tarot Arcana Card */}
+        {/* Right Side: Silky 60fps GPU-Composited 2-Sided 3D Persona 3 Reload Tarot Card */}
         <aside className="p3r-cert-side p3r-pop-card">
           <div className="p3r-cert-card-stage">
-            <div
-              key={`aura-${flipState.nonce}`}
-              className={`p3r-tarot-aura${flipState.mode === 'swap' ? ' is-burst' : ''}`}
-              aria-hidden="true"
-            />
-            <div
-              key={`flip-${flipState.nonce}`}
-              className={`p3r-tarot-card-3d ${
-                flipState.mode === 'intro'
-                  ? 'p3r-tarot-flip--intro'
-                  : flipState.dir < 0
-                    ? 'p3r-tarot-flip--rev'
-                    : 'p3r-tarot-flip--fwd'
-              }`}
-            >
-              <div className="p3r-tarot-face p3r-tarot-face--front">
-                <img
-                  src={assetUrl(frontCard.src)}
-                  alt={`Persona 3 Tarot Card — ${currentCard.label}`}
-                  className="p3r-cert-arcana-img"
-                  width="360"
-                  height="510"
-                  decoding="async"
-                />
-              </div>
-              <div className="p3r-tarot-face p3r-tarot-face--back" aria-hidden="true">
-                <img
-                  src={assetUrl('/art/tarot/back.webp')}
-                  alt=""
-                  className="p3r-cert-arcana-img"
-                  width="360"
-                  height="510"
-                  decoding="async"
-                />
-                <div className="p3r-tarot-back-glow" />
+            <div ref={auraRef} className="p3r-tarot-aura" aria-hidden="true" />
+            <div ref={tiltRef} className="p3r-tarot-tilt">
+              <div
+                className={`p3r-tarot-card-3d${isIntro ? ' p3r-tarot-flip--intro' : ''}`}
+                style={{ transform: `rotateY(${flipAngle}deg)` }}
+              >
+                <div className="p3r-tarot-face p3r-tarot-face--front">
+                  {ALL_TAROT_CARDS.map((card) => (
+                    <img
+                      key={card.src}
+                      src={assetUrl(card.src)}
+                      alt={card.src === frontSrc ? `Persona 3 Tarot Card — ${currentCard.label}` : ''}
+                      aria-hidden={card.src !== frontSrc}
+                      className={`p3r-cert-arcana-img p3r-tarot-deck-img${
+                        card.src === frontSrc ? ' is-shown' : ''
+                      }`}
+                      width="360"
+                      height="510"
+                      decoding="async"
+                    />
+                  ))}
+                </div>
+                <div className="p3r-tarot-face p3r-tarot-face--back" aria-hidden="true">
+                  <img
+                    src={assetUrl('/art/tarot/back.webp')}
+                    alt=""
+                    className="p3r-cert-arcana-img"
+                    width="360"
+                    height="510"
+                    decoding="async"
+                  />
+                  <div className="p3r-tarot-back-glow" />
+                </div>
               </div>
             </div>
           </div>
