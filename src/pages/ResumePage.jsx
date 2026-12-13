@@ -53,7 +53,7 @@ export default function ResumePage({ locale }) {
                 role="tab"
                 aria-selected={isActive}
                 className={`p3r-equip-strip p3r-pop-strip${isActive ? ' active' : ''}`}
-                style={{ '--strip-accent': ACCENT_COLORS[i], '--stagger': `${170 + i * 65}ms` }}
+                style={{ '--strip-accent': ACCENT_COLORS[i], '--stagger': `${280 + i * 85}ms` }}
                 onMouseEnter={() => select(i)}
                 onClick={() => {
                   playConfirmSfx();

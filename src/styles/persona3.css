@@ -444,8 +444,8 @@ body,
   margin-top: -12px;
   margin-left: var(--item-x, 0px);
   opacity: 0;
-  transform: translate3d(38px, 0, 0);
-  transition: opacity 0.34s var(--ease-snap), transform 0.34s var(--ease-snap);
+  transform: translate3d(96px, 0, 0);
+  transition: opacity 0.42s var(--ease-pop), transform 0.44s var(--ease-pop);
   transition-delay: var(--item-delay, 0ms);
 }
 
@@ -870,17 +870,18 @@ body,
 
 /* ==========================================================================
    POST-TRANSITION PERSONA 3 RELOAD STAGGERED POP-UP ENTRANCE CHOREOGRAPHY
-   Fires cleanly right after the PageTransition wipe clears (~180ms–420ms)
+   Deliberately fires AFTER the PageTransition wipe clears (~280ms–760ms)
+   so every strip, dossier card, portrait cut-in, and row visibly slams & pops in.
    ========================================================================== */
 
 @keyframes p3rPopRibbon {
   0% {
     opacity: 0;
-    transform: rotate(-4.5deg) translate3d(-110px, -28px, 0) scale(0.96);
+    transform: rotate(-4.5deg) translate3d(-105%, -28px, 0) scale(0.96);
   }
-  70% {
+  72% {
     opacity: 1;
-    transform: rotate(-4.5deg) translate3d(8px, 2px, 0) scale(1.01);
+    transform: rotate(-4.5deg) translate3d(14px, 3px, 0) scale(1.015);
   }
   100% {
     opacity: 1;
@@ -891,7 +892,7 @@ body,
 @keyframes p3rPopRibbonMobile {
   0% {
     opacity: 0;
-    transform: translate3d(-44px, -12px, 0) scale(0.96);
+    transform: translate3d(-100%, 0, 0) scale(0.96);
   }
   100% {
     opacity: 1;
@@ -902,11 +903,11 @@ body,
 @keyframes p3rPopLeft {
   0% {
     opacity: 0;
-    transform: translate3d(-56px, 14px, 0) scale(0.94);
+    transform: translate3d(-115%, 0, 0) scale(0.95);
   }
-  72% {
+  74% {
     opacity: 1;
-    transform: translate3d(5px, -2px, 0) scale(1.012);
+    transform: translate3d(10px, 0, 0) scale(1.015);
   }
   100% {
     opacity: 1;
@@ -917,11 +918,11 @@ body,
 @keyframes p3rPopRight {
   0% {
     opacity: 0;
-    transform: translate3d(62px, 16px, 0) scale(0.94);
+    transform: translate3d(110%, 18px, 0) scale(0.92);
   }
   72% {
     opacity: 1;
-    transform: translate3d(-5px, -2px, 0) scale(1.012);
+    transform: translate3d(-10px, -3px, 0) scale(1.02);
   }
   100% {
     opacity: 1;
@@ -932,11 +933,11 @@ body,
 @keyframes p3rPopUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 34px, 0) scale(0.95);
+    transform: translate3d(0, 64px, 0) scale(0.9);
   }
-  74% {
+  72% {
     opacity: 1;
-    transform: translate3d(0, -4px, 0) scale(1.01);
+    transform: translate3d(0, -6px, 0) scale(1.02);
   }
   100% {
     opacity: 1;
@@ -947,11 +948,11 @@ body,
 @keyframes p3rPopCard {
   0% {
     opacity: 0;
-    transform: translate3d(38px, 24px, 0) rotate(5deg) scale(0.86);
+    transform: translate3d(90px, 36px, 0) rotate(8deg) scale(0.8);
   }
-  72% {
+  70% {
     opacity: 1;
-    transform: translate3d(-4px, -3px, 0) rotate(-1deg) scale(1.03);
+    transform: translate3d(-6px, -4px, 0) rotate(-2deg) scale(1.04);
   }
   100% {
     opacity: 1;
@@ -962,11 +963,11 @@ body,
 @keyframes p3rPopPlate {
   0% {
     opacity: 0;
-    transform: translate3d(-48px, 0, 0) skewX(-6deg) scale(0.92);
+    transform: translate3d(-105%, 0, 0) skewX(-10deg) scale(0.92);
   }
   72% {
     opacity: 1;
-    transform: translate3d(6px, 0, 0) skewX(0deg) scale(1.02);
+    transform: translate3d(10px, 0, 0) skewX(0deg) scale(1.02);
   }
   100% {
     opacity: 1;
@@ -977,7 +978,7 @@ body,
 @keyframes p3rPopRow {
   0% {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(-32px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -995,40 +996,40 @@ body,
 }
 
 .p3r-pop-ribbon {
-  animation: p3rPopRibbon 0.44s var(--ease-pop) 0.16s both;
+  animation: p3rPopRibbon 0.52s var(--ease-pop) 0.26s both;
 }
 
 .p3r-pop-left {
-  animation: p3rPopLeft 0.42s var(--ease-pop) 0.2s both;
+  animation: p3rPopLeft 0.52s var(--ease-pop) 0.3s both;
 }
 
 .p3r-pop-right {
-  animation: p3rPopRight 0.44s var(--ease-pop) 0.26s both;
+  animation: p3rPopRight 0.54s var(--ease-pop) 0.38s both;
 }
 
 .p3r-pop-up {
-  animation: p3rPopUp 0.42s var(--ease-pop) 0.28s both;
+  animation: p3rPopUp 0.5s var(--ease-pop) 0.36s both;
 }
 
 .p3r-pop-card {
-  animation: p3rPopCard 0.48s var(--ease-pop) 0.28s both;
+  animation: p3rPopCard 0.56s var(--ease-pop) 0.4s both;
 }
 
 .p3r-pop-plate {
-  animation: p3rPopPlate 0.44s var(--ease-pop) 0.22s both;
+  animation: p3rPopPlate 0.5s var(--ease-pop) 0.32s both;
 }
 
 .p3r-pop-strip {
-  animation: p3rPopLeft 0.38s var(--ease-pop) var(--stagger, 180ms) both;
+  animation: p3rPopLeft 0.48s var(--ease-pop) var(--stagger, 280ms) both;
 }
 
 .p3r-pop-row {
-  animation: p3rPopRow 0.32s var(--ease-snap) var(--stagger, 260ms) both;
+  animation: p3rPopRow 0.36s var(--ease-snap) var(--stagger, 440ms) both;
 }
 
 .p3r-stat-fill-anim {
   width: var(--target-w, 80%);
-  animation: p3rStatGrow 0.52s var(--ease-snap) var(--stagger, 360ms) both;
+  animation: p3rStatGrow 0.58s var(--ease-snap) var(--stagger, 520ms) both;
 }
 
 @media (max-width: 880px) {
