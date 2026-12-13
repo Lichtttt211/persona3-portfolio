@@ -50,7 +50,7 @@
       <img src="docs/screenshots/about-desktop.png" alt="STATUS — Authentic Persona 3 Reload STATS Screen" width="100%" />
       <br />
       <strong><code>STATUS</code> — Authentic P3R Stats &amp; Persona Dossier</strong><br />
-      <sub>Switchable <code>DOSSIER</code> / <code>SKILLS</code> tabs, 3 SEES character cutouts (Makoto, Junpei, Mitsuru) &amp; Skill-Sheet lines</sub>
+      <sub>Switchable <code>DOSSIER</code> / <code>SKILLS</code> tabs, 3 SEES cutouts (Makoto, Akihiko, Aigis), cobalt-wedge dossier &amp; dynamic Arcana badges</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/screenshots/works-desktop.png" alt="WORKS — Quest Ledger & P3R Detail Panel" width="100%" />
@@ -118,7 +118,7 @@
 | Route | P3R Screen | Contents | Keyboard / Touch Controls |
 | :---: | :--- | :--- | :--- |
 | `/` | **Main Menu** | Tilted kinetic command stack (`STATUS`, `WORKS`, `RESUME`, `AWARDS`, `SOCIAL LINK`, `GITHUB` Critical Cut-In) | `↑` `↓` Navigate · `Enter` Confirm · Touch-drag scrub |
-| `/about` | **STATUS** | Authentic P3R `STATS` screen (`01 Fool`, `DOSSIER` / `SKILLS` tabs, 3 SEES cutouts, Persona Skill-Sheet) | `←` `→` or `L / R` Switch Character · `Q / E` Toggle Skills · `Esc` Back |
+| `/about` | **STATUS** | Authentic P3R `STATS` screen (`01 Fool`, `DOSSIER` / `SKILLS` tabs, Makoto/Akihiko/Aigis cutouts, cobalt-wedge Skill-Sheet dossier) | `←` `→` or `L / R` Switch Character · `Q / E` Toggle Skills · `Esc` Back |
 | `/works` | **WORKS** | 10 Featured Projects + 8 Archive Entries with HD previews, cobalt wedge header, numbered `01`–`03` stripes & `STATUS · CLEAR` bar | `L / R` Filter Category · `↑` `↓` Inspect · Click/Tap select |
 | `/resume` | **EQUIP** | Education, Technical Skills, Core Disciplines & Organizations (4 P3R roster tabs + slanted parallelogram notes) | Click/Tap party tabs · `Esc` Back |
 | `/certs` | **AWARDS** | Honors & Awards, Verified Certificates & Published Journals + 12 centered Persona 3 Reload Tarot cards | `L / R` Switch Category · `↑` `↓` Browse · Verify links |
