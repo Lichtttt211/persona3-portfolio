@@ -884,6 +884,9 @@ body,
 }
 
 .p3r-status-dossier-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-condensed);
   font-size: 14px;
   letter-spacing: 2px;
@@ -929,14 +932,19 @@ body,
 }
 
 .p3r-status-tab {
+  position: relative;
   flex: 1;
   border: none;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--p3-cyan);
+  background: var(--p3-black);
+  color: var(--p3-white);
   font-family: var(--font-condensed);
   font-size: 15px;
-  letter-spacing: 1.4px;
-  padding: 6px 10px;
+  letter-spacing: 1.2px;
+  padding: 6px 10px 6px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
   cursor: pointer;
 }
 
@@ -1527,10 +1535,24 @@ body,
   flex-shrink: 0;
 }
 
+.p3r-equip-char {
+  height: 100%;
+  width: 82px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  margin: 0 8px 0 -4px;
+  pointer-events: none;
+}
+
+.p3r-equip-badge {
+  margin-right: 10px;
+}
+
 .p3r-equip-name {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 26px;
+  font-size: 25px;
   letter-spacing: 1px;
 }
 
@@ -1802,19 +1824,77 @@ body,
 
 .p3r-slink-tab {
   border: 1.5px solid rgba(255, 255, 255, 0.45);
-  background: var(--p3-navy-deep);
+  background: var(--p3-black);
   color: var(--p3-white);
   font-family: var(--font-condensed);
   font-size: 15px;
   letter-spacing: 1.2px;
-  padding: 4px 12px;
+  padding: 4px 12px 4px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
   cursor: pointer;
 }
 
 .p3r-slink-tab.active {
   background: var(--p3-white);
   border-color: var(--p3-white);
+  border-top: 3px solid var(--p3-red);
   color: var(--p3-black);
+}
+
+/* ==========================================================================
+   PERSONA 3 RELOAD VECTOR MICRO-ICONS, SEES SILHOUETTES & NEW STAMP
+   ========================================================================== */
+
+.p3r-micro-icon {
+  width: 34px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.p3r-tab-char {
+  height: 28px;
+  width: 44px;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+}
+
+.p3r-tab-badge {
+  width: 26px;
+  height: 13px;
+}
+
+.p3r-new-stamp {
+  height: 17px;
+  width: auto;
+  flex-shrink: 0;
+  object-fit: contain;
+  transform: rotate(-7deg);
+}
+
+.p3r-tab-new {
+  margin-left: auto;
+  height: 15px;
+}
+
+.row-title-with-icon,
+.p3r-slink-row-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.p3r-slink-row-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .p3r-slink-actions {

@@ -4,6 +4,9 @@ import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
 import { SOCIAL_CHANNELS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playTabSfx } from '../utils/sfx';
+import { P3BadgeIcon, P3CharCutout, P3NewStamp } from '../components/P3Icons';
+
+const CHANNEL_BADGES = ['evoker', 'blade', 'star', 'diamond'];
 
 const CHANNEL_RANKS = [
   { rank: 'MAX', stars: 10, arcana: 'THE STAR', note: 'Software engineering, applied AI & creative technology collaborations.' },
@@ -106,7 +109,9 @@ export default function SocialsPage() {
                   setActive(idx);
                 }}
               >
-                {ch.label}
+                <P3CharCutout index={idx} className="p3r-tab-char" />
+                <P3BadgeIcon type={CHANNEL_BADGES[idx]} className="p3r-tab-badge" />
+                <span>{ch.label}</span>
               </button>
             ))}
           </div>
@@ -123,7 +128,11 @@ export default function SocialsPage() {
                     className="p3r-slink-row"
                     onClick={() => handleCopy(item.copyValue)}
                   >
+                    <span className="p3r-slink-row-left">
+                    <P3BadgeIcon type={CHANNEL_BADGES[active]} />
+                    {item.isNew && <P3NewStamp className="p3r-row-new" />}
                     <span className="p3r-slink-row-title">{item.text}</span>
+                  </span>
                     <span className="p3r-slink-row-tag">
                       {isCopied ? 'COPIED' : 'COPY'}
                       {isCopied ? <Check size={13} /> : <Copy size={13} />}
@@ -140,7 +149,11 @@ export default function SocialsPage() {
                   rel={item.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className={`p3r-slink-row${item.href ? ' linkable' : ''}`}
                 >
-                  <span className="p3r-slink-row-title">{item.text}</span>
+                  <span className="p3r-slink-row-left">
+                    <P3BadgeIcon type={CHANNEL_BADGES[active]} />
+                    {item.isNew && <P3NewStamp className="p3r-row-new" />}
+                    <span className="p3r-slink-row-title">{item.text}</span>
+                  </span>
                   <span className="p3r-slink-row-tag">
                     {item.pillValue}
                     {item.href && <ArrowUpRight size={13} />}

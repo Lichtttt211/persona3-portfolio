@@ -4,8 +4,10 @@ import { ArrowUpRight } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
 import { PROFILE, RESUME_SECTIONS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx } from '../utils/sfx';
+import { P3BadgeIcon, P3CharCutout } from '../components/P3Icons';
 
 const STAMP_LABELS = ['EDU', 'SKL', 'TRK', 'ORG'];
+const STRIP_ICONS = ['evoker', 'blade', 'star', 'diamond'];
 const ACCENT_COLORS = ['#0066ff', '#00b4d8', '#e60026', '#7b2cbf'];
 
 export default function ResumePage({ locale }) {
@@ -59,7 +61,8 @@ export default function ResumePage({ locale }) {
                 }}
               >
                 <span className="p3r-equip-stamp">{STAMP_LABELS[i]}</span>
-                <span className="p3r-equip-slash" aria-hidden="true" />
+                <P3CharCutout index={i} className="p3r-equip-char" />
+                <P3BadgeIcon type={STRIP_ICONS[i]} className="p3r-equip-badge" />
                 <span className="p3r-equip-name">{sec.title}</span>
               </button>
             );
@@ -96,6 +99,7 @@ export default function ResumePage({ locale }) {
                 >
                   <div className="p3r-equip-item-pill">{row.status}</div>
                   <div className="p3r-equip-item-line">
+                    <P3BadgeIcon type={STRIP_ICONS[active]} />
                     <span className="p3r-equip-item-idx">{row.index}</span>
                     <span className="p3r-equip-item-text">{row.title}</span>
                     {row.href && <ArrowUpRight size={15} className="p3r-equip-item-arrow" />}

@@ -5,6 +5,9 @@ import P3Backdrop from '../components/P3Backdrop';
 import { CERT_CATEGORIES } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
+import { P3BadgeIcon, P3NewStamp } from '../components/P3Icons';
+
+const CAT_BADGES = ['star', 'evoker', 'diamond'];
 
 export default function CertsPage() {
   const navigate = useNavigate();
@@ -109,7 +112,11 @@ export default function CertsPage() {
                   }}
                 >
                   <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
-                  <span className="row-title">{item.text}</span>
+                  <span className="row-title-with-icon">
+                    <P3BadgeIcon type={CAT_BADGES[catIdx]} />
+                    {item.isNew && <P3NewStamp className="p3r-row-new" />}
+                    <span className="row-title">{item.text}</span>
+                  </span>
                   <span className="row-year">{item.pillValue}</span>
                   <span className="row-pill">✓ Verified</span>
                 </button>

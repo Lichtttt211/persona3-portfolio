@@ -5,6 +5,13 @@ import P3Backdrop from '../components/P3Backdrop';
 import { ARCHIVE_ENTRIES, FEATURED_WORKS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
+import { P3BadgeIcon } from '../components/P3Icons';
+
+function workIconType(cat) {
+  if (cat === 'research') return 'diamond';
+  if (cat === 'creative') return 'star';
+  return 'evoker';
+}
 
 const FILTERS = [
   { id: 'all', label: { en: 'All Works', id: 'Semua' } },
@@ -170,7 +177,10 @@ export default function WorksPage({ locale }) {
                       }}
                     >
                       <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
-                      <span className="row-title">{item.title}</span>
+                      <span className="row-title-with-icon">
+                        <P3BadgeIcon type={workIconType(item.group)} />
+                        <span className="row-title">{item.title}</span>
+                      </span>
                       <span className="row-year">{item.year}</span>
                       <span className="row-pill">{item.group.toUpperCase()}</span>
                     </button>
@@ -197,7 +207,10 @@ export default function WorksPage({ locale }) {
                       }}
                     >
                       <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
-                      <span className="row-title">{work.title}</span>
+                      <span className="row-title-with-icon">
+                        <P3BadgeIcon type={workIconType(work.category)} />
+                        <span className="row-title">{work.title}</span>
+                      </span>
                       <span className="row-year">{work.year}</span>
                       <span className="row-pill">✓ {work.tech[0]}</span>
                     </button>

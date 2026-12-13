@@ -4,6 +4,9 @@ import P3Backdrop from '../components/P3Backdrop';
 import { ABOUT_PROFILES, PROFILE } from '../data/cahyaPortfolio';
 import { playBackSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
+import { P3BadgeIcon, P3CharCutout, P3NewStamp } from '../components/P3Icons';
+
+const ARCHETYPE_ICONS = ['evoker', 'star', 'diamond'];
 
 const DISCIPLINE_STATS = [
   [
@@ -101,8 +104,11 @@ export default function AboutPage({ locale }) {
         <div key={`dossier-${active}`} className="p3r-status-dossier">
           <div className="p3r-status-dossier-head">
             <img src={assetUrl('/art/p3-arcana-card.jpg')} alt="" className="p3r-arcana-thumb" width="44" height="62" />
-            <div>
-              <div className="p3r-status-dossier-kicker">{t(current.lower, locale)}</div>
+            <div className="p3r-status-dossier-meta">
+              <div className="p3r-status-dossier-kicker">
+                <P3BadgeIcon type={ARCHETYPE_ICONS[active]} />
+                <span>{t(current.lower, locale)}</span>
+              </div>
               <h2 className="p3r-status-dossier-title">{t(current.name, locale)}</h2>
             </div>
           </div>
@@ -129,7 +135,10 @@ export default function AboutPage({ locale }) {
                   }
                 }}
               >
-                {prof.label}
+                <P3CharCutout index={idx} className="p3r-tab-char" />
+                <P3BadgeIcon type={ARCHETYPE_ICONS[idx]} className="p3r-tab-badge" />
+                <span>{prof.label}</span>
+                {idx === 0 && <P3NewStamp className="p3r-tab-new" />}
               </button>
             ))}
           </div>
