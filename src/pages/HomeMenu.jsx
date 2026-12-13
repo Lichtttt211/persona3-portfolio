@@ -132,19 +132,11 @@ export default function HomeMenu({ locale }) {
     <section className="p3r-screen p3r-home" aria-label="Persona 3 Reload Main Menu">
       <P3Backdrop variant="menu" />
 
-      {/* Far-Left Vertical Editorial Typography bleeding behind protagonist (matches P3R Pause Menu) */}
-      <div className="p3r-left-edge-type" aria-hidden="true">
-        <span>CAHYA</span>
-      </div>
-
-      {/* Top-Left Authentic P3R Stark White Box (mirrors ¥ Wallet Box in real P3R) */}
-      <div className={`p3r-wallet-box${mounted ? ' mounted' : ''}`}>
-        <div className="p3r-wallet-main">
-          <span className="p3r-wallet-prefix">GPA</span>
-          <span className="p3r-wallet-num">{PROFILE.gpa}</span>
-        </div>
-        <div className="p3r-wallet-sub">{PROFILE.fullName.toLowerCase()} · unnes</div>
-      </div>
+      {/* Top-Left Iconic Slanted Persona Typography (Cahya's / persona) */}
+      <h1 className={`p3r-brand-title${mounted ? ' mounted' : ''}`}>
+        <span>Cahya&apos;s</span>
+        <span>persona</span>
+      </h1>
 
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">

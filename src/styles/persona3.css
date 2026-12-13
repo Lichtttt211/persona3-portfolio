@@ -379,78 +379,41 @@ body,
   justify-content: center;
 }
 
-/* Giant monochrome vertical typography bleeding along far-left edge (matches v1_01.jpg) */
-.p3r-left-edge-type {
+/* Top-Left Iconic Slanted Typography (Cahya's / persona) */
+.p3r-brand-title {
   position: fixed;
-  left: -18px;
-  top: 0;
-  bottom: 0;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.p3r-left-edge-type span {
-  font-family: var(--font-display);
-  font-size: clamp(120px, 16vh, 210px);
-  line-height: 0.8;
-  letter-spacing: 4px;
-  color: rgba(0, 0, 0, 0.86);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-
-/* Top-Left Authentic Stark White Wallet-Style Box (mirrors ¥47,407 / current wallet) */
-.p3r-wallet-box {
-  position: fixed;
-  top: 26px;
-  left: 72px;
+  top: 18px;
+  left: 24px;
   z-index: 25;
-  background: var(--p3-white);
-  border: 1.5px solid var(--p3-black);
-  padding: 7px 18px 6px 14px;
-  min-width: 184px;
-  color: var(--p3-black);
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 0.36s var(--ease-snap), transform 0.36s var(--ease-snap);
-}
-
-.p3r-wallet-box.mounted {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.p3r-wallet-main {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(66px, 7.6vw, 112px);
+  line-height: 0.86;
+  letter-spacing: 1.5px;
+  transform: rotate(18deg) translateY(-10px);
+  transform-origin: left top;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  line-height: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  user-select: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.38s var(--ease-snap), transform 0.38s var(--ease-snap);
 }
 
-.p3r-wallet-prefix {
-  font-family: var(--font-condensed);
-  font-size: 18px;
-  letter-spacing: 1px;
-  color: var(--p3-black);
+.p3r-brand-title.mounted {
+  opacity: 1;
+  transform: rotate(18deg) translateY(0);
 }
 
-.p3r-wallet-num {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 26px;
-  letter-spacing: -0.5px;
-  color: var(--p3-black);
+.p3r-brand-title span:first-child {
+  color: rgba(16, 16, 20, 0.95);
 }
 
-.p3r-wallet-sub {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: rgba(0, 0, 0, 0.78);
+.p3r-brand-title span:last-child {
+  color: rgba(94, 98, 106, 0.88);
 }
 
 /* Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */
@@ -1999,19 +1962,15 @@ body,
   }
 
   /* Home Menu Mobile */
-  .p3r-left-edge-type {
-    display: none;
+  .p3r-brand-title {
+    top: 46px;
+    left: 16px;
+    font-size: clamp(46px, 12.8vw, 64px);
+    transform: rotate(12deg) translateY(-8px);
   }
 
-  .p3r-wallet-box {
-    top: 52px;
-    left: 14px;
-    min-width: 156px;
-    padding: 5px 12px;
-  }
-
-  .p3r-wallet-num {
-    font-size: 21px;
+  .p3r-brand-title.mounted {
+    transform: rotate(12deg) translateY(0);
   }
 
   .p3r-menu-stage {
