@@ -172,10 +172,10 @@ export default function AboutPage({ locale }) {
         </button>
       </div>
 
-      {/* Right Full-Height Character Bust with Colored Offset Ghost (exact P3R Stats layout) */}
-      <div key={`hero-art-${active}`} className="p3r-stats-portrait-stage p3r-pop-right">
+      {/* Right Full-Height Character Bust with Lagged Colored Afterimage Ghost (exact P3R Stats look) */}
+      <div key={`hero-art-${active}`} className="p3r-stats-portrait-stage">
         <div
-          className="p3r-stats-portrait-ghost"
+          className="p3r-stats-portrait-ghost p3r-ghost-lag"
           style={{
             WebkitMaskImage: `url(${assetUrl(hero.portrait)})`,
             maskImage: `url(${assetUrl(hero.portrait)})`,
@@ -185,9 +185,9 @@ export default function AboutPage({ locale }) {
         <img
           src={assetUrl(hero.portrait)}
           alt={hero.charName}
-          className="p3r-stats-portrait-img"
+          className="p3r-stats-portrait-img p3r-portrait-cutin"
         />
-        <div className="p3r-stats-role-plate">
+        <div className="p3r-stats-role-plate p3r-role-pop">
           <span className="p3r-role-checkers" aria-hidden="true">
             <i />
             <i />

@@ -82,7 +82,11 @@ export default function SocialsPage() {
                 <div className="p3r-rank-plate-name">{current.label}</div>
                 <div className="p3r-rank-stars" aria-label={`Rank ${meta.rank}`}>
                   {Array.from({ length: 10 }, (_, idx) => (
-                    <span key={idx} className={idx < meta.stars ? 'filled' : ''}>
+                    <span
+                      key={idx}
+                      className={idx < meta.stars ? 'filled p3r-star-pop' : ''}
+                      style={idx < meta.stars ? { '--star-delay': `${340 + idx * 42}ms` } : undefined}
+                    >
                       ★
                     </span>
                   ))}
@@ -117,15 +121,17 @@ export default function SocialsPage() {
           </div>
 
           {/* Direct Links List */}
-          <div className="p3r-slink-actions">
-            {current.links.map((item) => {
+          <div key={`links-${active}`} className="p3r-slink-actions">
+            {current.links.map((item, rowIdx) => {
               const isCopied = item.copyValue && copied === item.copyValue;
+              const rowStyle = { '--stagger': `${340 + rowIdx * 55}ms` };
               if (item.copyValue) {
                 return (
                   <button
                     key={item.text}
                     type="button"
-                    className="p3r-slink-row"
+                    className="p3r-slink-row p3r-pop-row"
+                    style={rowStyle}
                     onClick={() => handleCopy(item.copyValue)}
                   >
                     <span className="p3r-slink-row-left">
@@ -147,7 +153,8 @@ export default function SocialsPage() {
                   href={item.href || undefined}
                   target={item.href?.startsWith('http') ? '_blank' : undefined}
                   rel={item.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className={`p3r-slink-row${item.href ? ' linkable' : ''}`}
+                  className={`p3r-slink-row p3r-pop-row${item.href ? ' linkable' : ''}`}
+                  style={rowStyle}
                 >
                   <span className="p3r-slink-row-left">
                     <P3BadgeIcon type={CHANNEL_BADGES[active]} />
@@ -165,10 +172,10 @@ export default function SocialsPage() {
         </div>
 
         {/* Right Side: Authentic P3R Dark-Navy Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */}
-        <aside className="p3r-slink-right p3r-pop-right">
+        <aside key={`dlg-${active}`} className="p3r-slink-right">
           <div className="p3r-dialogue-wrap">
-            <div className="p3r-dialogue-nameplate">Cahya</div>
-            <div className="p3r-dialogue-card">
+            <div className="p3r-dialogue-nameplate p3r-pop-plate">Cahya</div>
+            <div className="p3r-dialogue-card p3r-dialogue-slash">
               <p className="p3r-dialogue-text">{meta.note}</p>
               {current.href && (
                 <a

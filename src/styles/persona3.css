@@ -1144,7 +1144,209 @@ body,
 }
 
 .p3r-pop-strip {
-  animation: p3rPopLeft 0.48s var(--ease-pop) var(--stagger, 280ms) both;
+  animation: p3rPopSkewLeft 0.44s var(--ease-pop) var(--stagger, 260ms) both;
+}
+
+@keyframes p3rPopSkewLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) skewX(-16deg) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(12px, 0, 0) skewX(3deg) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+  }
+}
+
+/* Lagged Portrait Cut-In + Colored Afterimage Ghost Trail (exact P3R Stats animation) */
+@keyframes p3rPortraitCutin {
+  0% {
+    opacity: 0;
+    transform: translate3d(120px, 24px, 0) scale(0.94);
+  }
+  68% {
+    opacity: 1;
+    transform: translate3d(-8px, -3px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rGhostLag {
+  0% {
+    opacity: 0;
+    transform: translate3d(110px, 28px, 0) scale(0.96);
+  }
+  55% {
+    opacity: 0.72;
+    transform: translate3d(-34px, 18px, 0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-26px, 14px, 0) scale(1.01);
+  }
+}
+
+@keyframes p3rRolePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(48px, 0, 0) skewX(-24deg) scale(0.88);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-5px, 0, 0) skewX(-10deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(-12deg) scale(1);
+  }
+}
+
+@keyframes p3rNumSlam {
+  0% {
+    opacity: 0;
+    transform: translate3d(-36px, 0, 0) scale(1.26);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(4px, 0, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rBurstPop {
+  0% {
+    opacity: 0;
+    transform: rotate(-28deg) scale(0.42);
+  }
+  72% {
+    opacity: 1;
+    transform: rotate(6deg) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes p3rMeterFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes p3rLineShoot {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Social Link Sequential Glowing Star Pop (exact P3R Rank stars) */
+@keyframes p3rStarPop {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-36deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.32) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Dialogue Box Diagonal Slash Reveal (exact P3R Social Link dialogue) */
+@keyframes p3rDialogueSlash {
+  0% {
+    opacity: 0;
+    transform: translate3d(38px, 0, 0);
+    clip-path: polygon(16px 0, 16px 0, 0 100%, 0 100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+}
+
+@keyframes p3rWatermarkGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0) skewX(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+.p3r-portrait-cutin {
+  animation: p3rPortraitCutin 0.44s var(--ease-pop) 0.24s both;
+}
+
+.p3r-ghost-lag {
+  animation: p3rGhostLag 0.54s var(--ease-pop) 0.33s both;
+}
+
+.p3r-role-pop {
+  animation: p3rRolePop 0.42s var(--ease-pop) 0.44s both;
+}
+
+.p3r-star-pop {
+  display: inline-block;
+  animation: p3rStarPop 0.34s var(--ease-pop) var(--star-delay, 360ms) both;
+}
+
+.p3r-dialogue-slash {
+  animation: p3rDialogueSlash 0.42s var(--ease-snap) 0.34s both;
+}
+
+.p3r-quest-watermark {
+  animation: p3rWatermarkGlide 0.52s var(--ease-pop) 0.28s both;
+}
+
+.p3r-stats-giant-num {
+  animation: p3rNumSlam 0.44s var(--ease-pop) 0.34s both;
+}
+
+.p3r-atk-burst {
+  animation: p3rBurstPop 0.44s var(--ease-pop) 0.44s both;
+}
+
+.p3r-mini-track i {
+  transform-origin: left center;
+  animation: p3rMeterFill 0.5s var(--ease-snap) 0.4s both;
+}
+
+.p3r-stats-diag-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #ff1f5a;
+  transform-origin: left center;
+  animation: p3rLineShoot 0.42s var(--ease-snap) 0.28s both;
+  pointer-events: none;
+  z-index: 6;
 }
 
 .p3r-pop-row {
@@ -3018,7 +3220,7 @@ body,
   margin-top: 14px;
   width: min(70vw, 900px);
   background: var(--p3-white);
-  border-top: 4px solid #ff1f5a;
+  padding-top: 4px;
   box-shadow: 0 14px 0 rgba(4, 10, 44, 0.42);
   transform: rotate(-6deg);
   transform-origin: left center;
