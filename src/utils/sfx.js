@@ -9,6 +9,7 @@ const SFX_FILES = {
   confirm: assetUrl('/sfx/confirm.mp3'),
   back: assetUrl('/sfx/back.mp3'),
   tab: assetUrl('/sfx/tab.mp3'),
+  critical: assetUrl('/sfx/critical-cutin.mp3'),
 };
 
 const SFX_GAINS = {
@@ -16,6 +17,7 @@ const SFX_GAINS = {
   confirm: 0.55,
   back: 0.52,
   tab: 0.48,
+  critical: 0.68,
 };
 
 let audioCtx = null;
@@ -114,4 +116,8 @@ export function playBackSfx() {
 
 export function playTabSfx() {
   playSound('tab');
+}
+
+export function playCriticalSfx() {
+  playSound('critical');
 }

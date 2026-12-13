@@ -4301,6 +4301,221 @@ body,
   }
 }
 
+/* ==========================================================================
+   PERSONA CRITICAL HIT CUT-IN OVERLAY (Makoto Yuki P3R Eyes + Jagged Slash)
+   ========================================================================== */
+
+.p3r-cutin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: all;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p3r-cutin-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(0, 74, 210, 0.52) 0%,
+    rgba(3, 10, 42, 0.84) 68%,
+    rgba(2, 6, 26, 0.94) 100%
+  );
+  animation: p3rCutInBackdrop 0.92s ease-out both;
+}
+
+.p3r-cutin-flash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(72, 236, 255, 0.92) 0%, rgba(255, 255, 255, 0.96) 50%, rgba(0, 102, 255, 0.85) 100%);
+  animation: p3rCutInImpactFlash 0.28s ease-out both;
+  pointer-events: none;
+}
+
+.p3r-cutin-stage {
+  position: relative;
+  z-index: 2;
+  width: 108vw;
+  height: min(62vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: p3rCutInSlashEnter 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.p3r-cutin-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 34px rgba(0, 12, 48, 0.72));
+}
+
+.p3r-cutin-eyes-img {
+  animation: p3rCutInEyesPan 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center center;
+}
+
+.p3r-cutin-shards {
+  animation: p3rCutInShards 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.p3r-cutin-bangs {
+  transform-origin: 1320px 310px;
+  animation: p3rCutInBangsSlam 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.p3r-cutin-banner {
+  position: fixed;
+  left: clamp(20px, 4vw, 56px);
+  bottom: clamp(24px, 5vh, 54px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 22px 6px 12px;
+  background: rgba(4, 10, 42, 0.96);
+  border-left: 4px solid var(--p3-pink);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  animation: p3rCutInBannerPop 0.35s var(--ease-pop) 0.14s both;
+}
+
+.p3r-cutin-tag {
+  padding: 2px 10px;
+  background: var(--p3-cyan);
+  color: #040a24;
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 11px;
+  letter-spacing: 0.8px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+.p3r-cutin-dest {
+  font-family: var(--font-p3r-heavy);
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(13px, 1.4vw, 17px);
+  letter-spacing: 0.6px;
+  color: var(--p3-white);
+}
+
+.p3r-cutin-exit-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(120deg, #0038ff 0%, #48ecff 48%, #ffffff 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: p3rCutInExitFlash 0.24s ease-in 0.72s both;
+}
+
+@keyframes p3rCutInBackdrop {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes p3rCutInImpactFlash {
+  0% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+@keyframes p3rCutInSlashEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24%, 6%, 0) scaleY(0.18) scaleX(1.12);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(1.5%, -0.5%, 0) scaleY(1.06) scaleX(1);
+  }
+  26% {
+    transform: translate3d(-0.6%, 0.4%, 0) scaleY(0.99) scaleX(1);
+  }
+  34% {
+    transform: translate3d(0.4%, -0.2%, 0) scaleY(1) scaleX(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(4%, -2%, 0) scale(1.06);
+  }
+}
+
+@keyframes p3rCutInEyesPan {
+  0% {
+    transform: translate3d(90px, 0, 0) scale(1.14);
+  }
+  24% {
+    transform: translate3d(12px, 0, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-26px, 0, 0) scale(1.09);
+  }
+}
+
+@keyframes p3rCutInShards {
+  0% {
+    opacity: 0;
+    transform: translate3d(-40px, 14px, 0) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rCutInBangsSlam {
+  0% {
+    opacity: 0;
+    transform: translate3d(90px, -70px, 0) scale(1.75) rotate(8deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(-8px, 6px, 0) scale(0.96) rotate(-1.5deg);
+  }
+  78% {
+    transform: translate3d(4px, -2px, 0) scale(1.03) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes p3rCutInBannerPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(-60px, 0, 0) skewX(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+}
+
+@keyframes p3rCutInExitFlash {
+  0% { opacity: 0; }
+  100% { opacity: 0.96; }
+}
+
+@media (max-width: 768px) {
+  .p3r-cutin-stage {
+    width: 118vw;
+    height: min(44vh, 320px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

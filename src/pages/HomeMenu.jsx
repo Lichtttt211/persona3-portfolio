@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import P3Backdrop from '../components/P3Backdrop';
+import P3CriticalCutIn, { preloadCriticalCutIn } from '../components/P3CriticalCutIn';
 import { PROFILE } from '../data/cahyaPortfolio';
-import { playConfirmSfx, playHoverSfx } from '../utils/sfx';
+import { playConfirmSfx, playCriticalSfx, playHoverSfx } from '../utils/sfx';
 
 const MENU_ITEMS = [
   {
@@ -84,6 +85,7 @@ export default function HomeMenu({ locale }) {
   const [active, setActive] = useState(0);
   const [mounted, setMounted] = useState(false);
   const [popKey, setPopKey] = useState(0);
+  const [cutInUrl, setCutInUrl] = useState(null);
 
   const stackRef = useRef(null);
   const activeRef = useRef(0);
@@ -102,10 +104,11 @@ export default function HomeMenu({ locale }) {
   };
 
   const trigger = (item) => {
-    playConfirmSfx();
     if (item.href) {
-      window.open(item.href, '_blank', 'noopener,noreferrer');
+      playCriticalSfx();
+      setCutInUrl(item.href);
     } else if (item.path) {
+      playConfirmSfx();
       navigate(item.path);
     }
   };
@@ -138,8 +141,14 @@ export default function HomeMenu({ locale }) {
   };
 
   useEffect(() => {
+    preloadCriticalCutIn();
     const t = setTimeout(() => setMounted(true), 320);
-    return () => clearTimeout(t);
+    const onPageShow = () => setCutInUrl(null);
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('pageshow', onPageShow);
+    };
   }, []);
 
   useEffect(() => {
@@ -269,10 +278,6 @@ export default function HomeMenu({ locale }) {
                     return;
                   }
                   activate(i);
-                  if (item.href) {
-                    playConfirmSfx();
-                    return;
-                  }
                   e.preventDefault();
                   trigger(item);
                 }}
@@ -317,6 +322,18 @@ export default function HomeMenu({ locale }) {
           </span>
         </div>
       </footer>
+
+      <P3CriticalCutIn
+        active={Boolean(cutInUrl)}
+        label="GITHUB · LICHTTTT211"
+        onComplete={() => {
+          const target = cutInUrl;
+          setCutInUrl(null);
+          if (target) {
+            window.location.assign(target);
+          }
+        }}
+      />
     </section>
   );
 }
