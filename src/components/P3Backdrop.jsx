@@ -52,8 +52,8 @@ const VARIANT_CONFIG = {
     poster: '/media/p3r-bg-socials-poster.jpg',
     nativeLoop: true,
     artPos: 'center center',
-    mobilePos: '72% center',
-    tint: 'linear-gradient(98deg, rgba(4,10,44,0.46) 0%, rgba(4,16,66,0.22) 52%, rgba(2,10,42,0.12) 100%)',
+    mobilePos: '34% center',
+    tint: 'linear-gradient(96deg, rgba(4,24,88,0.34) 0%, rgba(0,36,120,0.16) 52%, rgba(0,20,86,0.08) 100%)',
     crimsonShards: false,
   },
 };
