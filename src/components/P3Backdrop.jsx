@@ -9,54 +9,52 @@ const VARIANT_CONFIG = {
     artPos: 'center center',
     mobilePos: '16% center',
     tint: 'linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(0,32,140,0.06) 44%, rgba(0,22,118,0.28) 100%)',
-    watermark: '',
     crimsonShards: true,
-    showWhiteSlice: false,
   },
   about: {
-    art: '/art/p3-subpage-ocean.jpg',
-    artPos: 'right center',
-    mobilePos: '78% center',
-    tint: 'linear-gradient(100deg, rgba(2,14,76,0.72) 0%, rgba(0,42,175,0.44) 55%, rgba(0,30,130,0.22) 100%)',
-    watermark: 'STATUS',
-    crimsonShards: true,
-    showWhiteSlice: false,
-  },
-  works: {
-    art: '/art/p3-subpage-ocean.jpg',
-    artPos: 'right center',
-    mobilePos: '80% center',
-    tint: 'linear-gradient(96deg, rgba(4,12,64,0.78) 0%, rgba(0,44,180,0.48) 58%, rgba(0,30,140,0.24) 100%)',
-    watermark: 'WORKS',
-    crimsonShards: true,
-    showWhiteSlice: false,
-  },
-  resume: {
-    art: '/art/p3-subpage-ocean.jpg',
-    artPos: 'right bottom',
-    mobilePos: '76% bottom',
-    tint: 'linear-gradient(102deg, rgba(0,55,205,0.52) 0%, rgba(0,42,175,0.34) 60%, rgba(0,28,125,0.2) 100%)',
-    watermark: 'EQUIP',
-    crimsonShards: false,
-    showWhiteSlice: true,
-  },
-  certs: {
-    art: '/art/p3-subpage-ocean.jpg',
-    artPos: 'right center',
-    mobilePos: '80% center',
-    tint: 'linear-gradient(96deg, rgba(4,12,64,0.78) 0%, rgba(0,44,180,0.48) 58%, rgba(0,28,135,0.24) 100%)',
-    watermark: 'AWARDS',
-    crimsonShards: true,
-    showWhiteSlice: false,
-  },
-  socials: {
-    art: '/art/p3-subpage-ocean.jpg',
+    video: '/media/p3r-bg-status.mp4',
+    poster: '/media/p3r-bg-status-poster.jpg',
+    nativeLoop: true,
     artPos: 'center center',
     mobilePos: '72% center',
-    tint: 'linear-gradient(100deg, rgba(0,52,200,0.58) 0%, rgba(0,38,170,0.38) 52%, rgba(0,22,110,0.24) 100%)',
-    watermark: 'SOCIAL',
-    crimsonShards: true,
-    showWhiteSlice: false,
+    tint: 'linear-gradient(95deg, rgba(4,12,56,0.42) 0%, rgba(0,30,130,0.18) 55%, rgba(0,20,100,0.12) 100%)',
+    crimsonShards: false,
+  },
+  works: {
+    video: '/media/p3r-bg-works.mp4',
+    poster: '/media/p3r-bg-works-poster.jpg',
+    nativeLoop: true,
+    artPos: 'center center',
+    mobilePos: '54% center',
+    tint: 'linear-gradient(96deg, rgba(4,10,48,0.44) 0%, rgba(0,22,110,0.22) 58%, rgba(0,18,96,0.18) 100%)',
+    crimsonShards: false,
+  },
+  resume: {
+    video: '/media/p3r-bg-equip.mp4',
+    poster: '/media/p3r-bg-equip-poster.jpg',
+    nativeLoop: true,
+    artPos: 'center center',
+    mobilePos: '78% bottom',
+    tint: 'linear-gradient(96deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.12) 55%, rgba(0,18,90,0.04) 100%)',
+    crimsonShards: false,
+  },
+  certs: {
+    video: '/media/p3r-bg-awards.mp4',
+    poster: '/media/p3r-bg-awards-poster.jpg',
+    nativeLoop: true,
+    artPos: 'center center',
+    mobilePos: '78% center',
+    tint: 'linear-gradient(96deg, rgba(4,10,48,0.34) 0%, rgba(0,22,100,0.16) 60%, rgba(0,16,80,0.08) 100%)',
+    crimsonShards: false,
+  },
+  socials: {
+    video: '/media/p3r-bg-equip.mp4',
+    poster: '/media/p3r-bg-equip-poster.jpg',
+    nativeLoop: true,
+    artPos: 'center center',
+    mobilePos: '76% bottom',
+    tint: 'linear-gradient(98deg, rgba(4,14,68,0.42) 0%, rgba(0,28,125,0.18) 54%, rgba(0,18,88,0.08) 100%)',
+    crimsonShards: false,
   },
 };
 
@@ -65,8 +63,6 @@ export default function P3Backdrop({ variant = 'menu' }) {
   const mediaRef = useRef(null);
   const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.menu;
 
-  // Single continuous video: plays native water-splash intro once (0..4s),
-  // then loops seamlessly from keyframe at 4.0s -> end without ever replaying intro or fading.
   useEffect(() => {
     if (!cfg.video || !mediaRef.current) return;
     const vid = mediaRef.current;
@@ -78,6 +74,15 @@ export default function P3Backdrop({ variant = 'menu' }) {
       if (vid.paused) vid.play().catch(() => {});
     };
 
+    tryPlay();
+    window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+
+    if (cfg.nativeLoop) {
+      return () => window.removeEventListener('pointerdown', tryPlay);
+    }
+
+    // Menu video: plays native water-splash intro once (0..4s),
+    // then loops cleanly back to forced keyframe at 4.0s.
     const loopBack = () => {
       vid.currentTime = cfg.loopStart || 4.0;
       if (vid.paused) vid.play().catch(() => {});
@@ -89,16 +94,14 @@ export default function P3Backdrop({ variant = 'menu' }) {
       }
     };
 
-    tryPlay();
     vid.addEventListener('timeupdate', onTimeUpdate);
     vid.addEventListener('ended', loopBack);
-    window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
     return () => {
       vid.removeEventListener('timeupdate', onTimeUpdate);
       vid.removeEventListener('ended', loopBack);
       window.removeEventListener('pointerdown', tryPlay);
     };
-  }, [cfg.video, cfg.loopStart]);
+  }, [cfg.video, cfg.nativeLoop, cfg.loopStart]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -141,17 +144,6 @@ export default function P3Backdrop({ variant = 'menu' }) {
       alpha: 0.36 + ((i * 7) % 4) * 0.11,
     }));
 
-    const bubbleCount = cfg.video ? 0 : isCoarsePointer ? 12 : 22;
-    const bubbles = Array.from({ length: bubbleCount }, (_, i) => ({
-      x: ((i * 67.3) % 100) / 100,
-      y: ((i * 41.9) % 100) / 100,
-      r: 2.5 + ((i * 17) % 10),
-      speed: 0.011 + ((i * 7) % 9) * 0.0028,
-      amp: 5 + ((i * 11) % 14),
-      freq: 0.55 + ((i * 5) % 7) * 0.14,
-      alpha: 0.1 + ((i * 13) % 9) * 0.022,
-    }));
-
     let targetPx = 0;
     let targetPy = 0;
     let curPx = 0;
@@ -171,38 +163,7 @@ export default function P3Backdrop({ variant = 'menu' }) {
       if (mediaRef.current && !prefersReduced && !isCoarsePointer) {
         curPx += (targetPx - curPx) * 0.055;
         curPy += (targetPy - curPy) * 0.055;
-        const scale = cfg.video ? 1.025 : 1.04;
-        const floatY = cfg.video ? 0 : Math.sin(t * 0.9) * 3.5;
-        mediaRef.current.style.transform = `translate3d(${(-curPx).toFixed(2)}px, ${(floatY - curPy).toFixed(2)}px, 0) scale(${scale})`;
-      }
-
-      if (!cfg.video) {
-        const causticH = Math.min(height * 0.24, 190);
-        const grad = ctx.createLinearGradient(0, 0, 0, causticH);
-        grad.addColorStop(0, 'rgba(92, 246, 255, 0.22)');
-        grad.addColorStop(0.55, 'rgba(0, 200, 255, 0.07)');
-        grad.addColorStop(1, 'rgba(0, 120, 255, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        for (let x = 0; x <= width; x += Math.max(36, width / 22)) {
-          const wave = Math.sin(x * 0.0085 + t * 1.45) * 13 + Math.cos(x * 0.014 - t * 0.85) * 7;
-          ctx.lineTo(x, causticH * 0.52 + wave);
-        }
-        ctx.lineTo(width, 0);
-        ctx.closePath();
-        ctx.fill();
-
-        for (let i = 0; i < bubbles.length; i++) {
-          const b = bubbles[i];
-          const yFrac = ((b.y - t * b.speed) % 1 + 1) % 1;
-          const bx = b.x * width + Math.sin(t * b.freq + i) * b.amp;
-          const by = yFrac * height;
-          ctx.fillStyle = `rgba(128, 246, 255, ${b.alpha})`;
-          ctx.beginPath();
-          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        mediaRef.current.style.transform = `translate3d(${(-curPx).toFixed(2)}px, ${(-curPy).toFixed(2)}px, 0) scale(1.025)`;
       }
 
       for (let i = 0; i < shards.length; i++) {
@@ -225,7 +186,7 @@ export default function P3Backdrop({ variant = 'menu' }) {
         ctx.restore();
       }
 
-      if (!prefersReduced) {
+      if (!prefersReduced && (shardCount > 0 || !isCoarsePointer)) {
         rafId = requestAnimationFrame(draw);
       }
     };
@@ -237,37 +198,25 @@ export default function P3Backdrop({ variant = 'menu' }) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [cfg.crimsonShards, cfg.video]);
+  }, [cfg.crimsonShards]);
 
   return (
     <div className={`p3r-bg p3r-bg--${variant}`} aria-hidden="true">
-      {cfg.video ? (
-        <video
-          ref={mediaRef}
-          className="p3r-bg-art p3r-bg-video"
-          src={assetUrl(cfg.video)}
-          poster={assetUrl(cfg.poster)}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-          style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-        />
-      ) : (
-        <img
-          ref={mediaRef}
-          className="p3r-bg-art"
-          src={assetUrl(cfg.art)}
-          alt=""
-          decoding="async"
-          fetchPriority="high"
-          style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-        />
-      )}
+      <video
+        ref={mediaRef}
+        key={cfg.video}
+        className="p3r-bg-art p3r-bg-video"
+        src={assetUrl(cfg.video)}
+        poster={assetUrl(cfg.poster)}
+        autoPlay
+        loop={Boolean(cfg.nativeLoop)}
+        muted
+        playsInline
+        preload="auto"
+        style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
+      />
       <div className="p3r-bg-tint" style={{ background: cfg.tint }} />
-      {cfg.showWhiteSlice && <div className="p3r-bg-white-triangle" />}
-      {cfg.watermark && <div className="p3r-bg-watermark">{cfg.watermark}</div>}
-      <canvas ref={canvasRef} className="p3r-bg-canvas" />
+      {cfg.crimsonShards && <canvas ref={canvasRef} className="p3r-bg-canvas" />}
     </div>
   );
 }

@@ -1562,7 +1562,10 @@ body,
   gap: 14px;
   max-height: 100%;
   overflow-y: auto;
-  padding: 12px 16px;
+  padding: 18px 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 4px solid var(--p3-cobalt);
+  border-left: 5px solid var(--p3-black);
   color: var(--p3-black);
   animation: p3rEnter 0.22s var(--ease-snap) both;
 }
@@ -1710,7 +1713,8 @@ body,
   font-size: clamp(34px, 4.2vw, 56px);
   line-height: 0.9;
   color: var(--p3-white);
-  text-shadow: 3px 3px 0 rgba(0, 14, 72, 0.55);
+  -webkit-text-stroke: 1.5px var(--p3-navy-deep);
+  text-shadow: 4px 4px 0 var(--p3-navy-deep);
 }
 
 /* Exact Black & White Slanted Arcana/Rank Plate (mirrors Hermit RANK 5 in v1_06.jpg) */
