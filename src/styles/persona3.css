@@ -1322,6 +1322,30 @@ body,
   animation: p3rWatermarkGlide 0.52s var(--ease-pop) 0.28s both;
 }
 
+.p3r-cert-card-stage {
+  perspective: 900px;
+}
+
+@keyframes p3rTarotFlip {
+  0% {
+    opacity: 0;
+    transform: rotateY(-38deg) translate3d(20px, -8px, 0) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: rotateY(6deg) translate3d(-2px, 0, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.p3r-tarot-flip {
+  transform-style: preserve-3d;
+  animation: p3rTarotFlip 0.34s var(--ease-pop) both;
+}
+
 .p3r-stats-giant-num {
   animation: p3rNumSlam 0.44s var(--ease-pop) 0.34s both;
 }

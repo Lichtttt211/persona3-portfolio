@@ -9,6 +9,30 @@ import { P3BadgeIcon, P3NewStamp } from '../components/P3Icons';
 
 const CAT_BADGES = ['star', 'evoker', 'diamond'];
 
+const ARCANA_DECK = [
+  // Category 0: Honors & Awards (4 items)
+  [
+    { src: '/art/tarot/star.webp', label: 'XVII · THE STAR' },
+    { src: '/art/tarot/sun.webp', label: 'XIX · THE SUN' },
+    { src: '/art/tarot/chariot.webp', label: 'VII · THE CHARIOT' },
+    { src: '/art/tarot/strength.webp', label: 'XI · STRENGTH' },
+  ],
+  // Category 1: Verified Certs (6 items)
+  [
+    { src: '/art/tarot/magician.webp', label: 'I · THE MAGICIAN' },
+    { src: '/art/tarot/emperor.webp', label: 'IV · THE EMPEROR' },
+    { src: '/art/tarot/hermit.webp', label: 'IX · THE HERMIT' },
+    { src: '/art/tarot/fortune.webp', label: 'X · FORTUNE' },
+    { src: '/art/tarot/justice.webp', label: 'VIII · JUSTICE' },
+    { src: '/art/tarot/fool.webp', label: '0 · THE FOOL' },
+  ],
+  // Category 2: Publications (2 items)
+  [
+    { src: '/art/tarot/judgement.webp', label: 'XX · JUDGEMENT' },
+    { src: '/art/tarot/hierophant.webp', label: 'V · HIEROPHANT' },
+  ],
+];
+
 export default function CertsPage() {
   const navigate = useNavigate();
   const [catIdx, setCatIdx] = useState(0);
@@ -23,6 +47,8 @@ export default function CertsPage() {
 
   const currentCat = CERT_CATEGORIES[catIdx];
   const currentItem = currentCat.items[itemIdx] || currentCat.items[0];
+  const deckForCat = ARCANA_DECK[catIdx] || ARCANA_DECK[0];
+  const currentCard = deckForCat[itemIdx % deckForCat.length] || deckForCat[0];
 
   useEffect(() => {
     const onKey = (e) => {
@@ -145,15 +171,22 @@ export default function CertsPage() {
           )}
         </div>
 
-        {/* Right Side: Clean Arcana Card & Credential Summary Plate */}
+        {/* Right Side: Varied Official Persona 3 Tarot Arcana Card & Credential Summary Plate */}
         <aside className="p3r-cert-side p3r-pop-card">
-          <img
-            src={assetUrl('/art/p3-arcana-card.jpg')}
-            alt="Persona 3 Arcana Card"
-            className="p3r-cert-arcana-img"
-          />
+          <div key={`card-${catIdx}-${itemIdx}`} className="p3r-cert-card-stage">
+            <img
+              src={assetUrl(currentCard.src)}
+              alt={`Persona 3 Tarot Card — ${currentCard.label}`}
+              className="p3r-cert-arcana-img p3r-tarot-flip"
+              width="360"
+              height="510"
+              decoding="async"
+            />
+          </div>
           <div className="p3r-cert-side-note">
-            <div className="p3r-cert-side-tag">{currentCat.role}</div>
+            <div className="p3r-cert-side-tag">
+              {currentCat.role} · {currentCard.label}
+            </div>
             <p>{currentItem?.text}</p>
           </div>
         </aside>
