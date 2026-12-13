@@ -104,7 +104,7 @@ export default function WorksPage({ locale }) {
 
       <div className="p3r-quest-layout">
         {/* Left Authentic P3R Tilted Midnight-Navy Quest Ledger Slab */}
-        <div className="p3r-quest-slab">
+        <div className="p3r-quest-slab p3r-pop-left">
           <div className="p3r-quest-watermark" aria-hidden="true">WORKS</div>
 
           {/* L / R Category Capsule Header (mirrors Requests / Missing Persons in real P3R) */}
@@ -232,7 +232,7 @@ export default function WorksPage({ locale }) {
         </div>
 
         {/* Right Side: Sharp HD Preview Monitor + Tech Specs */}
-        <div className="p3r-quest-preview">
+        <div className="p3r-quest-preview p3r-pop-right">
           {filter === 'archive' ? (
             <div key={selectedArchive.title} className="p3r-archive-focus">
               <div className="p3r-archive-focus-kicker">

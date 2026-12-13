@@ -52,8 +52,8 @@ export default function ResumePage({ locale }) {
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className={`p3r-equip-strip${isActive ? ' active' : ''}`}
-                style={{ '--strip-accent': ACCENT_COLORS[i] }}
+                className={`p3r-equip-strip p3r-pop-strip${isActive ? ' active' : ''}`}
+                style={{ '--strip-accent': ACCENT_COLORS[i], '--stagger': `${170 + i * 65}ms` }}
                 onMouseEnter={() => select(i)}
                 onClick={() => {
                   playConfirmSfx();
@@ -80,7 +80,7 @@ export default function ResumePage({ locale }) {
         </div>
 
         {/* Center-Right: Stark Editorial Ink Specs on White Geometric Field (matches v1_09.jpg) */}
-        <article key={current.id} className="p3r-equip-sheet">
+        <article key={current.id} className="p3r-equip-sheet p3r-pop-up">
           <div className="p3r-equip-sheet-top">
             <span className="p3r-equip-pill-label">{current.panelTitle}</span>
             <span className="p3r-equip-progress">{current.progress}</span>

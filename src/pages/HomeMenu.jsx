@@ -104,7 +104,7 @@ export default function HomeMenu({ locale }) {
   };
 
   useEffect(() => {
-    const t = setTimeout(() => setMounted(true), 30);
+    const t = setTimeout(() => setMounted(true), 220);
     return () => clearTimeout(t);
   }, []);
 

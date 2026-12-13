@@ -61,7 +61,7 @@ export default function SocialsPage() {
       <div className="p3r-slink-layout">
         {/* Top-Left Authentic P3R Social Link Header + Black/White Rank Plate (mirrors v1_06.jpg) */}
         <div className="p3r-slink-left">
-          <div className="p3r-slink-header">
+          <div className="p3r-slink-header p3r-pop-left">
             <button type="button" className="p3r-lr-btn" onClick={() => step(-1)} aria-label="Previous channel">
               <span className="p3r-lr-arrow">◄</span>
               <span className="p3r-lr-letter">L</span>
@@ -74,7 +74,7 @@ export default function SocialsPage() {
           </div>
 
           {/* Authentic Black-and-White Slanted Rank Plate */}
-          <div key={`plate-${active}`} className="p3r-rank-plate">
+          <div key={`plate-${active}`} className="p3r-rank-plate p3r-pop-plate">
             <div className="p3r-rank-plate-top">{current.handle}</div>
             <div className="p3r-rank-plate-body">
               <div className="p3r-rank-plate-left">
@@ -96,7 +96,7 @@ export default function SocialsPage() {
           </div>
 
           {/* Channel Quick Tabs */}
-          <div className="p3r-slink-tabs" role="tablist">
+          <div className="p3r-slink-tabs p3r-pop-up" role="tablist">
             {SOCIAL_CHANNELS.map((ch, idx) => (
               <button
                 key={ch.id}
@@ -165,7 +165,7 @@ export default function SocialsPage() {
         </div>
 
         {/* Right Side: Authentic P3R Dark-Navy Dialogue Note Box (mirrors "Maya" box in v1_06.jpg) */}
-        <aside className="p3r-slink-right">
+        <aside className="p3r-slink-right p3r-pop-right">
           <div className="p3r-dialogue-wrap">
             <div className="p3r-dialogue-nameplate">Cahya</div>
             <div className="p3r-dialogue-card">

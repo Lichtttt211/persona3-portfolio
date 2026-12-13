@@ -63,11 +63,11 @@ export default function AboutPage({ locale }) {
   const statBars = DISCIPLINE_STATS[active] || DISCIPLINE_STATS[0];
 
   return (
-    <section className="p3r-screen p3r-status-screen" aria-label="Status Profile">
+    <section className="p3r-screen p3r-status-screen p3r-enter-stage" aria-label="Status Profile">
       <P3Backdrop variant="about" />
 
       {/* Authentic P3R Giant Diagonal Stark White Top Ribbon (mirrors Ken Amada / Nemesis screen) */}
-      <div className="p3r-status-ribbon">
+      <div className="p3r-status-ribbon p3r-pop-ribbon">
         <div className="p3r-status-ribbon-inner">
           <button type="button" className="p3r-lr-btn dark" onClick={() => step(-1)} aria-label="Previous profile">
             <span className="p3r-lr-arrow">◄</span>
@@ -101,7 +101,7 @@ export default function AboutPage({ locale }) {
       {/* Main Content Grid */}
       <div className="p3r-status-main">
         {/* Left: Solid Midnight Navy Skill/Dossier Box (Authentic P3R flat geometry) */}
-        <div key={`dossier-${active}`} className="p3r-status-dossier">
+        <div key={`dossier-${active}`} className="p3r-status-dossier p3r-pop-left">
           <div className="p3r-status-dossier-head">
             <img src={assetUrl('/art/p3-arcana-card.jpg')} alt="" className="p3r-arcana-thumb" width="44" height="62" />
             <div className="p3r-status-dossier-meta">
@@ -115,7 +115,11 @@ export default function AboutPage({ locale }) {
 
           <div className="p3r-status-lines">
             {(current.upper[locale] || current.upper.en).map((line, idx) => (
-              <div className="p3r-status-line" key={line}>
+              <div
+                className="p3r-status-line p3r-pop-row"
+                style={{ '--stagger': `${260 + idx * 45}ms` }}
+                key={line}
+              >
                 <span className="p3r-status-line-num">{String(idx + 1).padStart(2, '0')}</span>
                 <span>{line}</span>
               </div>
@@ -146,18 +150,21 @@ export default function AboutPage({ locale }) {
 
         {/* Right: Cut-In Portrait + Authentic P3R Slanted Cyan Stat Bars */}
         <div className="p3r-status-right">
-          <div key={`cutin-${active}`} className={`p3r-cutin-box${current.portraitIsPhoto ? ' is-photo' : ''}`}>
+          <div key={`cutin-${active}`} className={`p3r-cutin-box p3r-pop-right${current.portraitIsPhoto ? ' is-photo' : ''}`}>
             <img src={assetUrl(current.portraitSrc)} alt={current.portraitTag} className="p3r-cutin-img" />
             <div className="p3r-cutin-caption">{current.portraitTag}</div>
           </div>
 
-          <div className="p3r-stat-bars" aria-label="Skill parameters">
-            {statBars.map((st) => (
+          <div className="p3r-stat-bars p3r-pop-up" aria-label="Skill parameters">
+            {statBars.map((st, idx) => (
               <div className="p3r-stat-row" key={st.code}>
                 <span className="p3r-stat-code">{st.code}</span>
                 <span className="p3r-stat-val">{st.val}</span>
                 <div className="p3r-stat-track">
-                  <div className="p3r-stat-fill" style={{ width: `${st.val}%` }} />
+                  <div
+                    className="p3r-stat-fill p3r-stat-fill-anim"
+                    style={{ '--target-w': `${st.val}%`, '--stagger': `${340 + idx * 55}ms` }}
+                  />
                 </div>
               </div>
             ))}

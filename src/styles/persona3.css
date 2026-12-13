@@ -861,12 +861,180 @@ body,
   gap: 12px;
   max-height: 100%;
   overflow-y: auto;
-  animation: p3rEnter 0.25s var(--ease-snap) both;
 }
 
 @keyframes p3rEnter {
   from { opacity: 0; transform: translate3d(20px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ==========================================================================
+   POST-TRANSITION PERSONA 3 RELOAD STAGGERED POP-UP ENTRANCE CHOREOGRAPHY
+   Fires cleanly right after the PageTransition wipe clears (~180ms–420ms)
+   ========================================================================== */
+
+@keyframes p3rPopRibbon {
+  0% {
+    opacity: 0;
+    transform: rotate(-4.5deg) translate3d(-110px, -28px, 0) scale(0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-4.5deg) translate3d(8px, 2px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4.5deg) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rPopRibbonMobile {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, -12px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rPopLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-56px, 14px, 0) scale(0.94);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(5px, -2px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rPopRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(62px, 16px, 0) scale(0.94);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-5px, -2px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rPopUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.95);
+  }
+  74% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes p3rPopCard {
+  0% {
+    opacity: 0;
+    transform: translate3d(38px, 24px, 0) rotate(5deg) scale(0.86);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(-4px, -3px, 0) rotate(-1deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes p3rPopPlate {
+  0% {
+    opacity: 0;
+    transform: translate3d(-48px, 0, 0) skewX(-6deg) scale(0.92);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(6px, 0, 0) skewX(0deg) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+  }
+}
+
+@keyframes p3rPopRow {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes p3rStatGrow {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: var(--target-w, 80%);
+  }
+}
+
+.p3r-pop-ribbon {
+  animation: p3rPopRibbon 0.44s var(--ease-pop) 0.16s both;
+}
+
+.p3r-pop-left {
+  animation: p3rPopLeft 0.42s var(--ease-pop) 0.2s both;
+}
+
+.p3r-pop-right {
+  animation: p3rPopRight 0.44s var(--ease-pop) 0.26s both;
+}
+
+.p3r-pop-up {
+  animation: p3rPopUp 0.42s var(--ease-pop) 0.28s both;
+}
+
+.p3r-pop-card {
+  animation: p3rPopCard 0.48s var(--ease-pop) 0.28s both;
+}
+
+.p3r-pop-plate {
+  animation: p3rPopPlate 0.44s var(--ease-pop) 0.22s both;
+}
+
+.p3r-pop-strip {
+  animation: p3rPopLeft 0.38s var(--ease-pop) var(--stagger, 180ms) both;
+}
+
+.p3r-pop-row {
+  animation: p3rPopRow 0.32s var(--ease-snap) var(--stagger, 260ms) both;
+}
+
+.p3r-stat-fill-anim {
+  width: var(--target-w, 80%);
+  animation: p3rStatGrow 0.52s var(--ease-snap) var(--stagger, 360ms) both;
+}
+
+@media (max-width: 880px) {
+  .p3r-pop-ribbon {
+    animation-name: p3rPopRibbonMobile;
+  }
 }
 
 .p3r-status-dossier-head {
@@ -1589,7 +1757,6 @@ body,
   border-top: 4px solid var(--p3-cobalt);
   border-left: 5px solid var(--p3-black);
   color: var(--p3-black);
-  animation: p3rEnter 0.22s var(--ease-snap) both;
 }
 
 .p3r-equip-sheet-top {
@@ -1745,7 +1912,6 @@ body,
   color: var(--p3-black);
   clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
   box-shadow: 0 8px 0 var(--p3-cobalt);
-  animation: p3rEnter 0.22s var(--ease-snap) both;
 }
 
 .p3r-rank-plate-top {

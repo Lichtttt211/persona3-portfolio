@@ -53,7 +53,7 @@ export default function CertsPage() {
 
       <div className="p3r-quest-layout p3r-quest-layout--certs">
         {/* Tilted Midnight-Navy Credential Ledger (mirrors P3R Quest Ledger) */}
-        <div className="p3r-quest-slab">
+        <div className="p3r-quest-slab p3r-pop-left">
           <div className="p3r-quest-watermark" aria-hidden="true">AWARDS</div>
 
           <div className="p3r-quest-tabs-row">
@@ -146,7 +146,7 @@ export default function CertsPage() {
         </div>
 
         {/* Right Side: Clean Arcana Card & Credential Summary Plate */}
-        <aside className="p3r-cert-side">
+        <aside className="p3r-cert-side p3r-pop-card">
           <img
             src={assetUrl('/art/p3-arcana-card.jpg')}
             alt="Persona 3 Arcana Card"
