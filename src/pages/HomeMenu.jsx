@@ -80,6 +80,24 @@ const MENU_ITEMS = [
   },
 ];
 
+function renderWaveLabel(label, rowIdx) {
+  return [...label].map((ch, ci) =>
+    ch === ' ' ? (
+      <span key={ci} className="p3r-menu-ch-space">
+        {' '}
+      </span>
+    ) : (
+      <span
+        key={ci}
+        className="p3r-menu-ch"
+        style={{ '--ch-delay': `${-(rowIdx * 0.42 + ci * 0.14).toFixed(2)}s` }}
+      >
+        {ch}
+      </span>
+    )
+  );
+}
+
 export default function HomeMenu({ locale }) {
   const navigate = useNavigate();
   const [active, setActive] = useState(0);
@@ -281,6 +299,7 @@ export default function HomeMenu({ locale }) {
                   e.preventDefault();
                   trigger(item);
                 }}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <span className="p3r-menu-rotator">
@@ -293,9 +312,11 @@ export default function HomeMenu({ locale }) {
                   <span className="p3r-menu-shard-white" aria-hidden="true" />
 
                   {/* Dual-color Split Typography: Black protruding top-left + Scarlet Red over white shard */}
-                  <span className="p3r-menu-text-wrap">
-                    <span className="p3r-menu-text p3r-menu-text--base">{item.label}</span>
-                    <span className="p3r-menu-text p3r-menu-text--red" aria-hidden="true">
+                  <span className="p3r-menu-text-wrap" aria-hidden="true">
+                    <span className="p3r-menu-text p3r-menu-text--base">
+                      {renderWaveLabel(item.label, i)}
+                    </span>
+                    <span className="p3r-menu-text p3r-menu-text--red">
                       {item.label}
                     </span>
                   </span>

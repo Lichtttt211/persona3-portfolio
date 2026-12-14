@@ -658,20 +658,58 @@ body,
 .p3r-menu-item--md .p3r-menu-text { font-size: clamp(42px, min(4.9vw, 7.2vh), 68px); }
 .p3r-menu-item--sm .p3r-menu-text { font-size: clamp(34px, min(4.1vw, 6vh), 54px); }
 
-/* Inactive: Electric P3R Cyan | Active Base (upper-left protruding): Pure Black */
+/* Inactive: Alternating P3R Underwater Cyan + Pure-GPU Per-Letter Wave */
 .p3r-menu-text--base {
-  color: var(--p3-cyan);
+  color: #7ef5ff;
   text-shadow: 0 3px 0 rgba(0, 20, 96, 0.35);
   transition: color 0.1s ease;
 }
 
+.p3r-menu-item:nth-child(even):not(.active) .p3r-menu-text--base {
+  color: #24ceff;
+}
+
+.p3r-menu-ch {
+  display: inline-block;
+  will-change: transform;
+  animation: p3rMenuWaterWave 2.8s ease-in-out infinite;
+  animation-delay: var(--ch-delay, 0s);
+}
+
+.p3r-menu-ch-space {
+  display: inline-block;
+  width: 0.22em;
+}
+
+@keyframes p3rMenuWaterWave {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) scaleY(1);
+  }
+  25% {
+    transform: translate3d(1.1px, -2.4px, 0) scaleY(1.024);
+  }
+  50% {
+    transform: translate3d(0px, 0.5px, 0) scaleY(0.986);
+  }
+  75% {
+    transform: translate3d(-1.1px, 2.2px, 0) scaleY(1.014);
+  }
+}
+
 .p3r-menu-item:hover:not(.active) .p3r-menu-text--base {
-  color: #9ff8ff;
+  color: #b4fbff;
 }
 
 .p3r-menu-item.active .p3r-menu-text--base {
   color: var(--p3-black);
   text-shadow: none;
+}
+
+.p3r-menu-item.active .p3r-menu-ch {
+  animation: none;
+  transform: none;
+  will-change: auto;
 }
 
 /* Active Overlay Clipped to Exact Same Diagonal White Shard: Pure Scarlet Red */
