@@ -2630,8 +2630,22 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--p3-black);
+}
+
+.p3r-equip-sheet-rule {
+  height: 3px;
+  width: 100%;
+  flex-shrink: 0;
+  margin-top: -6px;
+  background: linear-gradient(
+    90deg,
+    #060b24 0%,
+    #060b24 68%,
+    #0d3bff 68%,
+    #0d3bff 88%,
+    var(--p3-cyan) 88%,
+    var(--p3-cyan) 100%
+  );
 }
 
 .p3r-equip-pill-label {
@@ -2641,14 +2655,38 @@ body,
   color: var(--p3-black);
 }
 
+.p3r-equip-progress-shell {
+  flex-shrink: 0;
+  filter: drop-shadow(4px 4px 0 #0d3bff);
+}
+
 .p3r-equip-progress {
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: var(--p3-navy-deep);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 16px 5px 15px;
+  border-radius: 0;
+  background: #060b24;
+  border-bottom: 3px solid var(--p3-cyan);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.p3r-equip-progress-val {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(19px, 1.9vw, 24px);
+  line-height: 0.95;
+  letter-spacing: 0.4px;
   color: var(--p3-cyan);
+}
+
+.p3r-equip-progress-unit {
   font-family: var(--font-condensed);
-  font-size: 15px;
-  letter-spacing: 1.2px;
+  font-style: italic;
+  font-size: 13.5px;
+  letter-spacing: 1px;
+  color: var(--p3-white);
 }
 
 .p3r-equip-list {
@@ -2670,17 +2708,25 @@ body,
   text-decoration: underline;
 }
 
-/* Navy Rounded Pill Category Tag (exact match to Weapon / Armor / Accessory pills in v1_09.jpg) */
+/* Sharp Persona 3 Reload Slanted Status Tags */
 .p3r-equip-item-pill {
   align-self: flex-start;
-  padding: 1px 14px;
-  border-radius: 999px;
-  background: var(--p3-navy-deep);
-  color: var(--p3-cyan-pale);
-  font-size: 11px;
-  font-weight: 700;
+  padding: 2px 13px 2px 12px;
+  border-radius: 0;
+  background: #060b24;
+  border-bottom: 2px solid #0d3bff;
+  color: var(--p3-cyan);
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  font-weight: 800;
   font-style: italic;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.8px;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.p3r-equip-item-pill.is-accent {
+  color: var(--p3-white);
+  border-bottom-color: var(--p3-pink);
 }
 
 .p3r-equip-item-line {
@@ -2691,12 +2737,13 @@ body,
 }
 
 .p3r-equip-item-idx {
-  padding: 1px 8px;
-  background: var(--p3-cobalt);
+  padding: 1px 9px;
+  background: #0d3bff;
   color: var(--p3-white);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 14px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
 .p3r-equip-item-text {

@@ -37,6 +37,8 @@ export default function ResumePage({ locale }) {
   }, [active, navigate]);
 
   const current = RESUME_SECTIONS[active];
+  const [progVal, ...progRest] = (current.progress || '').split(' ');
+  const progUnit = progRest.join(' ');
 
   return (
     <section className="p3r-screen p3r-equip-screen" aria-label="Resume Equip Roster">
@@ -86,12 +88,19 @@ export default function ResumePage({ locale }) {
         <article key={current.id} className="p3r-equip-sheet p3r-pop-up">
           <div className="p3r-equip-sheet-top">
             <span className="p3r-equip-pill-label">{current.panelTitle}</span>
-            <span className="p3r-equip-progress">{current.progress}</span>
+            <div className="p3r-equip-progress-shell">
+              <span className="p3r-equip-progress">
+                <strong className="p3r-equip-progress-val">{progVal}</strong>
+                {progUnit && <span className="p3r-equip-progress-unit">{progUnit}</span>}
+              </span>
+            </div>
           </div>
+          <div className="p3r-equip-sheet-rule" aria-hidden="true" />
 
           <div className="p3r-equip-list">
             {current.rows.map((row) => {
               const Tag = row.href ? 'a' : 'div';
+              const isHighlightStatus = /PUBLISHED|AWARDED|ACTIVE/i.test(row.status);
               return (
                 <Tag
                   key={row.index}
@@ -100,7 +109,11 @@ export default function ResumePage({ locale }) {
                   rel={row.href ? 'noopener noreferrer' : undefined}
                   className={`p3r-equip-item${row.href ? ' clickable' : ''}`}
                 >
-                  <div className="p3r-equip-item-pill">{row.status}</div>
+                  <div
+                    className={`p3r-equip-item-pill${isHighlightStatus ? ' is-accent' : ''}`}
+                  >
+                    {row.status}
+                  </div>
                   <div className="p3r-equip-item-line">
                     <P3BadgeIcon type={STRIP_ICONS[active]} />
                     <span className="p3r-equip-item-idx">{row.index}</span>
