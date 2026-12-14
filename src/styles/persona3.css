@@ -651,7 +651,7 @@ body,
   white-space: nowrap;
   display: block;
   user-select: none;
-  padding-right: 6px;
+  padding-right: 0.18em;
 }
 
 .p3r-menu-item--lg .p3r-menu-text { font-size: clamp(48px, min(5.6vw, 8.2vh), 76px); }
@@ -671,8 +671,9 @@ body,
 
 .p3r-menu-ch {
   display: inline-block;
-  padding: 0.06em 0.06em;
-  margin: -0.06em -0.06em;
+  padding: 0.16em 0.28em 0.16em 0.14em;
+  margin: -0.16em -0.28em -0.16em -0.14em;
+  pointer-events: none;
   will-change: transform;
   animation: p3rMenuWaterWave 2.8s ease-in-out infinite;
   animation-delay: var(--ch-delay, 0s);
@@ -1854,8 +1855,9 @@ body,
 
 .p3r-quest-wm-ch {
   display: inline-block;
-  padding: 0.05em 0.06em;
-  margin: -0.05em -0.06em;
+  padding: 0.12em 0.24em 0.12em 0.12em;
+  margin: -0.12em -0.24em -0.12em -0.12em;
+  pointer-events: none;
   will-change: transform;
   animation: p3rQuestWmWave 3.4s ease-in-out var(--ch-delay, 0s) infinite;
 }
