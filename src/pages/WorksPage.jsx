@@ -99,6 +99,12 @@ export default function WorksPage({ locale }) {
     showAltImg && selectedWork?.secondaryImage ? selectedWork.secondaryImage : selectedWork?.image;
 
   const selectedArchive = ARCHIVE_ENTRIES[archiveIdx] || ARCHIVE_ENTRIES[0];
+  const archiveNum = String(archiveIdx + 1).padStart(2, '0');
+  const archiveTotal = String(ARCHIVE_ENTRIES.length).padStart(2, '0');
+  const archiveChips = (selectedArchive?.meta || '')
+    .split(/\s*(?:\/|•)\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   const selectedWorkIdx = Math.max(
     0,
     visibleWorks.findIndex((w) => w.id === selectedWork?.id)
@@ -258,23 +264,78 @@ export default function WorksPage({ locale }) {
         {/* Right Side: Sharp HD Preview Monitor + Tech Specs */}
         <div className="p3r-quest-preview p3r-pop-right">
           {filter === 'archive' ? (
-            <div key={selectedArchive.title} className="p3r-archive-focus">
-              <div className="p3r-archive-focus-kicker">
-                {selectedArchive.year} · {selectedArchive.group.toUpperCase()}
+            <div key={selectedArchive.title} className="p3r-archive-focus p3r-work-meta-box">
+              <div className="p3r-work-meta-glow" aria-hidden="true" />
+              <div className="p3r-work-meta-watermark" aria-hidden="true">
+                ARC.{archiveNum}
               </div>
-              <h2 className="p3r-archive-focus-title">{selectedArchive.title}</h2>
-              <div className="p3r-archive-focus-meta">{selectedArchive.meta}</div>
-              <p className="p3r-archive-focus-desc">{selectedArchive.description[locale]}</p>
-              {selectedArchive.url && (
-                <a
-                  href={selectedArchive.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p3r-action-link"
-                >
-                  Open Link <ArrowUpRight size={15} />
-                </a>
+
+              <div className="p3r-work-meta-head">
+                <div className="p3r-work-meta-titlewrap">
+                  <div className="p3r-work-cobalt-wedge" aria-hidden="true" />
+                  <div className="p3r-work-meta-cat">
+                    <span className="p3r-info-pill">Archive</span>
+                    <span>
+                      {selectedArchive.year} · {selectedArchive.group.toUpperCase()}
+                    </span>
+                  </div>
+                  <h2 className="p3r-work-meta-title">{selectedArchive.title}</h2>
+                </div>
+                {selectedArchive.url && (
+                  <div className="p3r-work-cta-shell">
+                    <a
+                      href={selectedArchive.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p3r-action-link p3r-action-link--skew"
+                    >
+                      {locale === 'id' ? 'Buka Tautan' : 'Open Link'} <ArrowUpRight size={14} />
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <div className="p3r-work-divider" aria-hidden="true" />
+
+              <ul className="p3r-work-bullets">
+                <li>
+                  <span className="p3r-work-bullet-idx">01</span>
+                  <span className="p3r-work-bullet-text">
+                    {selectedArchive.description[locale]}
+                  </span>
+                </li>
+              </ul>
+
+              {archiveChips.length > 0 && (
+                <div className="p3r-work-stack">
+                  <span className="p3r-effect-pill">Stack</span>
+                  {archiveChips.map((chip) => (
+                    <span key={chip} className="p3r-stack-chip">
+                      {chip}
+                    </span>
+                  ))}
+                </div>
               )}
+
+              <div className="p3r-work-status-bar">
+                <div className="p3r-work-status-left">
+                  <span className="p3r-work-status-tag">Status</span>
+                  <span className="p3r-work-status-clear">
+                    {locale === 'id'
+                      ? '✓ ARCHIVED · ENTRI TERVERIFIKASI'
+                      : '✓ ARCHIVED · VERIFIED ENTRY'}
+                  </span>
+                </div>
+                <div className="p3r-work-status-right">
+                  <span>
+                    ARC {archiveNum} / {archiveTotal}
+                  </span>
+                  <span className="p3r-work-status-dot" aria-hidden="true">
+                    ■
+                  </span>
+                  <span>{selectedArchive.group.toUpperCase()}</span>
+                </div>
+              </div>
             </div>
           ) : (
             selectedWork && (

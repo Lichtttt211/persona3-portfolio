@@ -2393,39 +2393,22 @@ body,
 }
 
 .p3r-archive-focus {
-  background: var(--p3-navy-deep);
-  border: 2px solid var(--p3-white);
-  border-top: 5px solid var(--p3-pink);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
+  border: none;
+  border-top: 4px solid var(--p3-pink);
+  border-left: 4px solid var(--p3-white);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  padding: 20px 24px 18px 22px;
   gap: 12px;
-  align-items: flex-start;
+  min-height: 290px;
+  align-self: flex-start;
+  width: 100%;
+  box-shadow: 10px 10px 0 rgba(2, 8, 34, 0.55);
+  animation: p3rEnter 0.22s var(--ease-snap) both;
 }
 
-.p3r-archive-focus-kicker {
-  font-family: var(--font-condensed);
-  font-size: 15px;
-  letter-spacing: 2px;
-  color: var(--p3-cyan);
-}
-
-.p3r-archive-focus-title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 32px;
-  line-height: 1.05;
-}
-
-.p3r-archive-focus-meta {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--p3-cyan-pale);
-}
-
-.p3r-archive-focus-desc {
-  font-size: 14px;
-  line-height: 1.55;
+.p3r-archive-focus .p3r-work-meta-watermark {
+  bottom: 30px;
+  font-size: clamp(46px, 4.4vw, 68px);
 }
 
 /* Certs Side Arcana Plate */
