@@ -52,6 +52,13 @@ export const PROFILE = {
       artist: "Azumi Takahashi · キミの記憶",
       youtubeUrl: "https://youtu.be/H5Qtu8fCycE",
     },
+    {
+      id: "its-going-down-now",
+      src: "/music/its-going-down-now.mp3",
+      title: "It's Going Down Now",
+      artist: "Lotus Juice & Azumi Takahashi · P3R OST",
+      youtubeUrl: "https://youtu.be/4WRwg_-Q5Ls",
+    },
   ],
 };
 
