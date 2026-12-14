@@ -104,15 +104,18 @@ export default function HomeMenu({ locale }) {
   const [mounted, setMounted] = useState(false);
   const [popKey, setPopKey] = useState(0);
   const [cutInUrl, setCutInUrl] = useState(null);
+  const [diving, setDiving] = useState(null);
 
   const stackRef = useRef(null);
   const activeRef = useRef(0);
+  const diveTimerRef = useRef(null);
   const touchStartPos = useRef({ x: 0, y: 0 });
   const touchTotalMove = useRef(0);
   const touchJustSelected = useRef(false);
   const suppressNextClick = useRef(false);
 
   const activate = (idx) => {
+    if (diving !== null) return;
     if (idx < 0 || idx >= MENU_ITEMS.length) return;
     if (activeRef.current === idx) return;
     activeRef.current = idx;
@@ -121,13 +124,18 @@ export default function HomeMenu({ locale }) {
     setPopKey((k) => k + 1);
   };
 
-  const trigger = (item) => {
+  const trigger = (item, idx = activeRef.current) => {
+    if (diving !== null) return;
     if (item.href) {
       playCriticalSfx();
       setCutInUrl(item.href);
     } else if (item.path) {
       playConfirmSfx();
-      navigate(item.path);
+      setDiving({ idx });
+      clearTimeout(diveTimerRef.current);
+      diveTimerRef.current = setTimeout(() => {
+        navigate(item.path);
+      }, 280);
     }
   };
 
@@ -160,11 +168,15 @@ export default function HomeMenu({ locale }) {
 
   useEffect(() => {
     preloadCriticalCutIn();
-    const t = setTimeout(() => setMounted(true), 320);
-    const onPageShow = () => setCutInUrl(null);
+    const t = setTimeout(() => setMounted(true), 90);
+    const onPageShow = () => {
+      setCutInUrl(null);
+      setDiving(null);
+    };
     window.addEventListener('pageshow', onPageShow);
     return () => {
       clearTimeout(t);
+      clearTimeout(diveTimerRef.current);
       window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
@@ -249,9 +261,13 @@ export default function HomeMenu({ locale }) {
   }, []);
 
   const activeItem = MENU_ITEMS[active];
+  const isDiving = diving !== null;
 
   return (
-    <section className="p3r-screen p3r-home" aria-label="Persona 3 Reload Main Menu">
+    <section
+      className={`p3r-screen p3r-home${isDiving ? ' is-diving' : ''}`}
+      aria-label="Persona 3 Reload Main Menu"
+    >
       <P3Backdrop variant="menu" />
 
       {/* Top-Left Iconic Slanted Persona Typography (Cahya / Portofolio) */}
@@ -269,6 +285,7 @@ export default function HomeMenu({ locale }) {
         >
           {MENU_ITEMS.map((item, i) => {
             const isActive = active === i;
+            const isPicked = diving?.idx === i;
             return (
               <a
                 key={item.id}
@@ -276,7 +293,7 @@ export default function HomeMenu({ locale }) {
                 href={item.href || item.path}
                 target={item.href ? '_blank' : undefined}
                 rel={item.href ? 'noopener noreferrer' : undefined}
-                className={`p3r-menu-item p3r-menu-item--${item.size}${isActive ? ' active' : ''}${mounted ? ' mounted' : ''}`}
+                className={`p3r-menu-item p3r-menu-item--${item.size}${isActive ? ' active' : ''}${isPicked ? ' is-picked' : ''}${mounted ? ' mounted' : ''}`}
                 style={{
                   '--item-rot': `${item.rot}deg`,
                   '--item-x': `${item.offsetX}px`,
@@ -297,7 +314,7 @@ export default function HomeMenu({ locale }) {
                   }
                   activate(i);
                   e.preventDefault();
-                  trigger(item);
+                  trigger(item, i);
                 }}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
@@ -343,6 +360,18 @@ export default function HomeMenu({ locale }) {
           </span>
         </div>
       </footer>
+
+      {/* Authentic P3R 0:04 Royal-Blue Water Wash (behind menu text) + Seamless #070d38 Seal Curtain (over everything) */}
+      {isDiving && (
+        <>
+          <div className="p3r-home-water-overlay" aria-hidden="true">
+            <div className="p3r-home-water-wave" />
+          </div>
+          <div className="p3r-home-seal-overlay" aria-hidden="true">
+            <div className="p3r-home-seal-curtain" />
+          </div>
+        </>
+      )}
 
       <P3CriticalCutIn
         active={Boolean(cutInUrl)}

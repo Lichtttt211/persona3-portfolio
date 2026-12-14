@@ -162,7 +162,7 @@ export default function SocialsPage() {
           <div key={`links-${active}`} className="p3r-slink-actions">
             {current.links.map((item, rowIdx) => {
               const isCopied = item.copyValue && copied === item.copyValue;
-              const rowStyle = { '--stagger': `${120 + rowIdx * 40}ms` };
+              const rowStyle = { '--stagger': `${60 + rowIdx * 28}ms` };
               if (item.copyValue) {
                 return (
                   <button

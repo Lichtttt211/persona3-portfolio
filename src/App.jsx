@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import BgmPlayer from './components/BgmPlayer';
 import PageTransition from './components/PageTransition';
@@ -12,13 +12,23 @@ const SocialsPage = lazy(() => import('./pages/SocialsPage'));
 
 function AnimatedRoutes({ locale }) {
   const location = useLocation();
+  const hasNavigatedRef = useRef(false);
+  const prevPathRef = useRef(location.pathname);
+
+  if (prevPathRef.current !== location.pathname) {
+    hasNavigatedRef.current = true;
+    prevPathRef.current = location.pathname;
+  }
+
+  const playHomeBackWave = hasNavigatedRef.current;
+
   return (
     <Suspense fallback={<div className="p3-loading-fallback" />}>
       <Routes location={location} key={location.pathname}>
         <Route
           path="/"
           element={
-            <PageTransition variant="default">
+            <PageTransition variant="default" active={playHomeBackWave}>
               <HomeMenu locale={locale} />
             </PageTransition>
           }
@@ -66,7 +76,7 @@ function AnimatedRoutes({ locale }) {
         <Route
           path="*"
           element={
-            <PageTransition variant="default">
+            <PageTransition variant="default" active={playHomeBackWave}>
               <HomeMenu locale={locale} />
             </PageTransition>
           }
@@ -87,7 +97,7 @@ export default function App() {
       import('./pages/ResumePage');
       import('./pages/CertsPage');
       import('./pages/SocialsPage');
-    }, 650);
+    }, 500);
     return () => clearTimeout(t);
   }, []);
 

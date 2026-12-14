@@ -399,7 +399,7 @@ export default function AboutPage({ locale }) {
               {lines.map((line, idx) => (
                 <div
                   className="p3r-status-line p3r-pop-row"
-                  style={{ '--stagger': `${340 + idx * 45}ms` }}
+                  style={{ '--stagger': `${100 + idx * 35}ms` }}
                   key={line}
                 >
                   <span className="p3r-status-line-num">{String(idx + 1).padStart(2, '0')}</span>
@@ -416,7 +416,7 @@ export default function AboutPage({ locale }) {
                   <div className="p3r-stat-track">
                     <div
                       className="p3r-stat-fill p3r-stat-fill-anim"
-                      style={{ '--target-w': `${st.val}%`, '--stagger': `${260 + idx * 55}ms` }}
+                      style={{ '--target-w': `${st.val}%`, '--stagger': `${100 + idx * 40}ms` }}
                     />
                   </div>
                 </div>
