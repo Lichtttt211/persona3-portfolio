@@ -671,6 +671,8 @@ body,
 
 .p3r-menu-ch {
   display: inline-block;
+  padding: 0.06em 0.06em;
+  margin: -0.06em -0.06em;
   will-change: transform;
   animation: p3rMenuWaterWave 2.8s ease-in-out infinite;
   animation-delay: var(--ch-delay, 0s);
@@ -1852,6 +1854,8 @@ body,
 
 .p3r-quest-wm-ch {
   display: inline-block;
+  padding: 0.05em 0.06em;
+  margin: -0.05em -0.06em;
   will-change: transform;
   animation: p3rQuestWmWave 3.4s ease-in-out var(--ch-delay, 0s) infinite;
 }
@@ -3412,7 +3416,7 @@ body,
 
   .p3r-bgm-name {
     font-size: 13px;
-    max-width: 96px;
+    max-width: clamp(96px, 30vw, 134px);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -3420,8 +3424,8 @@ body,
   /* Home Menu Mobile */
   .p3r-brand-title {
     top: 46px;
-    left: 28px;
-    font-size: clamp(40px, 11.2vw, 56px);
+    left: 24px;
+    font-size: clamp(38px, 10.6vw, 52px);
     transform: rotate(12deg) translateY(-8px);
   }
 
@@ -3430,35 +3434,56 @@ body,
   }
 
   .p3r-menu-stage {
-    padding: 84px 14px calc(62px + env(safe-area-inset-bottom)) 14px;
+    padding: 86px 32px calc(68px + env(safe-area-inset-bottom)) 16px;
     justify-content: flex-end;
-    padding-right: 26px;
+  }
+
+  .p3r-menu-stack {
+    gap: 5px;
   }
 
   .p3r-menu-item {
-    margin-top: -2px;
+    margin-top: 0;
     margin-left: 0;
   }
 
   .p3r-menu-item:last-child {
-    margin-top: -2px;
+    margin-top: 10px;
+  }
+
+  .p3r-menu-rotator {
+    padding: 3px 18px 3px 12px;
+  }
+
+  .p3r-menu-item.active .p3r-menu-rotator {
+    transform: rotate(var(--item-rot, -10deg)) scale(1.05);
+  }
+
+  .p3r-menu-shard-pink {
+    inset: -3px -18px -5px -10px;
+  }
+
+  .p3r-menu-shard-white {
+    inset: -3px -14px -3px -8px;
   }
 
   .p3r-menu-text {
-    line-height: 0.9;
+    line-height: 0.96;
   }
 
-  .p3r-menu-item--lg .p3r-menu-text { font-size: clamp(38px, 11vw, 50px); }
-  .p3r-menu-item--md .p3r-menu-text { font-size: clamp(34px, 10vw, 44px); }
-  .p3r-menu-item--sm .p3r-menu-text { font-size: clamp(28px, 8.5vw, 38px); }
+  .p3r-menu-item--lg .p3r-menu-text { font-size: clamp(33px, 9.4vw, 44px); }
+  .p3r-menu-item--md .p3r-menu-text { font-size: clamp(30px, 8.5vw, 39px); }
+  .p3r-menu-item--sm .p3r-menu-text { font-size: clamp(25px, 7.2vw, 33px); }
 
   .p3r-command-guide {
     right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 28px);
   }
 
   .p3r-guide-desc {
-    font-size: 14px;
+    font-size: 13.5px;
+    text-align: right;
   }
 
   .p3r-guide-rule {

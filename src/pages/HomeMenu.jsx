@@ -314,7 +314,7 @@ export default function HomeMenu({ locale }) {
                   {/* Dual-color Split Typography: Black protruding top-left + Scarlet Red over white shard */}
                   <span className="p3r-menu-text-wrap" aria-hidden="true">
                     <span className="p3r-menu-text p3r-menu-text--base">
-                      {renderWaveLabel(item.label, i)}
+                      {isActive ? item.label : renderWaveLabel(item.label, i)}
                     </span>
                     <span className="p3r-menu-text p3r-menu-text--red">
                       {item.label}
