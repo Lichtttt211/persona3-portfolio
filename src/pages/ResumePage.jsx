@@ -9,7 +9,7 @@ import { P3BadgeIcon, P3CharCutout } from '../components/P3Icons';
 
 const STAMP_LABELS = ['EDU', 'SKL', 'TRK', 'ORG'];
 const STRIP_ICONS = ['evoker', 'blade', 'star', 'diamond'];
-const ACCENT_COLORS = ['#0066ff', '#00b4d8', '#e60026', '#7b2cbf'];
+const ACCENT_COLORS = ['#0066ff', '#e052b0', '#c9142c', '#7b889c'];
 
 export default function ResumePage({ locale }) {
   const navigate = useNavigate();

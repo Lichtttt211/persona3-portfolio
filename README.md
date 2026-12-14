@@ -85,7 +85,7 @@
       <img src="docs/screenshots/socials-desktop.png" alt="SOCIAL LINK — Official P3R Rank Plate & Monochrome Character Portraits" width="100%" />
       <br />
       <strong><code>SOCIAL LINK</code> — Rank MAX Hub &amp; 4 Monochrome Portraits</strong><br />
-      <sub>Official P3R Rank Plate, diagonal white slash with Makoto/Junpei/Mitsuru/Akihiko busts, cobalt-wedge <em>Cahya</em> nameplate &amp; Gekkoukan Rooftop loop</sub>
+      <sub>Official P3R Rank Plate, diagonal white slash with Makoto/Yukari/Mitsuru/Akihiko busts, cobalt-wedge <em>Cahya</em> nameplate &amp; Gekkoukan Rooftop loop</sub>
     </td>
     <td width="32%" align="center" valign="middle">
       <img src="docs/screenshots/home-mobile.png" alt="Mobile Touch-Drag Home Menu & Liquid Glass HUD" width="100%" />
@@ -148,7 +148,7 @@ persona3-portfolio/
 ├── public/
 │   ├── art/
 │   │   ├── cards/                 # 12 official Persona 3 Reload Tarot Arcana cards
-│   │   ├── slink/                 # 4 monochrome Social Link bust portraits (Makoto, Junpei, Mitsuru, Akihiko)
+│   │   ├── slink/                 # 4 monochrome Social Link bust portraits (Makoto, Yukari, Mitsuru, Akihiko)
 │   │   └── *.webp                 # Full-body STATUS character cutouts & arcana artwork
 │   ├── icons/                     # Authentic P3R party silhouettes (char1–char4) & UI stamps
 │   ├── images/                    # HD portrait & verified project screenshots

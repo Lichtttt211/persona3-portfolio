@@ -12,7 +12,7 @@ const CHANNEL_BADGES = ['evoker', 'blade', 'star', 'diamond'];
 
 const CHANNEL_PORTRAITS = [
   { name: 'Makoto Yuki', src: '/art/slink/makoto.webp', scale: 1.0, offsetY: 18 },
-  { name: 'Junpei Iori', src: '/art/slink/junpei.webp', scale: 0.94, offsetY: 0 },
+  { name: 'Yukari Takeba', src: '/art/slink/yukari.webp', scale: 0.96, offsetY: 0 },
   { name: 'Mitsuru Kirijo', src: '/art/slink/mitsuru.webp', scale: 0.95, offsetY: 0 },
   { name: 'Akihiko Sanada', src: '/art/slink/akihiko.webp', scale: 0.95, offsetY: 0 },
 ];
