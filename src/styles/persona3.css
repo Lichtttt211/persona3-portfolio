@@ -1355,11 +1355,11 @@ body,
 @keyframes p3rWatermarkGlide {
   0% {
     opacity: 0;
-    transform: translate3d(-38px, 6px, 0) rotate(-4.5deg);
+    transform: translate3d(-40px, 8px, 0) rotate(-8deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(-4.5deg);
+    transform: translate3d(0, 0, 0) rotate(-8deg);
   }
 }
 
@@ -1794,20 +1794,18 @@ body,
 
 .p3r-quest-watermark {
   position: absolute;
-  top: -50px;
+  top: -36px;
   left: 16px;
   z-index: 0;
   font-family: var(--font-p3r-heavy);
   font-weight: 900;
   font-style: italic;
-  font-size: clamp(60px, 5.4vw, 82px);
-  line-height: 0.86;
-  letter-spacing: -2.2px;
-  color: #edf3ff;
-  text-shadow:
-    0 3px 14px rgba(4, 14, 58, 0.52),
-    -1px -1px 0 rgba(6, 18, 72, 0.34);
-  transform: rotate(-4.5deg);
+  font-size: clamp(76px, 6.8vw, 102px);
+  line-height: 0.85;
+  letter-spacing: -2.4px;
+  color: #d6dce8;
+  text-shadow: 0 4px 18px rgba(4, 14, 58, 0.28);
+  transform: rotate(-8deg);
   transform-origin: left bottom;
   pointer-events: none;
   user-select: none;
