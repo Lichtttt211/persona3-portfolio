@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import BgmPlayer from './components/BgmPlayer';
+import P3ClickSpark from './components/P3ClickSpark';
 import PageTransition from './components/PageTransition';
 import HomeMenu from './pages/HomeMenu';
 
@@ -103,6 +104,7 @@ export default function App() {
 
   return (
     <main className="p3-app-root">
+      <P3ClickSpark />
       <BgmPlayer
         locale={locale}
         onToggleLocale={() => setLocale((l) => (l === 'en' ? 'id' : 'en'))}

@@ -65,6 +65,50 @@ body,
   background: var(--p3-navy-deep);
 }
 
+/* Pure-GPU Persona 3 Reload Diamond Click Spark (4-node WAAPI pool, 0 React re-renders) */
+.p3r-click-spark-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+
+.p3r-click-spark-host {
+  position: fixed;
+  left: -100px;
+  top: -100px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.p3r-click-spark-outer {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--p3-cyan);
+  box-shadow: 0 0 8px rgba(72, 236, 255, 0.55);
+  opacity: 0;
+  transform: rotate(45deg) scale3d(0.2, 0.2, 1);
+  will-change: transform, opacity;
+}
+
+.p3r-click-spark-inner {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  opacity: 0;
+  transform: rotate(45deg) scale3d(0.15, 0.15, 1);
+  will-change: transform, opacity;
+}
+
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -2147,7 +2191,7 @@ body,
   display: grid;
   grid-template-columns: minmax(460px, 1.18fr) minmax(360px, 0.95fr);
   gap: 28px;
-  padding: 68px 34px 56px 38px;
+  padding: 64px 34px 82px 38px;
   align-items: stretch;
 }
 
@@ -2155,7 +2199,7 @@ body,
   grid-template-columns: minmax(520px, 1.38fr) minmax(240px, 0.62fr);
 }
 
-/* Giant Midnight-Navy Tilted Quest Ledger Slab (exact match to P3R QUEST screen) */
+/* Giant Midnight-Navy Tilted Quest Ledger Slab (exact match to P3R QUEST screen, zero offscreen filter cost) */
 .p3r-quest-slab {
   position: relative;
   isolation: isolate;
@@ -2166,7 +2210,16 @@ body,
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  filter: drop-shadow(11px 11px 0 rgba(0, 8, 42, 0.52));
+}
+
+.p3r-quest-slab-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 8, 42, 0.52);
+  clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%);
+  transform: translate3d(11px, 11px, 0);
+  pointer-events: none;
 }
 
 .p3r-quest-slab::before {
@@ -2192,7 +2245,7 @@ body,
   pointer-events: none;
 }
 
-.p3r-quest-slab > *:not(.p3r-quest-watermark) {
+.p3r-quest-slab > *:not(.p3r-quest-watermark):not(.p3r-quest-slab-shadow) {
   position: relative;
   z-index: 3;
 }
@@ -2324,7 +2377,7 @@ body,
   text-align: left;
   cursor: pointer;
   border-top: 3px solid transparent;
-  transition: transform 0.14s var(--ease-snap), background 0.1s ease, color 0.1s ease;
+  transition: transform 0.08s var(--ease-snap);
 }
 
 .p3r-ledger-row:hover:not(.active) {
@@ -2350,28 +2403,15 @@ body,
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(255, 22, 92, 0.92) 0%,
-    rgba(255, 16, 82, 0.86) 72%,
-    rgba(255, 42, 108, 0.78) 100%
+    rgba(255, 22, 92, 0.94) 0%,
+    rgba(255, 16, 82, 0.88) 72%,
+    rgba(255, 42, 108, 0.8) 100%
   );
-  box-shadow:
-    0 0 14px rgba(255, 20, 88, 0.55),
-    0 0 4px rgba(255, 108, 152, 0.72);
-  will-change: transform, width, height;
+  will-change: transform;
 }
 
 .p3r-pink-trail.is-ready {
-  transition:
-    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s ease;
-}
-
-.p3r-pink-trail.is-gliding {
-  box-shadow:
-    0 0 24px rgba(255, 18, 88, 0.85),
-    0 0 8px rgba(255, 128, 166, 0.92);
+  transition: transform 0.11s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .p3r-pink-trail--equip {
@@ -2524,7 +2564,6 @@ body,
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  animation: p3rEnter 0.22s var(--ease-snap) both;
 }
 
 .p3r-work-screen-wrap {
@@ -2976,7 +3015,7 @@ body,
   cursor: pointer;
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  transition: transform 0.16s var(--ease-snap), background 0.15s ease, color 0.15s ease;
+  transition: transform 0.09s var(--ease-snap);
 }
 
 .p3r-equip-strip:hover:not(.active) {
@@ -3396,7 +3435,7 @@ body,
   display: grid;
   grid-template-columns: minmax(420px, 1.15fr) minmax(300px, 0.85fr);
   gap: 32px;
-  padding: 46px 40px 56px 36px;
+  padding: 44px 40px 82px 36px;
   align-items: center;
 }
 
@@ -4184,6 +4223,10 @@ body,
   .p3r-quest-tab {
     font-size: 12px;
     padding: 4px 10px;
+  }
+
+  .p3r-quest-slab-shadow {
+    display: none;
   }
 
   .p3r-quest-watermark {

@@ -56,6 +56,23 @@ export default function WorksPage({ locale }) {
     }
   };
 
+  // Pre-decode all featured work screenshots once on mount so rapid list hover has 0ms decode hitch
+  useEffect(() => {
+    const urls = [];
+    FEATURED_WORKS.forEach((w) => {
+      if (w.image) urls.push(w.image);
+      if (w.secondaryImage) urls.push(w.secondaryImage);
+    });
+    urls.forEach((u) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = assetUrl(u);
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
+
   useEffect(() => {
     setShowAltImg(false);
   }, [selectedWork?.id]);
@@ -131,6 +148,7 @@ export default function WorksPage({ locale }) {
       <div className="p3r-quest-layout">
         {/* Left Authentic P3R Tilted Midnight-Navy Quest Ledger Slab */}
         <div className="p3r-quest-slab p3r-pop-left">
+          <div className="p3r-quest-slab-shadow" aria-hidden="true" />
           <div className="p3r-quest-watermark" aria-hidden="true">
             {[...'WORKS'].map((ch, i) => (
               <span
@@ -349,7 +367,7 @@ export default function WorksPage({ locale }) {
             </div>
           ) : (
             selectedWork && (
-              <article key={selectedWork.id} className="p3r-work-monitor">
+              <article className="p3r-work-monitor">
                 <div className="p3r-work-screen-wrap">
                   <img
                     src={assetUrl(activeImage)}
@@ -449,24 +467,41 @@ export default function WorksPage({ locale }) {
         </div>
       </div>
 
-      <footer className="p3r-sub-guide">
-        <button
-          type="button"
-          className="p3r-sub-guide-btn"
-          onClick={() => switchFilter(filterIdx + 1)}
-        >
-          <b>L/R</b> Filter
-        </button>
-        <button
-          type="button"
-          className="p3r-sub-guide-btn"
-          onClick={() => {
-            playBackSfx();
-            navigate('/');
-          }}
-        >
-          <b>⎋</b> Back
-        </button>
+      <footer className="p3r-equip-guide-footer">
+        <div className="p3r-equip-guide-prompt">
+          <div className="p3r-equip-guide-desc">
+            {filter === 'archive'
+              ? locale === 'id'
+                ? 'Jelajahi arsip proyek & dokumentasi terverifikasi'
+                : 'Browse verified archive entries & live links'
+              : locale === 'id'
+                ? 'Pilih karya unggulan untuk detail & repositori'
+                : 'Select a featured work for details & repository'}
+          </div>
+          <div className="p3r-equip-guide-rule">
+            <span>Guide</span>
+            <i />
+          </div>
+        </div>
+        <div className="p3r-equip-guide-actions">
+          <button
+            type="button"
+            className="p3r-sub-guide-btn"
+            onClick={() => switchFilter(filterIdx + 1)}
+          >
+            <b>L/R</b> Filter
+          </button>
+          <button
+            type="button"
+            className="p3r-sub-guide-btn"
+            onClick={() => {
+              playBackSfx();
+              navigate('/');
+            }}
+          >
+            <b>⎋</b> Back
+          </button>
+        </div>
       </footer>
     </section>
   );

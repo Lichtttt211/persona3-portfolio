@@ -36,7 +36,7 @@ const ARCANA_DECK = [
 
 const ALL_TAROT_CARDS = ARCANA_DECK.flat();
 
-export default function CertsPage() {
+export default function CertsPage({ locale = 'id' }) {
   const navigate = useNavigate();
   const listRef = useRef(null);
   const tiltRef = useRef(null);
@@ -164,6 +164,7 @@ export default function CertsPage() {
       <div className="p3r-quest-layout p3r-quest-layout--certs">
         {/* Tilted Midnight-Navy Credential Ledger (mirrors P3R Quest Ledger) */}
         <div className="p3r-quest-slab p3r-pop-left">
+          <div className="p3r-quest-slab-shadow" aria-hidden="true" />
           <div className="p3r-quest-watermark" aria-hidden="true">
             {[...'AWARDS'].map((ch, i) => (
               <span
@@ -320,20 +321,33 @@ export default function CertsPage() {
         </aside>
       </div>
 
-      <footer className="p3r-sub-guide">
-        <button type="button" className="p3r-sub-guide-btn" onClick={() => switchCat(catIdx + 1)}>
-          <b>L/R</b> Switch Category
-        </button>
-        <button
-          type="button"
-          className="p3r-sub-guide-btn"
-          onClick={() => {
-            playBackSfx();
-            navigate('/');
-          }}
-        >
-          <b>⎋</b> Back
-        </button>
+      <footer className="p3r-equip-guide-footer">
+        <div className="p3r-equip-guide-prompt">
+          <div className="p3r-equip-guide-desc">
+            {locale === 'id'
+              ? 'Periksa penghargaan nasional, sertifikasi & kartu Arcana'
+              : 'Inspect national awards, credentials & Arcana cards'}
+          </div>
+          <div className="p3r-equip-guide-rule">
+            <span>Guide</span>
+            <i />
+          </div>
+        </div>
+        <div className="p3r-equip-guide-actions">
+          <button type="button" className="p3r-sub-guide-btn" onClick={() => switchCat(catIdx + 1)}>
+            <b>L/R</b> Switch Category
+          </button>
+          <button
+            type="button"
+            className="p3r-sub-guide-btn"
+            onClick={() => {
+              playBackSfx();
+              navigate('/');
+            }}
+          >
+            <b>⎋</b> Back
+          </button>
+        </div>
       </footer>
     </section>
   );

@@ -1,83 +1,67 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * Persona 3 Reload Rewind / List Hot-Pink Afterimage Slide Trail.
- * Glides smoothly from the previously selected row/tab to the newly active one
- * at z-index 3 (above inactive rows at z-index 2, below the active white row at z-index 4),
- * creating Atlus' signature translucent neon-pink swipe lag & settled pink rim.
+ * Mutates GPU transform directly via DOM ref (zero React setState re-renders per hover)
+ * for locked 60-120fps responsiveness when scrubbing rapidly across list rows.
  */
 export default function P3PinkSlideTrail({ containerRef, activeKey, axis = 'y', className = '' }) {
-  const [rect, setRect] = useState(null);
-  const [ready, setReady] = useState(false);
-  const [gliding, setGliding] = useState(false);
-  const prevKeyRef = useRef(activeKey);
-  const glideTimerRef = useRef(0);
+  const trailRef = useRef(null);
+  const readyRef = useRef(false);
 
-  const measure = () => {
+  const syncPosition = () => {
     const container = containerRef?.current;
-    if (!container) return;
+    const trail = trailRef.current;
+    if (!container || !trail) return;
     const activeEl = container.querySelector('.active');
-    if (!activeEl) return;
+    if (!activeEl) {
+      trail.style.opacity = '0';
+      return;
+    }
 
-    const next = {
-      x: activeEl.offsetLeft,
-      y: activeEl.offsetTop,
-      w: activeEl.offsetWidth,
-      h: activeEl.offsetHeight,
-    };
+    const padY = axis === 'y' ? 3 : 2;
+    const padX = axis === 'y' ? 2 : 3;
+    const x = activeEl.offsetLeft - padX;
+    const y = activeEl.offsetTop - padY;
+    const w = activeEl.offsetWidth + padX * 2;
+    const h = activeEl.offsetHeight + padY * 2;
 
-    setRect((prev) => {
-      if (prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h) {
-        return prev;
-      }
-      return next;
-    });
+    trail.style.opacity = '1';
+    trail.style.width = `${w}px`;
+    trail.style.height = `${h}px`;
+    trail.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+    if (!readyRef.current) {
+      readyRef.current = true;
+      requestAnimationFrame(() => {
+        trailRef.current?.classList.add('is-ready');
+      });
+    }
   };
 
   useLayoutEffect(() => {
-    measure();
-    if (prevKeyRef.current !== activeKey) {
-      prevKeyRef.current = activeKey;
-      setReady(true);
-      setGliding(true);
-      window.clearTimeout(glideTimerRef.current);
-      glideTimerRef.current = window.setTimeout(() => setGliding(false), 290);
-    } else if (!ready) {
-      // Enable smooth transitions only after first paint so initial load snaps cleanly
-      const id = requestAnimationFrame(() => setReady(true));
-      return () => cancelAnimationFrame(id);
-    }
-    return undefined;
+    syncPosition();
   }, [activeKey]);
 
   useEffect(() => {
     const container = containerRef?.current;
     if (!container) return undefined;
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure()) : null;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncPosition) : null;
     ro?.observe(container);
-    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('resize', syncPosition, { passive: true });
     return () => {
       ro?.disconnect();
-      window.removeEventListener('resize', measure);
-      window.clearTimeout(glideTimerRef.current);
+      window.removeEventListener('resize', syncPosition);
     };
   }, [containerRef]);
 
-  if (!rect) return null;
-
-  const padY = axis === 'y' ? 3 : 2;
-  const padX = axis === 'y' ? 2 : 3;
-
   return (
     <div
+      ref={trailRef}
       aria-hidden="true"
-      className={`p3r-pink-trail p3r-pink-trail--${axis}${ready ? ' is-ready' : ''}${gliding ? ' is-gliding' : ''}${className ? ` ${className}` : ''}`}
-      style={{
-        transform: `translate3d(${rect.x - padX}px, ${rect.y - padY}px, 0)`,
-        width: `${rect.w + padX * 2}px`,
-        height: `${rect.h + padY * 2}px`,
-      }}
+      className={`p3r-pink-trail p3r-pink-trail--${axis}${className ? ` ${className}` : ''}`}
+      style={{ opacity: 0 }}
     />
   );
 }

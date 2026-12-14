@@ -24,7 +24,7 @@ const CHANNEL_RANKS = [
   { rank: 'MAX', stars: 10, arcana: 'THE FOOL', note: 'Direct campus & personal email — based in Semarang / Pemalang, Central Java.' },
 ];
 
-export default function SocialsPage() {
+export default function SocialsPage({ locale = 'id' }) {
   const navigate = useNavigate();
   const tabsRef = useRef(null);
   const [active, setActive] = useState(0);
@@ -243,20 +243,33 @@ export default function SocialsPage() {
         </aside>
       </div>
 
-      <footer className="p3r-sub-guide">
-        <button type="button" className="p3r-sub-guide-btn" onClick={() => step(1)}>
-          <b>L/R</b> Switch Channel
-        </button>
-        <button
-          type="button"
-          className="p3r-sub-guide-btn"
-          onClick={() => {
-            playBackSfx();
-            navigate('/');
-          }}
-        >
-          <b>⎋</b> Back
-        </button>
+      <footer className="p3r-equip-guide-footer">
+        <div className="p3r-equip-guide-prompt">
+          <div className="p3r-equip-guide-desc">
+            {locale === 'id'
+              ? 'Pilih kanal Social Link untuk terhubung langsung'
+              : 'Choose a Social Link channel to connect directly'}
+          </div>
+          <div className="p3r-equip-guide-rule">
+            <span>Guide</span>
+            <i />
+          </div>
+        </div>
+        <div className="p3r-equip-guide-actions">
+          <button type="button" className="p3r-sub-guide-btn" onClick={() => step(1)}>
+            <b>L/R</b> Switch Channel
+          </button>
+          <button
+            type="button"
+            className="p3r-sub-guide-btn"
+            onClick={() => {
+              playBackSfx();
+              navigate('/');
+            }}
+          >
+            <b>⎋</b> Back
+          </button>
+        </div>
       </footer>
     </section>
   );
