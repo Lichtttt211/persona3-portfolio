@@ -1355,11 +1355,11 @@ body,
 @keyframes p3rWatermarkGlide {
   0% {
     opacity: 0;
-    transform: translate3d(-44px, 0, 0) skewX(-6deg);
+    transform: translate3d(-38px, 6px, 0) rotate(-4.5deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) skewX(0deg);
+    transform: translate3d(0, 0, 0) rotate(-4.5deg);
   }
 }
 
@@ -1742,7 +1742,7 @@ body,
   display: grid;
   grid-template-columns: minmax(460px, 1.18fr) minmax(360px, 0.95fr);
   gap: 28px;
-  padding: 58px 34px 56px 34px;
+  padding: 68px 34px 56px 38px;
   align-items: stretch;
 }
 
@@ -1750,29 +1750,65 @@ body,
   grid-template-columns: minmax(520px, 1.38fr) minmax(240px, 0.62fr);
 }
 
-/* Giant Midnight-Navy Ledger Slab (mirrors Quest slab in v1_05.jpg) */
+/* Giant Midnight-Navy Tilted Quest Ledger Slab (exact match to P3R QUEST screen) */
 .p3r-quest-slab {
   position: relative;
-  background: var(--p3-navy-ledger);
-  border-top: 6px solid var(--p3-cobalt);
-  border-left: 6px solid var(--p3-white);
-  padding: 18px 22px 16px;
+  isolation: isolate;
+  background: transparent;
+  border: none;
+  padding: 26px 22px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 0;
-  box-shadow: 12px 12px 0 rgba(0, 8, 42, 0.55);
+  filter: drop-shadow(11px 11px 0 rgba(0, 8, 42, 0.52));
+}
+
+.p3r-quest-slab::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 15px;
+  bottom: 0;
+  width: 12px;
+  z-index: 1;
+  background: var(--p3-white);
+  clip-path: polygon(0 4px, 100% 0, 100% 100%, 36% 100%);
+  pointer-events: none;
+}
+
+.p3r-quest-slab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--p3-navy-ledger);
+  clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.p3r-quest-slab > *:not(.p3r-quest-watermark) {
+  position: relative;
+  z-index: 3;
 }
 
 .p3r-quest-watermark {
   position: absolute;
-  top: -36px;
+  top: -50px;
   left: 16px;
-  font-family: var(--font-display);
+  z-index: 0;
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
   font-style: italic;
-  font-size: 56px;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.18);
+  font-size: clamp(60px, 5.4vw, 82px);
+  line-height: 0.86;
+  letter-spacing: -2.2px;
+  color: #edf3ff;
+  text-shadow:
+    0 3px 14px rgba(4, 14, 58, 0.52),
+    -1px -1px 0 rgba(6, 18, 72, 0.34);
+  transform: rotate(-4.5deg);
+  transform-origin: left bottom;
   pointer-events: none;
   user-select: none;
 }
@@ -3535,7 +3571,16 @@ body,
 
   .p3r-quest-slab {
     padding: 14px 10px;
-    box-shadow: none;
+    filter: none;
+  }
+
+  .p3r-quest-slab::before {
+    display: none;
+  }
+
+  .p3r-quest-slab::after {
+    clip-path: none;
+    border-top: 3px solid var(--p3-cobalt);
   }
 
   .p3r-quest-tabs-row {
