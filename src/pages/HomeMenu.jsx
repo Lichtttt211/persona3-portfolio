@@ -262,6 +262,7 @@ export default function HomeMenu({ locale }) {
 
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">
+        <div className="p3r-menu-water-caustics" aria-hidden="true" />
         <nav
           ref={stackRef}
           className="p3r-menu-stack"
