@@ -131,7 +131,17 @@ export default function WorksPage({ locale }) {
       <div className="p3r-quest-layout">
         {/* Left Authentic P3R Tilted Midnight-Navy Quest Ledger Slab */}
         <div className="p3r-quest-slab p3r-pop-left">
-          <div className="p3r-quest-watermark" aria-hidden="true">WORKS</div>
+          <div className="p3r-quest-watermark" aria-hidden="true">
+            {[...'WORKS'].map((ch, i) => (
+              <span
+                key={i}
+                className="p3r-quest-wm-ch"
+                style={{ '--ch-delay': `${-(i * 0.24).toFixed(2)}s` }}
+              >
+                {ch}
+              </span>
+            ))}
+          </div>
 
           {/* L / R Category Capsule Header (mirrors Requests / Missing Persons in real P3R) */}
           <div className="p3r-quest-tabs-row">

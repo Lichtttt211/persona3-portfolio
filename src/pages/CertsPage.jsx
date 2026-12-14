@@ -164,7 +164,17 @@ export default function CertsPage() {
       <div className="p3r-quest-layout p3r-quest-layout--certs">
         {/* Tilted Midnight-Navy Credential Ledger (mirrors P3R Quest Ledger) */}
         <div className="p3r-quest-slab p3r-pop-left">
-          <div className="p3r-quest-watermark" aria-hidden="true">AWARDS</div>
+          <div className="p3r-quest-watermark" aria-hidden="true">
+            {[...'AWARDS'].map((ch, i) => (
+              <span
+                key={i}
+                className="p3r-quest-wm-ch"
+                style={{ '--ch-delay': `${-(i * 0.24).toFixed(2)}s` }}
+              >
+                {ch}
+              </span>
+            ))}
+          </div>
 
           <div className="p3r-quest-tabs-row">
             <button type="button" className="p3r-lr-btn" onClick={() => switchCat(catIdx - 1, -1)} aria-label="Previous">

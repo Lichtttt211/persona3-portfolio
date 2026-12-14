@@ -1847,6 +1847,29 @@ body,
   transform-origin: left bottom;
   pointer-events: none;
   user-select: none;
+  white-space: nowrap;
+}
+
+.p3r-quest-wm-ch {
+  display: inline-block;
+  will-change: transform;
+  animation: p3rQuestWmWave 3.4s ease-in-out var(--ch-delay, 0s) infinite;
+}
+
+@keyframes p3rQuestWmWave {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  25% {
+    transform: translate3d(0.8px, -2.5px, 0);
+  }
+  50% {
+    transform: translate3d(0px, 0.4px, 0);
+  }
+  75% {
+    transform: translate3d(-0.8px, 2.2px, 0);
+  }
 }
 
 .p3r-quest-tabs-row {
