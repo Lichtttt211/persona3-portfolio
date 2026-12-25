@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Image as ImageIcon } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
@@ -7,6 +7,7 @@ import { ARCHIVE_ENTRIES, FEATURED_WORKS } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
 import { P3BadgeIcon } from '../components/P3Icons';
+import { TransitionLayerContext } from '../utils/transitionContext';
 
 function workIconType(cat) {
   if (cat === 'research') return 'diamond';
@@ -24,8 +25,10 @@ const FILTERS = [
 
 export default function WorksPage({ locale }) {
   const navigate = useNavigate();
+  const { role } = useContext(TransitionLayerContext);
   const listRef = useRef(null);
   const [filterIdx, setFilterIdx] = useState(0);
+  const [sortMode, setSortMode] = useState('default'); // 'default' | 'az'
   const [selectedId, setSelectedId] = useState(FEATURED_WORKS[0].id);
   const [archiveIdx, setArchiveIdx] = useState(0);
   const [showAltImg, setShowAltImg] = useState(false);
@@ -33,10 +36,16 @@ export default function WorksPage({ locale }) {
   const filter = FILTERS[filterIdx].id;
 
   const visibleWorks = useMemo(() => {
-    if (filter === 'all') return FEATURED_WORKS;
     if (filter === 'archive') return [];
-    return FEATURED_WORKS.filter((w) => w.category === filter);
-  }, [filter]);
+    const base =
+      filter === 'all'
+        ? FEATURED_WORKS
+        : FEATURED_WORKS.filter((w) => w.category === filter);
+    if (sortMode === 'az') {
+      return [...base].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    return base;
+  }, [filter, sortMode]);
 
   const selectedWork = useMemo(() => {
     return visibleWorks.find((w) => w.id === selectedId) || visibleWorks[0] || FEATURED_WORKS[0];
@@ -56,22 +65,26 @@ export default function WorksPage({ locale }) {
     }
   };
 
-  // Pre-decode all featured work screenshots once on mount so rapid list hover has 0ms decode hitch
+  // Defer batch pre-decoding until portal transition settles so 0 texture uploads stall the bloom
   useEffect(() => {
-    const urls = [];
-    FEATURED_WORKS.forEach((w) => {
-      if (w.image) urls.push(w.image);
-      if (w.secondaryImage) urls.push(w.secondaryImage);
-    });
-    urls.forEach((u) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = assetUrl(u);
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    });
-  }, []);
+    if (role !== 'idle') return undefined;
+    const t = window.setTimeout(() => {
+      const urls = [];
+      FEATURED_WORKS.forEach((w) => {
+        if (w.image) urls.push(w.image);
+        if (w.secondaryImage) urls.push(w.secondaryImage);
+      });
+      urls.forEach((u) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = assetUrl(u);
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [role]);
 
   useEffect(() => {
     setShowAltImg(false);
@@ -142,12 +155,12 @@ export default function WorksPage({ locale }) {
           : '✓ CLEAR · PRODUCTION READY';
 
   return (
-    <section className="p3r-screen p3r-quest-screen" aria-label="Works Ledger">
+    <section className="p3r-screen p3r-quest-screen p3r-works-screen" aria-label="Works Ledger">
       <P3Backdrop variant="works" />
 
-      <div className="p3r-quest-layout">
-        {/* Left Authentic P3R Tilted Midnight-Navy Quest Ledger Slab */}
-        <div className="p3r-quest-slab p3r-pop-left">
+      <div className="p3r-quest-layout p3r-quest-layout--works">
+        {/* Left Authentic P3R Tilted Indigo Quest Board (Diagonal Lattice + White Edge + Dual-Layer Watermark) */}
+        <div className="p3r-quest-slab p3r-works-slab p3r-pop-left">
           <div className="p3r-quest-slab-shadow" aria-hidden="true" />
           <div className="p3r-quest-watermark" aria-hidden="true">
             {[...'WORKS'].map((ch, i) => (
@@ -161,7 +174,70 @@ export default function WorksPage({ locale }) {
             ))}
           </div>
 
-          {/* L / R Category Capsule Header (mirrors Requests / Missing Persons in real P3R) */}
+          {/* Clipped Indigo Board Surface: Two-Tone Diagonal Split + Velvet Room Lattice + Ghost WORKS Overlay */}
+          <div className="p3r-works-board-bg" aria-hidden="true">
+            <svg
+              className="p3r-works-lattice"
+              viewBox="0 0 800 860"
+              preserveAspectRatio="xMidYMid slice"
+              focusable="false"
+            >
+              {/* Subtle Velvet Room Silhouette Accent in Deep Indigo */}
+              <g fill="#0e0853" opacity="0.72" transform="translate(360, 145) rotate(-14)">
+                <rect x="0" y="0" width="112" height="58" rx="14" />
+                <path d="M 16 58 L 96 58 L 106 146 L 6 146 Z" />
+                <rect x="2" y="138" width="118" height="22" rx="8" />
+                <path d="M 14 160 L 26 160 L 14 275 L 2 275 Z" />
+                <path d="M 94 160 L 106 160 L 118 275 L 106 275 Z" />
+              </g>
+              {/* Diagonal Lattice Grid Lines + Circular Intersection Dots */}
+              <g transform="rotate(-11 400 430)" stroke="#000030" strokeWidth="2.4" fill="#000030">
+                <line x1="-120" y1="120" x2="960" y2="120" />
+                <line x1="-120" y1="280" x2="960" y2="280" />
+                <line x1="-120" y1="440" x2="960" y2="440" />
+                <line x1="-120" y1="600" x2="960" y2="600" />
+                <line x1="-120" y1="760" x2="960" y2="760" />
+                <line x1="110" y1="-120" x2="110" y2="980" />
+                <line x1="290" y1="-120" x2="290" y2="980" />
+                <line x1="470" y1="-120" x2="470" y2="980" />
+                <line x1="650" y1="-120" x2="650" y2="980" />
+                <circle cx="110" cy="120" r="5" />
+                <circle cx="290" cy="120" r="5" />
+                <circle cx="470" cy="120" r="5" />
+                <circle cx="650" cy="120" r="5" />
+                <circle cx="110" cy="280" r="5" />
+                <circle cx="290" cy="280" r="5" />
+                <circle cx="470" cy="280" r="5" />
+                <circle cx="650" cy="280" r="5" />
+                <circle cx="110" cy="440" r="5" />
+                <circle cx="290" cy="440" r="5" />
+                <circle cx="470" cy="440" r="5" />
+                <circle cx="650" cy="440" r="5" />
+                <circle cx="110" cy="600" r="5" />
+                <circle cx="290" cy="600" r="5" />
+                <circle cx="470" cy="600" r="5" />
+                <circle cx="650" cy="600" r="5" />
+                <circle cx="110" cy="760" r="5" />
+                <circle cx="290" cy="760" r="5" />
+                <circle cx="470" cy="760" r="5" />
+                <circle cx="650" cy="760" r="5" />
+              </g>
+            </svg>
+            <div className="p3r-works-wm-inner">WORKS</div>
+          </div>
+
+          {/* Top-Right Compact Counter Strip (mirrors P3R Quest Cleared counter) */}
+          <div className="p3r-works-counter-row">
+            <span className="p3r-works-streak-pill">
+              <b>{filter === 'archive' ? ARCHIVE_ENTRIES.length : visibleWorks.length}</b>
+              <small>{filter === 'archive' ? 'ARCHIVED' : 'WORKS'}</small>
+            </span>
+            <span className="p3r-works-cleared-txt">
+              Cleared <b>{FEATURED_WORKS.length + ARCHIVE_ENTRIES.length}</b>
+            </span>
+          </div>
+
+          {/* L / R Category Capsule Header */}
           <div className="p3r-quest-tabs-row">
             <button
               type="button"
@@ -199,19 +275,35 @@ export default function WorksPage({ locale }) {
             </button>
           </div>
 
-          {/* Table Column Header */}
-          <div className="p3r-ledger-cols">
+          {/* Table Column Header with Authentic P3R Inverted Royal-Cobalt SORT Triangle */}
+          <div className="p3r-ledger-cols p3r-works-cols">
             <span>No.</span>
             <span>{filter === 'archive' ? 'Archive Entry' : 'Project'}</span>
             <span className="col-year">Year</span>
-            <span className="col-status">Status</span>
+            <button
+              type="button"
+              className={`p3r-works-sort-btn${sortMode === 'az' ? ' is-az' : ''}`}
+              onClick={() => {
+                playTabSfx();
+                setSortMode((m) => (m === 'default' ? 'az' : 'default'));
+              }}
+              title={
+                sortMode === 'az'
+                  ? 'Sort: A-Z (click for Default)'
+                  : 'Sort: Default (click for A-Z)'
+              }
+            >
+              <i aria-hidden="true" />
+              <small>SORT</small>
+              <span>{sortMode === 'az' ? 'A–Z' : 'Status'}</span>
+            </button>
           </div>
 
-          {/* Ledger Rows (Pure White + Hot-Pink Trailing Slide Bar) */}
+          {/* Ledger Rows (Mint-Cyan P3R Typography + Rounded White Active Bar + Hot-Pink Top Edge) */}
           <div ref={listRef} className="p3r-ledger-rows" role="listbox">
             <P3PinkSlideTrail
               containerRef={listRef}
-              activeKey={`${filter}-${filter === 'archive' ? archiveIdx : selectedWork?.id}`}
+              activeKey={`${filter}-${sortMode}-${filter === 'archive' ? archiveIdx : selectedWork?.id}`}
             />
             {filter === 'archive'
               ? ARCHIVE_ENTRIES.map((item, idx) => {
@@ -234,7 +326,7 @@ export default function WorksPage({ locale }) {
                         setArchiveIdx(idx);
                       }}
                     >
-                      <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="row-no">{idx + 1}</span>
                       <span className="row-title-with-icon">
                         <P3BadgeIcon type={workIconType(item.group)} />
                         <span className="row-title">{item.title}</span>
@@ -246,6 +338,7 @@ export default function WorksPage({ locale }) {
                 })
               : visibleWorks.map((work, idx) => {
                   const isActive = work.id === selectedWork.id;
+                  const isRecent = String(work.year).includes('2026');
                   return (
                     <button
                       key={work.id}
@@ -264,10 +357,11 @@ export default function WorksPage({ locale }) {
                         setSelectedId(work.id);
                       }}
                     >
-                      <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="row-no">{idx + 1}</span>
                       <span className="row-title-with-icon">
                         <P3BadgeIcon type={workIconType(work.category)} />
                         <span className="row-title">{work.title}</span>
+                        {isRecent && <span className="p3r-works-new-badge">NEW</span>}
                       </span>
                       <span className="row-year">{work.year}</span>
                       <span className="row-pill">✓ {work.tech[0]}</span>
@@ -276,16 +370,24 @@ export default function WorksPage({ locale }) {
                 })}
           </div>
 
-          {/* Authentic P3R Bottom "Task" Summary Block inside Ledger */}
-          <div className="p3r-ledger-task">
+          {/* Authentic P3R Bottom "Task / Scope" Block with Cyan Heading & White Bullet */}
+          <div className="p3r-ledger-task p3r-works-task">
             <div className="p3r-ledger-task-label">
               {filter === 'archive' ? 'Archive Note' : 'Scope'}
             </div>
             <p className="p3r-ledger-task-text">
-              {filter === 'archive'
-                ? selectedArchive.description[locale]
-                : selectedWork.summary[locale]}
+              <span className="p3r-works-task-dot" aria-hidden="true" />
+              <span>
+                {filter === 'archive'
+                  ? selectedArchive.description[locale]
+                  : selectedWork.summary[locale]}
+              </span>
             </p>
+            <div className="p3r-works-task-sub">
+              {filter === 'archive'
+                ? selectedArchive.meta
+                : `${selectedWork.role?.[locale] || selectedWork.category.toUpperCase()} · ${selectedWork.tech.slice(0, 3).join(' / ')}`}
+            </div>
           </div>
         </div>
 

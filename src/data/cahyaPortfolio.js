@@ -619,28 +619,77 @@ export const RESUME_SECTIONS = [
         index: "01",
         title: "Universitas Negeri Semarang (UNNES) — S1 Informatics Engineering (FMIPA)",
         status: "GPA 3.77 / 4.00",
+        metric: "• 3.77",
+        equipped: true,
+        effect: {
+          en: "+Honors Academic Track · FMIPA UNNES",
+          id: "+Jalur Akademik Unggulan · FMIPA UNNES",
+        },
+        info: {
+          en: "Maintaining a 3.77 / 4.00 GPA through Semester 4 while shipping full-stack software, applied AI systems, and peer-reviewed papers.",
+          id: "Mempertahankan IPK 3,77 / 4,00 hingga Semester 4 sembari membangun software produksi, sistem AI terapan, dan publikasi ilmiah.",
+        },
       },
       {
         index: "02",
         title: "Cohort 2024 • Semester 5 — Informatics Engineering",
         status: "IN PROGRESS",
+        metric: "▲ SEM 5",
+        metricUp: true,
+        effect: {
+          en: "+Active Software, AI & Multimedia Track",
+          id: "+Fokus Rekayasa Software, AI & Multimedia",
+        },
+        info: {
+          en: "Focusing on software architecture, machine learning, computer vision, and interactive web engineering at UNNES.",
+          id: "Berfokus pada arsitektur perangkat lunak, machine learning, computer vision, dan pengembangan web interaktif di UNNES.",
+        },
       },
       {
         index: "03",
         title: "Jurnal Buana Informatika (SINTA 4, 2026) — PPKM Sentiment ML vs IndoBERT",
         status: "PUBLISHED",
+        metric: "▲ 91.3%",
+        metricUp: true,
         href: "https://doi.org/10.24002/jbi.v17i2.15038",
+        effect: {
+          en: "+SINTA-4 Co-Author · IndoBERT 91.27% Acc",
+          id: "+Co-Author SINTA-4 · Akurasi IndoBERT 91,27%",
+        },
+        info: {
+          en: "Joint UNNES & UTHM NLP study comparing classical ML vs IndoBERT on Indonesian PPKM policy tweets (Macro F1 0.8429).",
+          id: "Riset kolaborasi UNNES & UTHM membandingkan ML klasik vs IndoBERT pada sentimen PPKM (Macro F1 0,8429).",
+        },
       },
       {
         index: "04",
         title: "Journal of Education & Technology (2024) — AI Performance in Calculus",
         status: "PUBLISHED",
+        metric: "▲ 2024",
+        metricUp: true,
         href: "https://jurnalilmiah.org/journal/index.php/jet/article/view/983",
+        effect: {
+          en: "+Published EdTech AI Benchmark Study",
+          id: "+Publikasi Riset Evaluasi AI Pendidikan",
+        },
+        info: {
+          en: "Peer-reviewed study evaluating generative AI reasoning performance on university-level calculus problems.",
+          id: "Publikasi ilmiah yang mengevaluasi akurasi penalaran AI dalam menyelesaikan persoalan kalkulus tingkat perguruan tinggi.",
+        },
       },
       {
         index: "05",
         title: "SMA Negeri 1 Pemalang — Active in OSIS/Pramuka, TIK & SMANSA Media",
         status: "COMPLETED",
+        metric: "• ALUM",
+        effect: {
+          en: "+Creative Media & Tech Foundation",
+          id: "+Fondasi Organisasi, TIK & Media Kreatif",
+        },
+        info: {
+          en: "Built early leadership and multimedia production skills across OSIS/Pramuka, IT club, and school media coverage.",
+          id: "Membangun fondasi kepemimpinan, TIK, dan produksi multimedia lewat OSIS/Pramuka, ekstrakurikuler TIK, dan SMANSA Media.",
+        },
       },
     ],
     details: {
@@ -667,26 +716,76 @@ export const RESUME_SECTIONS = [
         index: "01",
         title: "Software Dev — Go, Java, PHP, JavaScript / TypeScript, HTML & CSS",
         status: "CORE STACK",
+        metric: "▲ 95",
+        metricUp: true,
+        equipped: true,
+        effect: {
+          en: "+Clean-Architecture Full-Stack Engineering",
+          id: "+Rekayasa Full-Stack Berarsitektur Bersih",
+        },
+        info: {
+          en: "Ships Repository-Service-Handler Go/MySQL backends, Node.js + Midtrans web platforms, and responsive modern React frontends.",
+          id: "Membangun backend Go/MySQL (Repository-Service-Handler), platform web Node.js + Midtrans, dan frontend React responsif.",
+        },
       },
       {
         index: "02",
         title: "Data & AI — Machine Learning, IndoBERT NLP, YOLOv8, ResNet50, EasyOCR, Gemini",
         status: "APPLIED AI",
+        metric: "▲ 92",
+        metricUp: true,
+        effect: {
+          en: "+End-to-End Computer Vision & NLP Pipelines",
+          id: "+Pipeline Computer Vision & NLP Terapan",
+        },
+        info: {
+          en: "Trained and deployed YOLOv8 + EasyOCR + ResNet50 hybrid vision systems (SIDIK) and SINTA-4 IndoBERT NLP classifiers.",
+          id: "Melatih & mengintegrasikan sistem visi hibrida YOLOv8 + EasyOCR + ResNet50 (SIDIK) serta model NLP IndoBERT SINTA-4.",
+        },
       },
       {
         index: "03",
         title: "Dev & Systems — Git/GitHub, Linux/Ubuntu, DevOps, Cisco/PNETLab, MySQL, SQLite",
         status: "VERIFIED",
+        metric: "▲ RH124",
+        metricUp: true,
+        effect: {
+          en: "+Red Hat RH124 & Huawei HCIA-AI Certified",
+          id: "+Tersertifikasi Red Hat RH124 & Huawei HCIA-AI",
+        },
+        info: {
+          en: "Certified in Red Hat System Administration I, Linux networking, DevOps workflows, and relational database design.",
+          id: "Tersertifikasi Red Hat System Administration I, jaringan Linux/Cisco, alur DevOps, serta desain basis data relasional.",
+        },
       },
       {
         index: "04",
         title: "3D & Interactive — Three.js, Unity 6 (URP), Blender, Astro, React, GSAP",
         status: "ACTIVE",
+        metric: "• 3D/UI",
+        effect: {
+          en: "+Interactive 3D WebGL & Game-Grade Motion",
+          id: "+WebGL 3D Interaktif & Motion Kelas Game",
+        },
+        info: {
+          en: "Builds interactive Three.js 3D floor plans (Burjo Mang Kusnadi), Unity 6 URP scenes, and GPU-composited web interfaces.",
+          id: "Membangun denah 3D Three.js interaktif (Burjo Mang Kusnadi), scene Unity 6 URP, dan antarmuka web berbasis GPU.",
+        },
       },
       {
         index: "05",
         title: "Creative Studio — Premiere Pro, After Effects, Lightroom, Figma, Cinematography",
         status: "AWARDED",
+        metric: "▲ 2× 1ST",
+        metricUp: true,
+        effect: {
+          en: "+2× 1st Place National Audiovisual Winner",
+          id: "+Juara 1 Nasional Film & Video Kreatif (2×)",
+        },
+        info: {
+          en: "Directs, shoots, edits, and color-grades national-winning short films and commercial campaigns.",
+          id: "Menyutradarai, merekam, mengedit, dan melakukan color grading film pendek juara nasional serta video komersial.",
+        },
       },
     ],
     details: {
@@ -715,21 +814,62 @@ export const RESUME_SECTIONS = [
         index: "01",
         title: "Front-end & Interactive Web — QR ordering, Three.js 3D floor plans, multi-role UI",
         status: "READY",
+        metric: "▲ WEB",
+        metricUp: true,
+        equipped: true,
+        effect: {
+          en: "+High-FPS Responsive & 3D Web Experiences",
+          id: "+Pengalaman Web Responsif & 3D 60fps",
+        },
+        info: {
+          en: "Designs tactile multi-role interfaces, QR ordering flows, and interactive 3D spatial layouts optimized for mobile & desktop.",
+          id: "Merancang antarmuka multi-role, alur pemesanan QR, dan denah spasial 3D interaktif yang mulus di HP maupun desktop.",
+        },
       },
       {
         index: "02",
         title: "Software & Backend — Go, Node.js, Java, PHP, Relational SQL & Midtrans Sandbox",
         status: "READY",
+        metric: "▲ API",
+        metricUp: true,
+        effect: {
+          en: "+Atomic Transactions & Clean Service Layers",
+          id: "+Transaksi Atomik & Arsitektur Service Bersih",
+        },
+        info: {
+          en: "Engineers reliable REST APIs, payment gateway integrations, inventory tracking, and structured SQL schemas.",
+          id: "Mengembangkan REST API yang andal, integrasi payment gateway, pelacakan inventaris, dan skema SQL terstruktur.",
+        },
       },
       {
         index: "03",
         title: "ML & Computer Vision — YOLOv8 detection, EasyOCR, ResNet50, IndoBERT NLP",
         status: "READY",
+        metric: "▲ AI/CV",
+        metricUp: true,
+        effect: {
+          en: "+Applied Vision Detection & Text Intelligence",
+          id: "+Deteksi Visi Terapan & Kecerdasan Teks",
+        },
+        info: {
+          en: "Combines object detection, OCR, image classification, and Indonesian transformer NLP into real working prototypes.",
+          id: "Menggabungkan deteksi objek, OCR, klasifikasi citra, dan NLP transformer Indonesia ke dalam prototipe nyata.",
+        },
       },
       {
         index: "04",
         title: "Creative Media — Concepting, cinematography, editing, color grading & photography",
         status: "READY",
+        metric: "▲ FILM",
+        metricUp: true,
+        effect: {
+          en: "+End-to-End Storytelling & Visual Direction",
+          id: "+Storytelling Visual & Penyutradaraan End-to-End",
+        },
+        info: {
+          en: "Delivered freelance commercial video production (Akar Countryside) and national 1st-place short film visuals.",
+          id: "Mengerjakan produksi video komersial freelance (Akar Countryside) serta visual film pendek juara 1 nasional.",
+        },
       },
     ],
     details: {
@@ -749,33 +889,81 @@ export const RESUME_SECTIONS = [
     title: "EXPERIENCE",
     subtitle: "ORGANIZATIONS & LEADERSHIP",
     rank: 4,
-    progress: "4 ROLES",
+    progress: "5 ROLES",
     panelTitle: "ORGANIZATIONAL & FIELD LOG",
     rows: [
       {
         index: "01",
         title: "INTERFACE 2025 — HIMA Ilmu Komputer UNNES (Staff, PDD Division)",
         status: "JUN–SEP 2025",
+        metric: "▲ PDD",
+        metricUp: true,
+        equipped: true,
+        effect: {
+          en: "+Event Visual Identity & 3D Mascot Bumper",
+          id: "+Identitas Visual Event & Bumper Maskot 3D",
+        },
+        info: {
+          en: "Produced identity posters, monochrome event recaps, teasers, and a 3D robot mascot bumper video for HIMA Ilmu Komputer UNNES.",
+          id: "Merancang poster identitas, recap monokrom, teaser acara, dan bumper video maskot robot 3D untuk HIMA Ilmu Komputer UNNES.",
+        },
       },
       {
         index: "02",
         title: "UKM CLIC UNNES — Member (Photography & Cinematography)",
         status: "OCT–DEC 2024",
+        metric: "• CINE",
+        effect: {
+          en: "+Campus Cinematography & Camera Craft",
+          id: "+Sinematografi & Teknik Kamera Kampus",
+        },
+        info: {
+          en: "Honed lighting, framing, and narrative visual pacing through hands-on photography and filmmaking sessions.",
+          id: "Memperdalam teknik pencahayaan, komposisi kamera, dan ritme naratif lewat produksi foto serta film kampus.",
+        },
       },
       {
         index: "03",
         title: "Pramuka & Ekstrakurikuler TIK — SMA N 1 Pemalang (Secretary)",
         status: "2022–2023",
+        metric: "• SEC",
+        effect: {
+          en: "+Leadership, Administration & Tech Club",
+          id: "+Kepemimpinan, Administrasi & Klub TIK",
+        },
+        info: {
+          en: "Coordinated documentation, student technology sessions, and organizational operations across school programs.",
+          id: "Mengelola dokumentasi, kegiatan ekstrakurikuler TIK, serta koordinasi operasional program sekolah.",
+        },
       },
       {
         index: "04",
         title: "Relawan Kebaikan Pemalang — Volunteer Member (Social Drive)",
         status: "MAR–APR 2022",
+        metric: "• SOC",
+        effect: {
+          en: "+Community Outreach & Field Coordination",
+          id: "+Aksi Sosial & Koordinasi Lapangan",
+        },
+        info: {
+          en: "Participated in local community outreach and grassroots social drives in Pemalang.",
+          id: "Berpartisipasi langsung dalam kegiatan aksi sosial dan koordinasi lapangan bersama komunitas di Pemalang.",
+        },
       },
       {
         index: "05",
         title: "Freelance Creative & Software Collaborator — Team JOS & Akar Coffee",
         status: "ACTIVE",
+        metric: "▲ LIVE",
+        metricUp: true,
+        effect: {
+          en: "+Cross-Campus UNNES–UNDIP & Brand Production",
+          id: "+Kolaborasi Lintas Kampus & Produksi Brand",
+        },
+        info: {
+          en: "Collaborates across UNNES & UNDIP with Team JOS on national-winning films and builds software/video assets for brands.",
+          id: "Berkolaborasi lintas kampus UNNES–UNDIP bersama Tim JOS menjuarai kompetisi nasional serta mengerjakan proyek software & video brand.",
+        },
       },
     ],
     details: {

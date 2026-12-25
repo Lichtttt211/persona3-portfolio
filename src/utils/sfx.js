@@ -10,6 +10,8 @@ const SFX_FILES = {
   back: assetUrl('/sfx/back.mp3'),
   tab: assetUrl('/sfx/tab.mp3'),
   critical: assetUrl('/sfx/critical-cutin.mp3'),
+  dive: assetUrl('/sfx/dive.mp3'),
+  socialUp: assetUrl('/sfx/slink-up.mp3'),
 };
 
 const SFX_GAINS = {
@@ -18,6 +20,8 @@ const SFX_GAINS = {
   back: 0.52,
   tab: 0.48,
   critical: 0.68,
+  dive: 0.62,
+  socialUp: 0.64,
 };
 
 let audioCtx = null;
@@ -120,4 +124,12 @@ export function playTabSfx() {
 
 export function playCriticalSfx() {
   playSound('critical');
+}
+
+export function playDiveSfx() {
+  playSound('dive');
+}
+
+export function playSocialUpSfx() {
+  playSound('socialUp');
 }

@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import P3Backdrop from '../components/P3Backdrop';
 import P3CriticalCutIn, { preloadCriticalCutIn } from '../components/P3CriticalCutIn';
+import P3DateMoonHud from '../components/P3DateMoonHud';
 import { PROFILE } from '../data/cahyaPortfolio';
 import { playConfirmSfx, playCriticalSfx, playHoverSfx } from '../utils/sfx';
+import { TransitionLayerContext } from '../utils/transitionContext';
 
 const MENU_ITEMS = [
   {
@@ -100,22 +102,24 @@ function renderWaveLabel(label, rowIdx) {
 
 export default function HomeMenu({ locale }) {
   const navigate = useNavigate();
+  const { role, targetPath } = useContext(TransitionLayerContext);
+  const isDiving = role === 'outgoing';
   const [active, setActive] = useState(0);
-  const [mounted, setMounted] = useState(false);
+  // When returning from a subpage (role === 'incoming'), show Home Menu immediately in place
+  // behind the parting dual-circle water wash — zero awkward blank gap, zero extra transitions!
+  const [mounted, setMounted] = useState(() => role === 'incoming');
   const [popKey, setPopKey] = useState(0);
   const [cutInUrl, setCutInUrl] = useState(null);
-  const [diving, setDiving] = useState(null);
 
   const stackRef = useRef(null);
   const activeRef = useRef(0);
-  const diveTimerRef = useRef(null);
   const touchStartPos = useRef({ x: 0, y: 0 });
   const touchTotalMove = useRef(0);
   const touchJustSelected = useRef(false);
   const suppressNextClick = useRef(false);
 
   const activate = (idx) => {
-    if (diving !== null) return;
+    if (isDiving) return;
     if (idx < 0 || idx >= MENU_ITEMS.length) return;
     if (activeRef.current === idx) return;
     activeRef.current = idx;
@@ -124,18 +128,14 @@ export default function HomeMenu({ locale }) {
     setPopKey((k) => k + 1);
   };
 
-  const trigger = (item, idx = activeRef.current) => {
-    if (diving !== null) return;
+  const trigger = (item) => {
+    if (isDiving) return;
     if (item.href) {
       playCriticalSfx();
       setCutInUrl(item.href);
     } else if (item.path) {
       playConfirmSfx();
-      setDiving({ idx });
-      clearTimeout(diveTimerRef.current);
-      diveTimerRef.current = setTimeout(() => {
-        navigate(item.path);
-      }, 280);
+      navigate(item.path);
     }
   };
 
@@ -168,15 +168,13 @@ export default function HomeMenu({ locale }) {
 
   useEffect(() => {
     preloadCriticalCutIn();
-    const t = setTimeout(() => setMounted(true), 90);
+    const t = role === 'incoming' ? null : setTimeout(() => setMounted(true), 90);
     const onPageShow = () => {
       setCutInUrl(null);
-      setDiving(null);
     };
     window.addEventListener('pageshow', onPageShow);
     return () => {
-      clearTimeout(t);
-      clearTimeout(diveTimerRef.current);
+      if (t) clearTimeout(t);
       window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
@@ -261,7 +259,6 @@ export default function HomeMenu({ locale }) {
   }, []);
 
   const activeItem = MENU_ITEMS[active];
-  const isDiving = diving !== null;
 
   return (
     <section
@@ -276,6 +273,9 @@ export default function HomeMenu({ locale }) {
         <span>Portofolio</span>
       </h1>
 
+      {/* Authentic Persona 3 Reload Live Date, Time-of-Day & Moon Phase HUD */}
+      <P3DateMoonHud mounted={mounted} />
+
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">
         <nav
@@ -285,7 +285,7 @@ export default function HomeMenu({ locale }) {
         >
           {MENU_ITEMS.map((item, i) => {
             const isActive = active === i;
-            const isPicked = diving?.idx === i;
+            const isPicked = isDiving && item.path === targetPath;
             return (
               <a
                 key={item.id}
@@ -314,7 +314,7 @@ export default function HomeMenu({ locale }) {
                   }
                   activate(i);
                   e.preventDefault();
-                  trigger(item, i);
+                  trigger(item);
                 }}
                 aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
@@ -360,18 +360,6 @@ export default function HomeMenu({ locale }) {
           </span>
         </div>
       </footer>
-
-      {/* Authentic P3R 0:04 Royal-Blue Water Wash (behind menu text) + Seamless #070d38 Seal Curtain (over everything) */}
-      {isDiving && (
-        <>
-          <div className="p3r-home-water-overlay" aria-hidden="true">
-            <div className="p3r-home-water-wave" />
-          </div>
-          <div className="p3r-home-seal-overlay" aria-hidden="true">
-            <div className="p3r-home-seal-curtain" />
-          </div>
-        </>
-      )}
 
       <P3CriticalCutIn
         active={Boolean(cutInUrl)}

@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../utils/asset';
+import { playDiveSfx } from '../utils/sfx';
+import { TransitionLayerContext } from '../utils/transitionContext';
 
 const VARIANT_CONFIG = {
   menu: {
@@ -59,43 +61,128 @@ const VARIANT_CONFIG = {
 };
 
 export default function P3Backdrop({ variant = 'menu' }) {
+  const { role } = useContext(TransitionLayerContext);
+  const isTransitioning = role !== 'idle';
   const canvasRef = useRef(null);
   const mediaRef = useRef(null);
+  const mountedFromTransitionRef = useRef(role !== 'idle');
+  const diveSfxPlayedRef = useRef(false);
+  const [videoActivated, setVideoActivated] = useState(() => role === 'idle');
+  const [videoReady, setVideoReady] = useState(false);
   const [videoBlocked, setVideoBlocked] = useState(false);
   const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.menu;
 
+  // Reset ready flag if variant/video changes
   useEffect(() => {
+    setVideoReady(false);
     setVideoBlocked(false);
-    if (!cfg.video || !mediaRef.current) return;
+  }, [cfg.video]);
+
+  // Activate <video> once this layer reaches 'idle' so incoming routes spawn
+  // 0 H.264 decoders during the portal reveal, then hand off pixel-identically
+  // from the frame-exact HD poster <img> into the live video stream!
+  useEffect(() => {
+    if (role === 'idle' && !videoActivated) {
+      setVideoActivated(true);
+    }
+  }, [role, videoActivated]);
+
+  useEffect(() => {
+    if (!cfg.video || !videoActivated || !mediaRef.current) return undefined;
     const vid = mediaRef.current;
     vid.muted = true;
     vid.defaultMuted = true;
     vid.playsInline = true;
 
+    // Freeze outgoing video on its exact current frame during exit transitions
+    if (isTransitioning) {
+      vid.pause();
+      return undefined;
+    }
+
+    let cancelled = false;
+    // Play Home intro splash from 0.0s on initial page load / refresh;
+    // when returning from a subpage via Back/Esc, seamlessly hand off at loopStart (6.1s)
+    // matching p3r-menu-poster.jpg so there is no white flash!
+    const loopPoint = cfg.loopStart || 0;
+    const startAt = !cfg.nativeLoop && mountedFromTransitionRef.current ? loopPoint : 0;
+    let soughtStart = startAt === 0;
+
+    const ensureStartTime = () => {
+      if (soughtStart || startAt <= 0) return;
+      if (vid.readyState >= 1) {
+        if (vid.currentTime < startAt - 0.1) {
+          vid.currentTime = startAt;
+        }
+        soughtStart = true;
+      }
+    };
+
+    const revealIfAligned = () => {
+      if (cancelled) return;
+      if (startAt > 0 && vid.currentTime < startAt - 0.15) return;
+      setVideoBlocked(false);
+      setVideoReady(true);
+      // Sync authentic P3R Makoto water-dive SFX right onto the 0.0s splash intro frame
+      if (
+        !cfg.nativeLoop &&
+        startAt === 0 &&
+        !diveSfxPlayedRef.current &&
+        vid.currentTime < 0.75
+      ) {
+        diveSfxPlayedRef.current = true;
+        playDiveSfx();
+      }
+    };
+
     const tryPlay = () => {
-      if (!vid.paused) {
-        setVideoBlocked(false);
+      if (cancelled || !mediaRef.current) return;
+      ensureStartTime();
+      if (!vid.paused && vid.readyState >= 2) {
+        revealIfAligned();
         return;
       }
       const p = vid.play();
       if (p && typeof p.then === 'function') {
-        p.then(() => setVideoBlocked(false)).catch(() => {
-          // iOS Low Power Mode blocks autoplay and injects a grey play icon:
-          // hide the video layer cleanly so the sharp HD poster <img> displays until first tap.
-          setVideoBlocked(true);
+        p.then(() => {
+          revealIfAligned();
+        }).catch((err) => {
+          // Only hide video on genuine autoplay policy block (e.g., iOS Low Power Mode)
+          if (!cancelled && err?.name === 'NotAllowedError') {
+            setVideoBlocked(true);
+          }
         });
       }
     };
 
-    const onPlaying = () => setVideoBlocked(false);
+    const onLoadedMeta = () => {
+      ensureStartTime();
+      tryPlay();
+    };
+    const onReady = () => tryPlay();
+    const onSeeked = () => {
+      if (!vid.paused) revealIfAligned();
+    };
+    const onPlaying = () => revealIfAligned();
 
+    ensureStartTime();
     tryPlay();
+
+    vid.addEventListener('loadedmetadata', onLoadedMeta);
+    vid.addEventListener('loadeddata', onReady);
+    vid.addEventListener('canplay', onReady);
+    vid.addEventListener('seeked', onSeeked);
     vid.addEventListener('playing', onPlaying);
     window.addEventListener('touchstart', tryPlay, { passive: true });
     window.addEventListener('pointerdown', tryPlay, { passive: true });
     window.addEventListener('click', tryPlay, { passive: true });
 
-    const cleanupGestures = () => {
+    const cleanupBase = () => {
+      cancelled = true;
+      vid.removeEventListener('loadedmetadata', onLoadedMeta);
+      vid.removeEventListener('loadeddata', onReady);
+      vid.removeEventListener('canplay', onReady);
+      vid.removeEventListener('seeked', onSeeked);
       vid.removeEventListener('playing', onPlaying);
       window.removeEventListener('touchstart', tryPlay);
       window.removeEventListener('pointerdown', tryPlay);
@@ -103,17 +190,20 @@ export default function P3Backdrop({ variant = 'menu' }) {
     };
 
     if (cfg.nativeLoop) {
-      return cleanupGestures;
+      return cleanupBase;
     }
 
-    // Menu video: plays native water-splash intro once (0..4s),
-    // then loops cleanly back to forced keyframe at 4.0s.
+    // Menu video: plays native water-splash intro once on initial load,
+    // then loops cleanly back to forced I-frame keyframe loopStart (6.1s).
     const loopBack = () => {
-      vid.currentTime = cfg.loopStart || 4.0;
+      vid.currentTime = loopPoint || 4.0;
       if (vid.paused) vid.play().catch(() => {});
     };
 
     const onTimeUpdate = () => {
+      if (!videoReady && vid.currentTime >= startAt - 0.15) {
+        revealIfAligned();
+      }
       if (vid.duration && vid.currentTime >= vid.duration - 0.06) {
         loopBack();
       }
@@ -124,11 +214,12 @@ export default function P3Backdrop({ variant = 'menu' }) {
     return () => {
       vid.removeEventListener('timeupdate', onTimeUpdate);
       vid.removeEventListener('ended', loopBack);
-      cleanupGestures();
+      cleanupBase();
     };
-  }, [cfg.video, cfg.nativeLoop, cfg.loopStart]);
+  }, [cfg.video, cfg.nativeLoop, cfg.loopStart, isTransitioning, videoActivated]);
 
   useEffect(() => {
+    if (isTransitioning) return undefined;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
@@ -223,33 +314,41 @@ export default function P3Backdrop({ variant = 'menu' }) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
     };
-  }, [cfg.crimsonShards]);
+  }, [cfg.crimsonShards, isTransitioning]);
+
+  // On initial Home load, the video starts with the 0.0s white-to-blue water splash intro,
+  // so only show the 6.1s calm Makoto poster underneath when returning via transition or if autoplay is blocked.
+  const showPosterLayer =
+    cfg.nativeLoop || mountedFromTransitionRef.current || videoBlocked;
 
   return (
     <div className={`p3r-bg p3r-bg--${variant}`} aria-hidden="true">
-      {/* Crisp HD poster layer stays visible cleanly when iOS Low Power Mode holds autoplay */}
-      <img
-        src={assetUrl(cfg.poster)}
-        alt=""
-        className="p3r-bg-art p3r-bg-poster-fallback"
-        style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-      />
-      <video
-        ref={mediaRef}
-        key={cfg.video}
-        className={`p3r-bg-art p3r-bg-video${videoBlocked ? ' is-blocked' : ''}`}
-        src={assetUrl(cfg.video)}
-        poster={assetUrl(cfg.poster)}
-        autoPlay
-        loop={Boolean(cfg.nativeLoop)}
-        muted
-        playsInline
-        controls={false}
-        disablePictureInPicture
-        disableRemotePlayback
-        preload="auto"
-        style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
-      />
+      {/* Crisp HD poster layer matches exact video start frame (0.0s on subpages, 6.1s on Back-to-Home) */}
+      {showPosterLayer && (
+        <img
+          src={assetUrl(cfg.poster)}
+          alt=""
+          className="p3r-bg-art p3r-bg-poster-fallback"
+          style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
+        />
+      )}
+      {videoActivated && (
+        <video
+          ref={mediaRef}
+          key={cfg.video}
+          className={`p3r-bg-art p3r-bg-video${videoReady && !videoBlocked ? ' is-ready' : ' is-pending'}${videoBlocked ? ' is-blocked' : ''}`}
+          src={assetUrl(cfg.video)}
+          autoPlay
+          loop={Boolean(cfg.nativeLoop)}
+          muted
+          playsInline
+          controls={false}
+          disablePictureInPicture
+          disableRemotePlayback
+          preload="auto"
+          style={{ '--art-pos': cfg.artPos, '--art-pos-mobile': cfg.mobilePos }}
+        />
+      )}
       <div className="p3r-bg-tint" style={{ background: cfg.tint }} />
       {cfg.crimsonShards && <canvas ref={canvasRef} className="p3r-bg-canvas" />}
     </div>

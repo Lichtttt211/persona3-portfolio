@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Volume2, VolumeX, Play, Pause, SkipForward, ExternalLink } from 'lucide-react';
 import { PROFILE } from '../data/cahyaPortfolio';
 import { assetUrl } from '../utils/asset';
@@ -7,11 +8,18 @@ import { playHoverSfx, setSfxEnabled } from '../utils/sfx';
 const TRACKS = PROFILE.bgmTracks || [];
 
 export default function BgmPlayer({ locale, onToggleLocale }) {
+  const { pathname } = useLocation();
+  const isHome = pathname === '/' || pathname === '';
+  const hudRef = useRef(null);
   const audioRef = useRef(null);
   const autoAttemptedRef = useRef(false);
   const volumeRef = useRef(42);
   const mutedRef = useRef(false);
+  const prevHomeRef = useRef(isHome);
+  const dockTimersRef = useRef([]);
 
+  const [dockHome, setDockHome] = useState(isHome);
+  const [hudPhase, setHudPhase] = useState('entering');
   const [trackIdx, setTrackIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(42);
@@ -20,6 +28,70 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
   const [expanded, setExpanded] = useState(false);
 
   const currentTrack = TRACKS[trackIdx] || TRACKS[0];
+
+  // Clear initial mount entrance phase cleanly
+  useEffect(() => {
+    const t = setTimeout(() => setHudPhase('idle'), 460);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Choreographed route dock transition:
+  // - Desktop (>880px): 2-phase edge slide-out (old corner) -> dock swap -> spring slide-in (new corner)
+  //   synced to the 160ms water-portal / dual-circle wash so it never teleports abruptly!
+  // - Mobile (<=880px): stays anchored top-right and glides vertically via GPU CSS transform transition.
+  useEffect(() => {
+    if (prevHomeRef.current === isHome) return undefined;
+    prevHomeRef.current = isHome;
+
+    dockTimersRef.current.forEach(clearTimeout);
+    dockTimersRef.current = [];
+    setExpanded(false);
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const isMobile =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(max-width: 880px)').matches;
+
+    if (prefersReduced || isMobile) {
+      setDockHome(isHome);
+      setHudPhase('idle');
+      return undefined;
+    }
+
+    const leaveMs = isHome ? 155 : 170;
+    setHudPhase('leaving');
+
+    const swapTimer = setTimeout(() => {
+      setDockHome(isHome);
+      setHudPhase('entering');
+
+      const settleTimer = setTimeout(() => {
+        setHudPhase('idle');
+      }, 360);
+      dockTimersRef.current.push(settleTimer);
+    }, leaveMs);
+
+    dockTimersRef.current.push(swapTimer);
+
+    return () => {
+      dockTimersRef.current.forEach(clearTimeout);
+      dockTimersRef.current = [];
+    };
+  }, [isHome]);
+
+  // Close expanded playlist panel smoothly when clicking outside HUD
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const onPointerDown = (e) => {
+      if (hudRef.current && !hudRef.current.contains(e.target)) {
+        setExpanded(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [expanded]);
 
   // Set initial audio source once so React re-renders never reset audio.src mid-play
   useEffect(() => {
@@ -143,12 +215,18 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
         onEnded={() => switchTrack(trackIdx + 1, true)}
       />
 
-      {/* Pure Persona 3 Reload Flat Stark Top-Right HUD */}
-      <div className="p3r-hud-top">
+      {/* Pure Persona 3 Reload Choreographed HUD (Home bottom-left <-> Subpage top-right) */}
+      <div
+        ref={hudRef}
+        className={`p3r-hud-top${dockHome ? ' is-home' : ''}${hudPhase !== 'idle' ? ` is-${hudPhase}` : ''}`}
+      >
         <button
           type="button"
           className="p3r-lang-btn"
-          onClick={onToggleLocale}
+          onClick={() => {
+            playHoverSfx();
+            onToggleLocale();
+          }}
           title="Switch Language (ID / EN)"
           aria-label="Switch language"
         >
@@ -178,7 +256,9 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
               <i />
               <i />
             </span>
-            <span className="p3r-bgm-name">{currentTrack.title}</span>
+            <span className="p3r-bgm-name-mask">
+              <span key={currentTrack.id} className="p3r-bgm-name">{currentTrack.title}</span>
+            </span>
           </button>
 
           {TRACKS.length > 1 && (

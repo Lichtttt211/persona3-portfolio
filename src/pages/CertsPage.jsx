@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import P3Backdrop from '../components/P3Backdrop';
@@ -7,6 +7,7 @@ import { CERT_CATEGORIES } from '../data/cahyaPortfolio';
 import { playBackSfx, playConfirmSfx, playHoverSfx, playTabSfx } from '../utils/sfx';
 import { assetUrl } from '../utils/asset';
 import { P3BadgeIcon, P3NewStamp } from '../components/P3Icons';
+import { TransitionLayerContext } from '../utils/transitionContext';
 
 const CAT_BADGES = ['star', 'evoker', 'diamond'];
 
@@ -38,6 +39,7 @@ const ALL_TAROT_CARDS = ARCANA_DECK.flat();
 
 export default function CertsPage({ locale = 'id' }) {
   const navigate = useNavigate();
+  const { role } = useContext(TransitionLayerContext);
   const listRef = useRef(null);
   const tiltRef = useRef(null);
   const auraRef = useRef(null);
@@ -55,23 +57,27 @@ export default function CertsPage({ locale = 'id' }) {
   const [isIntro, setIsIntro] = useState(true);
   const prevTargetSrcRef = useRef(currentCard.src);
 
-  // Pre-decode all 12 Tarot cards + official back into GPU memory on mount for 0ms swaps
+  // Defer batch Tarot pre-decoding until portal transition settles (0 texture uploads during bloom)
   useEffect(() => {
-    const urls = ['/art/tarot/back.webp', ...ALL_TAROT_CARDS.map((c) => c.src)];
-    urls.forEach((u) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = assetUrl(u);
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    });
+    if (role !== 'idle') return undefined;
+    const decodeTimer = window.setTimeout(() => {
+      const urls = ['/art/tarot/back.webp', ...ALL_TAROT_CARDS.map((c) => c.src)];
+      urls.forEach((u) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = assetUrl(u);
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      });
+    }, 80);
     const introTimer = window.setTimeout(() => setIsIntro(false), 540);
     return () => {
+      window.clearTimeout(decodeTimer);
       window.clearTimeout(introTimer);
       if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
     };
-  }, []);
+  }, [role]);
 
   const triggerCardFlip = (nextCard, dir = 1) => {
     if (!nextCard || nextCard.src === prevTargetSrcRef.current) return;
@@ -79,15 +85,15 @@ export default function CertsPage({ locale = 'id' }) {
     if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
     setIsIntro(false);
 
-    // Continuous GPU-composited 360deg rotation (single smooth curve, zero DOM remount)
+    // Continuous GPU-composited 360deg rotation right inside Makoto's grip (Opsi A Murni)
     setFlipAngle((prev) => prev + dir * 360);
 
-    // Smooth single-arc 3D tilt & scale on outer wrapper via Web Animations API
+    // Subtle crisp 3D tilt & pulse in place without leaving Makoto's fingers
     if (tiltRef.current && typeof tiltRef.current.animate === 'function') {
       tiltRef.current.animate(
         [
           { transform: 'rotateZ(0deg) scale(1)' },
-          { transform: `rotateZ(${dir * 5}deg) scale(1.06)`, offset: 0.36 },
+          { transform: `rotateZ(${dir * 3}deg) scale(1.06)`, offset: 0.35 },
           { transform: 'rotateZ(0deg) scale(1)' },
         ],
         { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
@@ -98,9 +104,9 @@ export default function CertsPage({ locale = 'id' }) {
     if (auraRef.current && typeof auraRef.current.animate === 'function') {
       auraRef.current.animate(
         [
-          { opacity: 0, transform: 'scale(0.68)' },
-          { opacity: 0.9, transform: 'scale(1.16)', offset: 0.36 },
-          { opacity: 0, transform: 'scale(1.3)' },
+          { opacity: 0, transform: 'scale(0.66)' },
+          { opacity: 0.92, transform: 'scale(1.22)', offset: 0.35 },
+          { opacity: 0, transform: 'scale(1.34)' },
         ],
         { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
       );
@@ -281,7 +287,11 @@ export default function CertsPage({ locale = 'id' }) {
                     <img
                       key={card.src}
                       src={assetUrl(card.src)}
-                      alt={card.src === frontSrc ? `Persona 3 Tarot Card — ${currentCard.label}` : ''}
+                      alt={
+                        card.src === frontSrc
+                          ? `Persona 3 Tarot Card — ${currentCard.label}`
+                          : ''
+                      }
                       aria-hidden={card.src !== frontSrc}
                       className={`p3r-cert-arcana-img p3r-tarot-deck-img${
                         card.src === frontSrc ? ' is-shown' : ''
@@ -306,6 +316,7 @@ export default function CertsPage({ locale = 'id' }) {
               </div>
             </div>
           </div>
+
           <div key={`note-${catIdx}-${itemIdx}`} className="p3r-cert-side-note">
             <div className="p3r-cert-side-tag p3r-pop-plate">{currentCard.label}</div>
             <div className="p3r-cert-side-body p3r-dialogue-slash">

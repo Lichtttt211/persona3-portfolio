@@ -133,6 +133,10 @@ body,
   pointer-events: none;
 }
 
+.p3r-bg--menu {
+  background: #ffffff;
+}
+
 .p3r-bg-art {
   position: absolute;
   inset: 0;
@@ -153,7 +157,11 @@ body,
 .p3r-bg-video {
   filter: none;
   z-index: 0;
-  transition: opacity 0.25s ease;
+  opacity: 0;
+}
+
+.p3r-bg-video.is-ready {
+  opacity: 1;
 }
 
 .p3r-bg-video.is-blocked {
@@ -235,6 +243,112 @@ body,
   display: flex;
   align-items: center;
   gap: 6px;
+  will-change: transform, opacity;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+/* Opsi 1 (Desktop Home): WEEKDAY/Date/Moon owns the top-right exclusively like real P3R,
+   while ID/EN + Music Bar stay grouped cleanly at bottom-left & panel opens upward!
+   Choreographed 2-phase edge slide-out / spring slide-in prevents abrupt corner teleporting. */
+@media (min-width: 881px) {
+  .p3r-hud-top.is-home {
+    top: auto;
+    right: auto;
+    left: 26px;
+    bottom: 22px;
+  }
+
+  .p3r-hud-top.is-leaving {
+    pointer-events: none;
+    animation: p3rHudOutTopRight 0.155s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  .p3r-hud-top.is-home.is-leaving {
+    animation: p3rHudOutBottomLeft 0.17s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  .p3r-hud-top.is-entering {
+    animation: p3rHudInTopRight 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .p3r-hud-top.is-home.is-entering {
+    animation: p3rHudInBottomLeft 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .p3r-hud-top.is-home .p3r-bgm-panel {
+    top: auto;
+    bottom: calc(100% + 10px);
+    left: 0;
+    right: auto;
+    transform-origin: bottom left;
+    animation: p3rBgmPanelUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes p3rHudOutBottomLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-20px, 16px, 0) scale3d(0.94, 0.94, 1);
+  }
+}
+
+@keyframes p3rHudInBottomLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 18px, 0) scale3d(0.95, 0.95, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes p3rHudOutTopRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(20px, -16px, 0) scale3d(0.94, 0.94, 1);
+  }
+}
+
+@keyframes p3rHudInTopRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, -16px, 0) scale3d(0.95, 0.95, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes p3rBgmPanelDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale3d(0.96, 0.96, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes p3rBgmPanelUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale3d(0.96, 0.96, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
 }
 
 .p3r-lang-btn {
@@ -258,12 +372,23 @@ body,
   align-items: center;
   gap: 3px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.16s var(--ease-snap);
 }
 
 .p3r-lang-btn:hover {
   background: rgba(12, 34, 86, 0.32);
   border-color: rgba(255, 255, 255, 0.55);
+}
+
+.p3r-lang-btn:active {
+  transform: scale3d(0.94, 0.94, 1);
+}
+
+.p3r-lang-btn span {
+  transition: color 0.22s ease, text-shadow 0.22s ease, transform 0.2s var(--ease-snap);
 }
 
 .p3r-lang-btn i {
@@ -273,7 +398,7 @@ body,
 
 .p3r-lang-btn .on {
   color: #8df6ff;
-  text-shadow: 0 1px 3px rgba(0, 10, 38, 0.75);
+  text-shadow: 0 0 8px rgba(113, 255, 248, 0.55), 0 1px 3px rgba(0, 10, 38, 0.75);
 }
 
 .p3r-bgm-bar {
@@ -341,28 +466,52 @@ body,
 .p3r-eq i {
   display: block;
   width: 2px;
-  height: 3px;
+  height: 11px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.55);
+  transform-origin: bottom center;
+  transform: scaleY(0.28);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .p3r-eq.on i {
   background: #8df6ff;
   animation: p3rEq 0.65s ease-in-out infinite alternate;
+  will-change: transform;
 }
 .p3r-eq.on i:nth-child(2) { animation-delay: 0.18s; }
 .p3r-eq.on i:nth-child(3) { animation-delay: 0.32s; }
 
 @keyframes p3rEq {
-  from { height: 3px; }
-  to { height: 11px; }
+  from { transform: scaleY(0.28); }
+  to { transform: scaleY(1); }
+}
+
+.p3r-bgm-name-mask {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.1;
 }
 
 .p3r-bgm-name {
+  display: inline-block;
   font-family: var(--font-condensed);
   font-size: 14px;
   letter-spacing: 0.9px;
   white-space: nowrap;
+  animation: p3rTrackNameIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes p3rTrackNameIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .p3r-bgm-mute {
@@ -403,6 +552,8 @@ body,
   flex-direction: column;
   gap: 10px;
   text-shadow: 0 1px 3px rgba(0, 10, 38, 0.55);
+  transform-origin: top right;
+  animation: p3rBgmPanelDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .p3r-bgm-panel-head {
@@ -544,33 +695,179 @@ body,
   overscroll-behavior: none;
 }
 
-/* Authentic P3R 0:04 Menu-Click Effect:
-   Beat 1 (0-150ms): Clicked word locks pure black on sky-blue shard, royal-blue curved wave washes Makoto.
-   Beat 2 (120-275ms): Seamless #070d38 curtain seals 100% of screen BEFORE route mount -> ZERO hard cut! */
-.p3r-home.is-diving .p3r-brand-title,
-.p3r-home.is-diving .p3r-command-guide {
-  opacity: 0;
-  transition: opacity 0.14s ease-out;
+/* Pure-GPU 2-Stage Persona 3 Reload Organic Water-Blot Portal Transition:
+   - Outgoing route freezes all child animations, video & canvas into a single cached layer and
+     swells gently as one composited quad while Stage 1's smooth cubic-Bezier SVG multiply blob
+     expands 100% on the GPU compositor (0 JS rAF, 0 polygon mask rasterization!).
+   - Stage 2's incoming portal runs via WAAPI fixed-vertex-count `clip-path` (off-main-thread
+     CompositeClipPathAnimation), with incoming child animations paused until the portal clears. */
+.p3r-portal-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--p3-navy-deep);
 }
 
-.p3r-home.is-diving .p3r-menu-stack {
-  transform: scale3d(1.14, 1.14, 1) translate3d(-10px, 0, 0);
-  opacity: 0;
-  transition:
-    transform 0.26s cubic-bezier(0.32, 0, 0.2, 1),
-    opacity 0.13s ease-in 0.13s;
-  will-change: transform, opacity;
+.p3r-portal-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  contain: layout style paint;
 }
 
+.p3r-portal-layer--idle {
+  z-index: 1;
+}
+
+.p3r-portal-layer--outgoing {
+  z-index: 2;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Forward dive (Home -> Subpage): subtle swell as cobalt multiply blot floods menu */
+.p3r-portal-layer--outgoing.p3r-portal-dir--fwd {
+  transform-origin: 48% 44%;
+  will-change: transform;
+  animation: p3rOutgoingSwell 0.24s cubic-bezier(0.22, 0.88, 0.32, 1) 0.075s forwards;
+}
+
+/* Registered typed lengths for pure-CSS dual-circle water wash exit (0 JS rAF, 0 GC) */
+@property --p3r-wash-r1 {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --p3r-wash-r2 {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Back / Out (Subpage -> Home): authentic P3R / P3RL Esc/Back dual-circle water wash!
+   Two expanding circular cutouts open from top-right (80% 2%) and bottom-left (14% 96%)
+   simultaneously, pinching the exiting subpage diagonally away to reveal Home cleanly underneath */
+.p3r-portal-layer--outgoing.p3r-portal-dir--back {
+  z-index: 6;
+  will-change: mask-image, -webkit-mask-image;
+  -webkit-mask-image:
+    radial-gradient(circle at 80% 2%, transparent var(--p3r-wash-r1), #000 calc(var(--p3r-wash-r1) + 1.5px)),
+    radial-gradient(circle at 14% 96%, transparent var(--p3r-wash-r2), #000 calc(var(--p3r-wash-r2) + 1.5px));
+  mask-image:
+    radial-gradient(circle at 80% 2%, transparent var(--p3r-wash-r1), #000 calc(var(--p3r-wash-r1) + 1.5px)),
+    radial-gradient(circle at 14% 96%, transparent var(--p3r-wash-r2), #000 calc(var(--p3r-wash-r2) + 1.5px));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  animation: p3rBackDualWash 0.36s cubic-bezier(0.36, 0.06, 0.58, 1) both;
+}
+
+@keyframes p3rBackDualWash {
+  0% {
+    --p3r-wash-r1: 0px;
+    --p3r-wash-r2: 0px;
+  }
+  5% {
+    --p3r-wash-r1: 4vmax;
+    --p3r-wash-r2: 0px;
+  }
+  100% {
+    --p3r-wash-r1: 105vmax;
+    --p3r-wash-r2: 100vmax;
+  }
+}
+
+/* Freeze outgoing children completely, and pause ONLY infinite ambient loops on incoming
+   so pure-GPU entrance pop-ups (.p3r-pop-*, portrait cut-in, Tarot intro) animate seamlessly
+   INSIDE the expanding water portal with zero awkward post-transition delay! */
+.p3r-portal-layer--outgoing *:not(.p3r-water-tint-blob),
+.p3r-portal-layer--incoming .p3r-menu-ch,
+.p3r-portal-layer--incoming .p3r-quest-wm-ch,
+.p3r-portal-layer--incoming .p3r-date-wave,
+.p3r-portal-layer--incoming .p3r-arrow-idle,
+.p3r-portal-layer--incoming .p3r-slink-tarot-float,
+.p3r-portal-layer--incoming .p3r-rank-big.is-max {
+  animation-play-state: paused !important;
+}
+
+@keyframes p3rOutgoingSwell {
+  from {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale3d(1.1, 1.1, 1);
+  }
+}
+
+/* Stage 1: Pure-GPU Cubic-Bezier SVG Cobalt Multiply Water-Blot (0 clip-path overhead!) */
+.p3r-water-tint-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.p3r-water-tint-blob {
+  position: absolute;
+  width: 78vmax;
+  height: 78vmax;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  animation: p3rWaterTintFlood 0.235s cubic-bezier(0.32, 0.04, 0.72, 1) forwards;
+}
+
+.p3r-water-tint-blob--fwd {
+  left: 44%;
+  top: 42%;
+}
+
+@keyframes p3rWaterTintFlood {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.08, 0.08, 1) rotate(-14deg);
+  }
+  26% {
+    transform: translate3d(-50%, -50%, 0) scale3d(0.23, 0.23, 1) rotate(-7deg);
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale3d(3.25, 3.25, 1) rotate(12deg);
+  }
+}
+
+/* Stage 2: Live Incoming Page Portal (WAAPI CompositeClipPathAnimation off-main-thread) */
+.p3r-portal-layer--incoming {
+  z-index: 5;
+  transform: translate3d(0, 0, 0);
+  will-change: clip-path;
+}
+
+/* On Back / Out, incoming Home sits cleanly underneath while outgoing subpage sweeps away above it */
+.p3r-portal-layer--incoming.p3r-portal-dir--back {
+  z-index: 2;
+  will-change: auto;
+}
+
+/* Outgoing Home Menu Styling during Water-Blot Dive:
+   - Hide hot-pink rim & scarlet red split so picked word is pure jet-black (#000) over its
+     solid white diagonal shard (which turns vibrant royal-cobalt under the multiply blot!).
+   - Keep unselected items' natural sky-cyan so the multiply blot naturally splits them into
+     deep royal-cobalt INSIDE the blot and bright sky-cyan OUTSIDE! */
 .p3r-home.is-diving .p3r-menu-item .p3r-menu-shard-pink,
 .p3r-home.is-diving .p3r-menu-item .p3r-menu-text--red {
   opacity: 0 !important;
-  transition: opacity 0.06s ease-out;
+  transition: opacity 0.05s ease-out;
 }
 
 .p3r-home.is-diving .p3r-menu-item.is-picked .p3r-menu-shard-white {
-  background: #009cff;
-  transition: background 0.08s ease-out;
+  background: #ffffff;
+  transform: scaleX(1);
 }
 
 .p3r-home.is-diving .p3r-menu-item.is-picked .p3r-menu-text--base {
@@ -578,334 +875,12 @@ body,
   text-shadow: none;
 }
 
+.p3r-home.is-diving .p3r-menu-item:not(.is-picked) .p3r-menu-shard-white {
+  transform: scaleX(0);
+}
+
 .p3r-home.is-diving .p3r-menu-item:not(.is-picked) .p3r-menu-text--base {
-  color: #1060ff;
   text-shadow: none;
-}
-
-.p3r-home-water-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 16;
-  pointer-events: none;
-  overflow: hidden;
-  contain: strict;
-}
-
-/* Beat 1: Vivid royal-blue curved wave washing Makoto & backdrop behind menu text */
-.p3r-home-water-wave {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  left: -18%;
-  width: 146%;
-  border-radius: 0 38% 44% 0 / 0 52% 48% 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 44, 210, 0.94) 0%,
-    rgba(0, 62, 240, 0.9) 72%,
-    rgba(0, 88, 255, 0.82) 100%
-  );
-  transform: translate3d(-102%, 0, 0);
-  will-change: transform;
-  animation: p3rHomeWaterWaveIn 0.22s cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
-}
-
-@keyframes p3rHomeWaterWaveIn {
-  from {
-    transform: translate3d(-102%, 0, 0);
-  }
-  to {
-    transform: translate3d(8%, 0, 0);
-  }
-}
-
-/* Beat 2: Top-layer solid #070d38 curtain sweeping cleanly over EVERYTHING so route switch has ZERO flash/cut */
-.p3r-home-seal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 985;
-  pointer-events: none;
-  overflow: hidden;
-  contain: strict;
-}
-
-.p3r-home-seal-curtain {
-  position: absolute;
-  top: -14%;
-  bottom: -14%;
-  left: -20%;
-  width: 168%;
-  background: linear-gradient(
-    90deg,
-    #070d38 0%,
-    #070d38 82%,
-    #0044e8 94%,
-    #48ecff 100%
-  );
-  transform: skewX(-14deg) translate3d(-104%, 0, 0);
-  will-change: transform;
-  animation: p3rHomeSealIn 0.17s cubic-bezier(0.32, 0, 0.2, 1) 0.1s forwards;
-}
-
-@keyframes p3rHomeSealIn {
-  from {
-    transform: skewX(-14deg) translate3d(-104%, 0, 0);
-  }
-  to {
-    transform: skewX(-14deg) translate3d(0%, 0, 0);
-  }
-}
-
-/* ==========================================================================
-   6 AUTHENTIC PERSONA 3 RELOAD 60FPS PURE-GPU COMPOSITOR TRANSITIONS
-   transform & opacity only · single active route · 0 clip-path overhead · auto-unmounts
-   ========================================================================== */
-
-.p3r-tr-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 990;
-  pointer-events: none;
-  overflow: hidden;
-  contain: strict;
-}
-
-/* 1. STATUS (/about) — Diagonal Split Slash (-6deg, ref 0:40-0:42) */
-.p3r-tr-status-top {
-  position: absolute;
-  top: -26%;
-  left: -12%;
-  right: -12%;
-  height: 78%;
-  background: #070d38;
-  border-bottom: 3px solid #48ecff;
-  will-change: transform;
-  animation: p3rTrStatusTop 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-status-bot {
-  position: absolute;
-  bottom: -26%;
-  left: -12%;
-  right: -12%;
-  height: 78%;
-  background: #050b2c;
-  border-top: 3px solid #ffffff;
-  will-change: transform;
-  animation: p3rTrStatusBot 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-status-slash {
-  position: absolute;
-  top: 44%;
-  left: -14%;
-  width: 128%;
-  height: 10%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 22%, #ffffff 78%, #48ecff 100%);
-  will-change: transform, opacity;
-  animation: p3rTrStatusSlash 0.44s cubic-bezier(0.2, 1, 0.32, 1) 0.02s both;
-}
-
-@keyframes p3rTrStatusTop {
-  from { transform: rotate(-6deg) translate3d(0, 0%, 0); }
-  to { transform: rotate(-6deg) translate3d(0, -110%, 0); }
-}
-
-@keyframes p3rTrStatusBot {
-  from { transform: rotate(-6deg) translate3d(0, 0%, 0); }
-  to { transform: rotate(-6deg) translate3d(0, 110%, 0); }
-}
-
-@keyframes p3rTrStatusSlash {
-  0% { transform: rotate(-6deg) translate3d(-105%, 0, 0); opacity: 0.95; }
-  75% { opacity: 0.9; }
-  100% { transform: rotate(-6deg) translate3d(105%, 0, 0); opacity: 0; }
-}
-
-/* 2. WORKS (/works) — Water-Ripple Plunge + -8deg Upward Dive (ref 0:04 & 1:13) */
-.p3r-tr-works-curtain {
-  position: absolute;
-  inset: -20% -14%;
-  background: linear-gradient(180deg, #070d38 0%, #070d38 76%, #0044e8 92%, #48ecff 100%);
-  will-change: transform;
-  animation: p3rTrWorksUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-works-ripple {
-  position: absolute;
-  left: 36%;
-  top: 44%;
-  width: 64vmin;
-  height: 64vmin;
-  margin-left: -32vmin;
-  margin-top: -32vmin;
-  border-radius: 50%;
-  border: 5px solid #48ecff;
-  background: radial-gradient(circle, rgba(72, 236, 255, 0.16) 0%, rgba(0, 68, 232, 0.35) 68%, rgba(0, 68, 232, 0) 100%);
-  will-change: transform, opacity;
-  animation: p3rTrWorksRipple 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
-}
-
-@keyframes p3rTrWorksUp {
-  from { transform: rotate(-8deg) translate3d(0, 0%, 0); }
-  to { transform: rotate(-8deg) translate3d(0, -114%, 0); }
-}
-
-@keyframes p3rTrWorksRipple {
-  0% { transform: scale3d(0.12, 0.12, 1); opacity: 0.95; }
-  70% { opacity: 0.72; }
-  100% { transform: scale3d(2.85, 2.85, 1); opacity: 0; }
-}
-
-/* 3. RESUME (/resume) — White Triangle Slash (ref 0:14-0:15 EQUIP) */
-.p3r-tr-equip-curtain {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  left: -16%;
-  width: 138%;
-  background: linear-gradient(90deg, #ffffff 0%, #ffffff 7%, #0046e8 14%, #070d38 24%, #070d38 100%);
-  will-change: transform;
-  animation: p3rTrEquipRight 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-equip-blade {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  left: -14%;
-  width: 28%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 66%, #48ecff 100%);
-  will-change: transform, opacity;
-  animation: p3rTrEquipBlade 0.45s cubic-bezier(0.2, 1, 0.32, 1) 0.03s both;
-}
-
-@keyframes p3rTrEquipRight {
-  from { transform: skewX(-18deg) translate3d(0%, 0, 0); }
-  to { transform: skewX(-18deg) translate3d(108%, 0, 0); }
-}
-
-@keyframes p3rTrEquipBlade {
-  0% { transform: skewX(-18deg) translate3d(-90%, 0, 0); opacity: 0.95; }
-  78% { opacity: 0.82; }
-  100% { transform: skewX(-18deg) translate3d(430%, 0, 0); opacity: 0; }
-}
-
-/* 4. AWARDS (/certs) — 3-Way Glass Shard Refraction (ref 0:24 Persona/Tarot) */
-.p3r-tr-shard-a {
-  position: absolute;
-  top: -18%;
-  left: -16%;
-  width: 78%;
-  height: 136%;
-  background: linear-gradient(135deg, #070d38 0%, #070d38 82%, #48ecff 100%);
-  will-change: transform;
-  animation: p3rTrShardLeft 0.43s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-shard-b {
-  position: absolute;
-  top: -18%;
-  right: -16%;
-  width: 78%;
-  height: 136%;
-  background: linear-gradient(315deg, #050b2c 0%, #0038d8 78%, #8ef5ff 100%);
-  will-change: transform;
-  animation: p3rTrShardRight 0.43s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-.p3r-tr-shard-c {
-  position: absolute;
-  top: -14%;
-  bottom: -14%;
-  left: 42%;
-  width: 16%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffff 50%, rgba(72, 236, 255, 0) 100%);
-  will-change: transform, opacity;
-  animation: p3rTrShardFlash 0.4s cubic-bezier(0.2, 1, 0.32, 1) 0.03s both;
-}
-
-@keyframes p3rTrShardLeft {
-  from { transform: skewX(-20deg) translate3d(0%, 0%, 0); }
-  to { transform: skewX(-20deg) translate3d(-115%, -14%, 0); }
-}
-
-@keyframes p3rTrShardRight {
-  from { transform: skewX(-20deg) translate3d(0%, 0%, 0); }
-  to { transform: skewX(-20deg) translate3d(115%, 14%, 0); }
-}
-
-@keyframes p3rTrShardFlash {
-  0% { transform: skewX(-20deg) scaleX(0.4) translate3d(0, 0, 0); opacity: 0.95; }
-  100% { transform: skewX(-20deg) scaleX(2.4) translate3d(0, 0, 0); opacity: 0; }
-}
-
-/* 5. SOCIAL LINK (/socials) — Dark Hour Arc Sweep (ref 1:26 & 1:55 Calendar/System) */
-.p3r-tr-arc-veil {
-  position: absolute;
-  inset: 0;
-  background: #070d38;
-  will-change: opacity;
-  animation: p3rTrArcFade 0.24s ease-out 0.04s both;
-}
-
-.p3r-tr-arc-sweep {
-  position: absolute;
-  top: -15vmax;
-  right: -15vmax;
-  width: 135vmax;
-  height: 135vmax;
-  border-radius: 0 0 0 100%;
-  background: linear-gradient(225deg, #070d38 0%, #0038d8 64%, #48ecff 94%, #ffffff 100%);
-  transform-origin: 100% 0%;
-  will-change: transform, opacity;
-  animation: p3rTrArcRotate 0.46s cubic-bezier(0.16, 1, 0.3, 1) 0.035s both;
-}
-
-@keyframes p3rTrArcFade {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes p3rTrArcRotate {
-  0% { transform: rotate(0deg); opacity: 1; }
-  80% { opacity: 0.92; }
-  100% { transform: rotate(96deg); opacity: 0; }
-}
-
-/* 6. Back to Home (/) — Reverse Ocean Wave Right-to-Left (ref 0:13) */
-.p3r-tr-back-wave {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  left: -16%;
-  width: 138%;
-  background: linear-gradient(90deg, #070d38 0%, #070d38 78%, #0052ff 90%, #48ecff 97%, #ffffff 100%);
-  will-change: transform;
-  animation: p3rTrBackLeft 0.39s cubic-bezier(0.16, 1, 0.3, 1) 0.025s both;
-}
-
-.p3r-tr-back-crest {
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  right: -12%;
-  width: 14%;
-  background: linear-gradient(90deg, #ffffff 0%, rgba(142, 245, 255, 0.85) 50%, rgba(72, 236, 255, 0) 100%);
-  will-change: transform, opacity;
-  animation: p3rTrBackCrest 0.4s cubic-bezier(0.2, 1, 0.32, 1) 0.025s both;
-}
-
-@keyframes p3rTrBackLeft {
-  from { transform: skewX(-14deg) translate3d(0%, 0, 0); }
-  to { transform: skewX(-14deg) translate3d(-108%, 0, 0); }
-}
-
-@keyframes p3rTrBackCrest {
-  0% { transform: skewX(-14deg) translate3d(100%, 0, 0); opacity: 0.95; }
-  75% { opacity: 0.82; }
-  100% { transform: skewX(-14deg) translate3d(-780%, 0, 0); opacity: 0; }
 }
 
 /* Top-Left Iconic Slanted Typography (Cahya's / persona) */
@@ -949,6 +924,231 @@ body,
 
 .p3r-brand-title span:last-child {
   color: rgba(94, 98, 106, 0.88);
+}
+
+/* ==========================================================================
+   AUTHENTIC PERSONA 3 RELOAD LIVE DATE, TIME-OF-DAY & MOON PHASE HUD
+   Pure-GPU 2-layer flowing wave SVG + WEEKDAY watermark + inverted day triangle + golden moon
+   ========================================================================== */
+
+.p3r-date-hud {
+  position: fixed;
+  top: 12px;
+  right: 20px;
+  z-index: 26;
+  width: 248px;
+  height: 76px;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+  transition: opacity 0.38s var(--ease-snap) 0.1s, transform 0.38s var(--ease-snap) 0.1s;
+}
+
+.p3r-date-hud.mounted {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.p3r-date-watermark {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 4px;
+  z-index: 1;
+  font-family: var(--font-condensed);
+  font-weight: 900;
+  font-size: 56px;
+  line-height: 0.84;
+  letter-spacing: 2px;
+  color: rgba(11, 24, 96, 0.72);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.p3r-date-wave-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 54px;
+  z-index: 2;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  ), linear-gradient(
+    180deg,
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 9%,
+    #000 91%,
+    transparent 100%
+  ), linear-gradient(
+    180deg,
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+  mask-composite: intersect;
+}
+
+.p3r-date-wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.p3r-date-wave--back {
+  animation: p3rDateWaveFlow 7.2s linear infinite;
+}
+
+.p3r-date-wave--front {
+  animation: p3rDateWaveFlow 4.8s linear infinite reverse;
+}
+
+@keyframes p3rDateWaveFlow {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.p3r-date-content {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  padding: 12px 6px 0 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p3r-date-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.p3r-date-top-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.p3r-date-num {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 31px;
+  line-height: 0.94;
+  letter-spacing: -1px;
+  color: var(--p3-white);
+  text-shadow: 0 2px 8px rgba(4, 12, 54, 0.72);
+}
+
+/* Iconic P3R Inverted Black Triangle Day Badge (Mon..Sun) */
+.p3r-date-day-tri {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 36px;
+  height: 30px;
+  padding-top: 3px;
+  margin-top: 1px;
+  background: #060914;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  color: var(--p3-white);
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+
+.p3r-date-day-tri.is-sun {
+  color: #ff3b62;
+}
+
+.p3r-date-day-tri.is-sat {
+  color: #48ecff;
+}
+
+.p3r-date-slot {
+  margin-top: 1px;
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.05;
+  letter-spacing: -0.2px;
+  color: #26f3ff;
+  text-shadow:
+    -1px -1px 0 #050c34,
+    1px -1px 0 #050c34,
+    -1px 1px 0 #050c34,
+    1px 1px 0 #050c34,
+    0 2px 8px rgba(4, 10, 48, 0.85);
+}
+
+.p3r-date-hud.is-dark-hour .p3r-date-slot {
+  color: #3dff9c;
+}
+
+.p3r-date-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.p3r-date-limit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.92;
+}
+
+.p3r-date-limit-lbl {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 9.5px;
+  letter-spacing: 1.8px;
+  color: var(--p3-white);
+  text-shadow: 0 1px 4px rgba(4, 10, 48, 0.88);
+}
+
+.p3r-date-limit-num {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 0.96;
+  letter-spacing: -0.6px;
+  color: #ffe600;
+  text-shadow: 0 2px 6px rgba(4, 10, 48, 0.82);
+}
+
+.p3r-date-moon-svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 230, 0, 0.58));
+}
+
+.p3r-date-moon-svg.is-full {
+  filter: drop-shadow(0 0 12px rgba(255, 230, 0, 0.85));
 }
 
 /* Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */
@@ -2507,6 +2707,324 @@ body,
   color: var(--p3-white);
 }
 
+/* ==========================================================================
+   WORKS-ONLY AUTHENTIC P3R VELVET QUEST BOARD UPGRADE
+   (Trapezoid Indigo Board + White Slanted Frame + Diagonal Lattice SVG + Inverted SORT Triangle)
+   ========================================================================== */
+
+.p3r-works-screen .p3r-works-slab {
+  padding: 34px 44px 18px 34px;
+  gap: 8px;
+}
+
+.p3r-works-screen .p3r-works-slab::after {
+  display: none;
+}
+
+.p3r-works-screen .p3r-quest-slab-shadow {
+  background: rgba(3, 6, 36, 0.56);
+  clip-path: polygon(0 46px, 50% 0, 100% 0, 95% 100%, 26px 100%);
+  transform: translate3d(12px, 12px, 0);
+}
+
+/* Bold slanted white outer frame hugging the top-left & left diagonal edge */
+.p3r-works-screen .p3r-works-slab::before {
+  left: -12px;
+  top: -4px;
+  right: 44%;
+  bottom: 0;
+  width: auto;
+  z-index: 1;
+  background: #ffffff;
+  clip-path: polygon(0 42px, 92% 0, 100% 0, 26px 56px, 38px 100%, 22px 100%);
+}
+
+/* Main Indigo-Purple Board (#191272 -> #060e72 diagonal split) with clipped Velvet Room lattice */
+.p3r-works-board-bg {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2 !important;
+  background: linear-gradient(
+    80deg,
+    #191272 0%,
+    #191272 calc(100% - 76px),
+    #060e72 calc(100% - 75px),
+    #060e72 100%
+  );
+  clip-path: polygon(0 46px, 50% 0, 100% 0, 95% 100%, 26px 100%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p3r-works-lattice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.p3r-works-screen .p3r-quest-watermark {
+  top: -30px;
+  left: 8px;
+  font-size: clamp(82px, 7.6vw, 118px);
+  color: #bfc5d4;
+  transform: rotate(-10deg);
+}
+
+/* Ghost second layer of WORKS letters subtly bleeding into the top of the indigo board */
+.p3r-works-wm-inner {
+  position: absolute;
+  top: -30px;
+  left: 8px;
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(82px, 7.6vw, 118px);
+  line-height: 0.85;
+  letter-spacing: -2.4px;
+  color: #ffffff;
+  opacity: 0.13;
+  transform: rotate(-10deg);
+  transform-origin: left bottom;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Top-Right P3R Streak/Counter Strip */
+.p3r-works-counter-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: -6px 18px 2px 0;
+}
+
+.p3r-works-streak-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 12px 3px 10px;
+  background: #05060c;
+  color: #ffffff;
+  transform: skewX(-12deg);
+}
+
+.p3r-works-streak-pill > * {
+  transform: skewX(12deg);
+}
+
+.p3r-works-streak-pill b {
+  font-family: var(--font-p3r-heavy);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.p3r-works-streak-pill small {
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #71fff8;
+}
+
+.p3r-works-cleared-txt {
+  font-size: 13px;
+  font-weight: 700;
+  font-style: italic;
+  color: #9c99d2;
+}
+
+.p3r-works-cleared-txt b {
+  color: #71fff8;
+  font-weight: 800;
+}
+
+/* Table Column Header + Inverted Royal-Cobalt SORT Triangle */
+.p3r-works-cols {
+  align-items: end;
+  padding: 2px 14px 8px;
+  color: #9c99d2;
+  border-bottom: 1px solid rgba(113, 255, 248, 0.2);
+}
+
+.p3r-works-sort-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  margin: -10px 0 -8px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  isolation: isolate;
+}
+
+.p3r-works-sort-btn i {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 68px;
+  height: 33px;
+  margin-left: -34px;
+  background: #0f69f8;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.p3r-works-sort-btn:hover i,
+.p3r-works-sort-btn.is-az i {
+  background: #2f84ff;
+  transform: translateY(1px);
+}
+
+.p3r-works-sort-btn small {
+  position: absolute;
+  left: 8px;
+  top: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 1.4px;
+  color: #4696ff;
+  pointer-events: none;
+}
+
+.p3r-works-sort-btn span {
+  position: relative;
+  z-index: 2;
+  margin-top: 2px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-style: italic;
+  color: #c9fffd;
+  white-space: nowrap;
+}
+
+/* P3R Quest Mint-Cyan Rows + Hot-Pink NEW Pill + Rounded Active White Bar */
+.p3r-works-screen .p3r-ledger-rows {
+  padding: 6px 12px 6px 10px;
+  gap: 3px;
+}
+
+.p3r-works-screen .p3r-ledger-row {
+  color: #71fff8;
+  border-radius: 7px;
+  padding: 7px 12px;
+  border-top: none;
+}
+
+.p3r-works-screen .p3r-ledger-row .row-no {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.p3r-works-screen .p3r-ledger-row .row-title {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.p3r-works-screen .p3r-ledger-row .row-year {
+  color: #c7cbff;
+  opacity: 0.9;
+}
+
+.p3r-works-screen .p3r-ledger-row .row-pill {
+  background: #71fff8;
+  color: #050826;
+  border-radius: 5px;
+  padding: 4px 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.p3r-works-screen .p3r-ledger-row.active {
+  background: #ffffff;
+  color: #05060c;
+  border-top: none;
+  border-radius: 7px;
+  box-shadow:
+    0 -4px 0 #ec0076,
+    0 6px 18px rgba(0, 0, 0, 0.3);
+  transform: translate3d(-4px, 0, 0);
+}
+
+.p3r-works-screen .p3r-ledger-row.active .row-year {
+  color: #05060c;
+}
+
+.p3r-works-screen .p3r-ledger-row.active .row-pill {
+  background: #08090f;
+  color: #ffffff;
+}
+
+.p3r-works-new-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 5px 1px;
+  margin-left: 6px;
+  border-radius: 2px;
+  background: #ec0076;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+  transform: skewX(-10deg);
+  flex-shrink: 0;
+}
+
+/* Bottom Scope Section Styled like Authentic P3R "Task" Block */
+.p3r-works-task {
+  padding: 10px 14px 4px 12px;
+  border-top: 1px solid rgba(113, 255, 248, 0.22);
+}
+
+.p3r-works-task .p3r-ledger-task-label {
+  font-size: 24px;
+  line-height: 1.05;
+  color: #1cf7f6;
+  letter-spacing: -0.3px;
+}
+
+.p3r-works-task .p3r-ledger-task-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.38;
+  color: #ffffff;
+}
+
+.p3r-works-task-dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.p3r-works-task-sub {
+  margin-top: 4px;
+  padding-left: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  font-style: italic;
+  color: #9c99d2;
+}
+
 /* Right HD Project Preview Monitor */
 .p3r-quest-preview {
   display: flex;
@@ -2990,6 +3508,38 @@ body,
   flex-direction: column;
 }
 
+/* Authentic P3R Equip Mode 2: Giant Deep Midnight-Navy Diagonal Diamond Sliding In from Left (pure GPU!)
+   Ends cleanly at 52% top -> 65% bottom so Makoto's floating face on the right stays fully visible! */
+.p3r-equip-navy-diamond {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: linear-gradient(156deg, #0b1c68 0%, #071248 56%, #050b32 100%);
+  clip-path: polygon(0% 0%, 52% 0%, 66% 100%, 0% 100%);
+  transform: translate3d(-104%, 0, 0);
+  transition: transform 0.36s cubic-bezier(0.22, 0.9, 0.24, 1);
+  pointer-events: none;
+  will-change: transform;
+  overflow: hidden;
+}
+
+.p3r-equip-navy-diamond.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.p3r-equip-navy-wm {
+  position: absolute;
+  left: 3%;
+  bottom: -24px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(120px, 16vw, 220px);
+  line-height: 0.82;
+  letter-spacing: -4px;
+  color: rgba(25, 58, 175, 0.26);
+  user-select: none;
+}
+
 .p3r-equip-layout {
   position: relative;
   z-index: 15;
@@ -3000,6 +3550,16 @@ body,
   gap: 48px;
   padding: 58px 40px 64px 0;
   align-items: center;
+}
+
+/* In Inspect Mode, roster strips slide cleanly away to left & sheet stays neatly inside the navy diamond */
+.p3r-equip-screen.is-inspect .p3r-equip-layout {
+  grid-template-columns: minmax(460px, min(55vw, 660px));
+  padding: 50px 32px 66px 46px;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-roster {
+  display: none;
 }
 
 /* Flat Jet-Black Horizontal Roster Strips (matches Makoto/SEES left column in v1_09.jpg) */
@@ -3198,23 +3758,202 @@ body,
   color: var(--p3-white);
 }
 
+/* Deep Inspect Mode Top < L CATEGORY R > Header Bar (flat horizontal entrance, zero tilt overlap!) */
+@keyframes p3rEquipInspectBarIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.p3r-equip-inspect-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+  animation: p3rEquipInspectBarIn 0.28s var(--ease-pop) both;
+}
+
+.p3r-equip-inspect-char-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 20px 0 12px;
+  background: #040610;
+  border-bottom: 3px solid var(--p3-cyan);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.p3r-equip-inspect-stamp {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  color: #ffffff;
+  transform: rotate(-14deg);
+}
+
+.p3r-equip-inspect-face {
+  height: 100%;
+  width: 60px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.p3r-equip-inspect-lr {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 26px;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 3px solid var(--p3-cyan);
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+}
+
+.p3r-equip-inspect-lr .p3r-lr-btn {
+  padding: 2px 4px;
+}
+
+.p3r-equip-inspect-lr .p3r-lr-letter {
+  color: #050a24;
+  text-shadow: none;
+  font-size: 18px;
+}
+
+.p3r-equip-inspect-cat {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: 1px;
+  color: #050a24;
+  min-width: 108px;
+  text-align: center;
+}
+
+.p3r-equip-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.p3r-equip-inspect-btn {
+  border: none;
+  padding: 6px 14px;
+  background: #0d3bff;
+  color: #ffffff;
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+.p3r-equip-inspect-btn:hover {
+  background: var(--p3-pink);
+  transform: translateY(-1px);
+}
+
+.p3r-equip-inspect-btn.is-open {
+  background: #ffffff;
+  color: #050a24;
+}
+
+.p3r-equip-inspect-btn.is-open:hover {
+  background: var(--p3-cyan);
+  color: #050a24;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-crosshair {
+  color: rgba(113, 255, 248, 0.72);
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-pill-label {
+  color: #ffffff;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-sheet-rule {
+  background: linear-gradient(
+    90deg,
+    var(--p3-cyan) 0%,
+    var(--p3-cyan) 32%,
+    #ffffff 32%,
+    #ffffff 42%,
+    rgba(113, 255, 248, 0.28) 42%,
+    rgba(113, 255, 248, 0.08) 100%
+  );
+}
+
 .p3r-equip-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .p3r-equip-item {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  padding: 5px 12px 6px 8px;
+  border-radius: 6px;
   text-decoration: none;
   color: var(--p3-black);
+  cursor: pointer;
+  transition:
+    transform 0.14s var(--ease-snap),
+    background 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
-.p3r-equip-item.clickable:hover .p3r-equip-item-text {
-  color: var(--p3-red);
-  text-decoration: underline;
+.p3r-equip-item:hover:not(.is-selected) {
+  background: rgba(13, 59, 255, 0.07);
+}
+
+.p3r-equip-item.is-selected {
+  background: #ffffff;
+  color: #05060c;
+  box-shadow:
+    0 -3px 0 #ec0076,
+    0 6px 16px rgba(4, 14, 58, 0.16);
+  transform: translate3d(6px, 0, 0);
+}
+
+/* Inspect Mode Dark-Navy Row Colors (cyan-mint unselected -> stark white + crimson top edge selected!) */
+.p3r-equip-screen.is-inspect .p3r-equip-item {
+  color: #71fff8;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item:hover:not(.is-selected) {
+  background: rgba(113, 255, 248, 0.1);
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item .p3r-equip-item-text {
+  color: #71fff8;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item.is-selected {
+  background: #ffffff;
+  color: #05060c;
+  box-shadow:
+    0 -4px 0 #e60026,
+    0 8px 22px rgba(0, 0, 0, 0.36);
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item.is-selected .p3r-equip-item-text {
+  color: #05060c;
 }
 
 /* Sharp Persona 3 Reload Slanted Status Tags */
@@ -3226,7 +3965,7 @@ body,
   border-bottom: 2px solid #0d3bff;
   color: var(--p3-cyan);
   font-family: var(--font-condensed);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   font-style: italic;
   letter-spacing: 0.8px;
@@ -3241,8 +3980,36 @@ body,
 .p3r-equip-item-line {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 3px 0 3px 4px;
+  gap: 9px;
+  padding: 2px 0 1px 2px;
+}
+
+.p3r-equip-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Iconic P3R [E] Equipped Micro-Badge (matches Onimaru Kunitsuna [E] in P3R Equip!) */
+.p3r-equip-e-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: #ffffff;
+  border: 1.5px solid #050a24;
+  color: #050a24;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 10px;
+  line-height: 1;
+  box-shadow: 1px 1px 0 #0d3bff;
 }
 
 .p3r-equip-item-idx {
@@ -3251,31 +4018,110 @@ body,
   color: var(--p3-white);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 14px;
+  font-size: 13.5px;
+  flex-shrink: 0;
   clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
 
 .p3r-equip-item-text {
-  font-size: 14.5px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.32;
   color: var(--p3-black);
 }
 
-.p3r-equip-item-arrow {
+/* Authentic P3R Equip Metric Chips (▲ 91.3%, • 3.77, ▲ 95) */
+.p3r-equip-item-metric {
+  flex-shrink: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.2px;
+  color: #4b5c82;
+  white-space: nowrap;
+}
+
+.p3r-equip-item-metric.is-up {
+  color: #0b6ef6;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item:not(.is-selected) .p3r-equip-item-metric {
+  color: #a4b8f5;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item:not(.is-selected) .p3r-equip-item-metric.is-up {
+  color: #48ecff;
+}
+
+.p3r-equip-item.is-selected .p3r-equip-item-metric.is-up {
+  color: #0077cc;
+}
+
+.p3r-equip-row-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  background: rgba(230, 0, 38, 0.12);
   color: var(--p3-red);
   flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.p3r-equip-screen.is-inspect .p3r-equip-item:not(.is-selected) .p3r-equip-row-link {
+  background: rgba(72, 236, 255, 0.16);
+  color: var(--p3-cyan);
+}
+
+.p3r-equip-row-link:hover {
+  background: var(--p3-red);
+  color: #ffffff;
 }
 
 .p3r-equip-notes {
-  margin-top: 6px;
-  padding: 14px 30px 15px 30px;
+  margin-top: 4px;
+  padding: 13px 28px 14px 28px;
   background: var(--p3-navy-deep);
   color: var(--p3-white);
-  clip-path: polygon(20px 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+  clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: background 0.2s ease;
+}
+
+/* In Inspect Mode, Effect & Info float borderless directly on the giant midnight-navy diamond! */
+.p3r-equip-screen.is-inspect .p3r-equip-notes {
+  background: transparent;
+  clip-path: none;
+  padding: 12px 8px 6px 4px;
+  border-top: 1px solid rgba(113, 255, 248, 0.26);
+}
+
+.p3r-equip-info-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 10px;
+  background: rgba(72, 236, 255, 0.14);
+  border: 1px solid rgba(72, 236, 255, 0.55);
+  color: var(--p3-cyan);
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.p3r-equip-info-cta:hover {
+  background: var(--p3-cyan);
+  color: #050a24;
 }
 
 .p3r-equip-effect-row {
@@ -3436,33 +4282,63 @@ body,
   flex-direction: column;
 }
 
+/* Subtle per-channel P3R ambient aura centered behind the floating Tarot card (zero blur filter!) */
+.p3r-slink-aura {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 60% 44%,
+    var(--slink-aura, rgba(72, 232, 255, 0.32)) 0%,
+    rgba(24, 110, 255, 0.08) 28%,
+    transparent 54%
+  );
+  transition: opacity 0.28s ease;
+}
+
 .p3r-slink-layout {
   position: relative;
   z-index: 15;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(420px, 1.15fr) minmax(300px, 0.85fr);
-  gap: 32px;
-  padding: 44px 40px 82px 36px;
+  grid-template-columns: minmax(420px, 46%) minmax(156px, 21%) minmax(250px, 33%);
+  grid-template-rows: 1fr auto;
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 36px 36px 96px 34px;
   align-items: center;
 }
 
 .p3r-slink-left {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
   max-height: 100%;
   overflow: visible;
+  min-width: 0;
 }
 
-/* Unified Persona 3 Reload SOCIAL LINK Banner + Overhanging L/R + Slanted Rank Plate */
+/* Unified Persona 3 Reload SOCIAL LINK Banner + Clean Above-Plate L/R + Slanted Rank Plate */
 .p3r-slink-banner {
   position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
   padding-top: 2px;
+}
+
+.p3r-slink-header-row {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: -6px;
 }
 
 .p3r-slink-banner .p3r-pop-plate {
@@ -3473,11 +4349,11 @@ body,
 .p3r-slink-giant {
   position: relative;
   z-index: 1;
-  margin: 0 0 -13px 2px;
+  margin: 0 0 0 2px;
   font-family: var(--font-p3r-heavy);
   font-weight: 900;
   font-style: italic;
-  font-size: clamp(38px, 4.4vw, 62px);
+  font-size: clamp(38px, 4.3vw, 60px);
   line-height: 0.84;
   letter-spacing: -2px;
   color: var(--p3-white);
@@ -3488,10 +4364,8 @@ body,
 
 .p3r-slink-lr-overlay {
   position: absolute;
-  top: clamp(16px, 2vw, 24px);
-  left: 6px;
-  right: 2px;
-  z-index: 8;
+  inset: auto 4px 2px 2px;
+  z-index: 9;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3554,15 +4428,59 @@ body,
 }
 
 .p3r-rank-plate-top {
+  position: relative;
+  width: 100%;
+  border: none;
   background: var(--p3-black);
   color: var(--p3-white);
-  min-height: 52px;
-  padding: 15px 92px 11px 72px;
+  min-height: 46px;
+  padding: 11px 96px 10px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   text-align: center;
   font-family: var(--font-body);
-  font-size: clamp(16px, 1.55vw, 20px);
+  font-size: clamp(15px, 1.45vw, 19px);
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.p3r-rank-plate-top--copyable:hover {
+  background: #0c1b4a;
+}
+
+.p3r-rank-handle-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p3r-rank-handle-copy {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: rgba(18, 56, 152, 0.78);
+  border: 1px solid rgba(113, 255, 248, 0.45);
+  color: #71fff8;
+  font-family: var(--font-condensed);
+  font-size: 12px;
+  letter-spacing: 0.9px;
+  line-height: 1;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.p3r-rank-handle-copy.is-copied {
+  background: #00d2ff;
+  border-color: #ffffff;
+  color: #050a1e;
 }
 
 .p3r-rank-plate-body {
@@ -3637,6 +4555,11 @@ body,
   color: #080c18;
 }
 
+.p3r-rank-stars.is-max .filled {
+  color: #d99300;
+  text-shadow: 0 1px 0 rgba(255, 232, 118, 0.55);
+}
+
 .p3r-rank-plate-right {
   position: relative;
   z-index: 5;
@@ -3657,6 +4580,7 @@ body,
 }
 
 .p3r-rank-big {
+  position: relative;
   font-family: var(--font-p3r-heavy);
   font-weight: 900;
   font-style: italic;
@@ -3671,7 +4595,230 @@ body,
 .p3r-rank-big.is-max {
   font-size: clamp(36px, 3.9vw, 54px);
   letter-spacing: -1.5px;
+  padding-right: 6px;
   transform: translateY(-6px);
+  -webkit-text-stroke: 0;
+  background-image: linear-gradient(
+    105deg,
+    #0b132b 0%,
+    #0b132b 18%,
+    #00ccff 36%,
+    #ffe066 50%,
+    #00ccff 64%,
+    #0b132b 82%,
+    #0b132b 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: p3rMaxTextShimmer 2.6s linear infinite;
+}
+
+@keyframes p3rMaxTextShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: 0% 0; }
+}
+
+/* Authentic P3R Blue Narrative Bond Log Strip beneath Rank Plate */
+.p3r-slink-bond-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+
+.p3r-slink-bond-log {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 10px 22px 10px 15px;
+  background: linear-gradient(102deg, rgba(12, 42, 138, 0.90) 0%, rgba(7, 23, 86, 0.86) 100%);
+  border-left: 4px solid var(--slink-accent, #63f3ff);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  box-shadow: 0 8px 20px rgba(4, 14, 58, 0.24);
+}
+
+.p3r-slink-bond-kicker {
+  display: inline-block;
+  margin-bottom: 3px;
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--slink-accent, #63f3ff);
+  line-height: 1;
+}
+
+.p3r-slink-bond-text {
+  margin: 0;
+  color: #f3f9ff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.42;
+}
+
+/* Mobile-only compact Tarot card slot (hidden on desktop where center Tarot col is visible) */
+.p3r-slink-tarot-mini {
+  display: none;
+}
+
+/* Center Floating 3D Flipping Tarot Arcana Stage (Direct Match to P3R COMMU) */
+.p3r-slink-tarot-col {
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  align-self: center;
+  justify-self: center;
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 0;
+  perspective: 1100px;
+}
+
+.p3r-slink-tarot-float {
+  transform: rotate(8.5deg);
+  animation: p3rTarotGentleFloat 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes p3rTarotGentleFloat {
+  0%, 100% {
+    transform: rotate(8.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(9.6deg) translate3d(0, -8px, 0);
+  }
+}
+
+.p3r-slink-tarot-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  perspective: 1100px;
+}
+
+.p3r-slink-tarot-3d {
+  position: relative;
+  display: block;
+  width: clamp(132px, 11.6vw, 180px);
+  aspect-ratio: 360 / 562;
+  transform-style: preserve-3d;
+  animation: p3rTarotFlipIn 0.52s cubic-bezier(0.2, 0.92, 0.28, 1) both;
+  transition: transform 0.22s var(--ease-snap);
+  will-change: transform;
+}
+
+.p3r-slink-tarot-btn:hover .p3r-slink-tarot-3d {
+  transform: translate3d(0, -4px, 0) scale3d(1.04, 1.04, 1);
+}
+
+@keyframes p3rTarotFlipIn {
+  0% {
+    transform: rotateY(-180deg) scale3d(0.86, 0.86, 1);
+  }
+  62% {
+    transform: rotateY(14deg) scale3d(1.03, 1.03, 1);
+  }
+  100% {
+    transform: rotateY(0deg) scale3d(1, 1, 1);
+  }
+}
+
+.p3r-slink-tarot-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 4px solid #060a16;
+  box-shadow:
+    0 0 0 1.5px rgba(113, 255, 248, 0.65),
+    0 14px 30px rgba(4, 16, 66, 0.48),
+    8px 10px 0 rgba(7, 26, 118, 0.72);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.p3r-slink-tarot-face--back {
+  transform: rotateY(180deg);
+}
+
+.p3r-slink-tarot-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  background: rgba(6, 14, 42, 0.92);
+  border-left: 3px solid var(--slink-accent, #63f3ff);
+  color: #eef9ff;
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-size: 13.5px;
+  letter-spacing: 1.4px;
+  box-shadow: 4px 4px 0 rgba(8, 36, 168, 0.65);
+  white-space: nowrap;
+}
+
+.p3r-slink-tarot-tag b {
+  color: #ffe066;
+  font-family: Georgia, serif;
+  font-style: normal;
+  letter-spacing: 0.6px;
+}
+
+/* Persona 3 Reload Music-Note Affinity Pop Burst (♪ ♫ ♪) */
+.p3r-affinity-burst {
+  position: absolute;
+  right: 46px;
+  top: 4px;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.p3r-affinity-burst--row {
+  right: 36px;
+  top: 2px;
+}
+
+.p3r-affinity-note {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(4, 16, 62, 0.75);
+  animation: p3rAffinityNotePop 0.92s cubic-bezier(0.16, 1, 0.3, 1) var(--note-delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rAffinityNotePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale3d(0.55, 0.55, 1) rotate(-10deg);
+  }
+  24% {
+    opacity: 1;
+    transform: translate3d(calc(var(--note-dx, 0px) * 0.45), calc(var(--note-dy, -36px) * 0.45), 0) scale3d(1.14, 1.14, 1) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--note-dx, 0px), var(--note-dy, -36px), 0) scale3d(0.95, 0.95, 1) rotate(12deg);
+  }
 }
 
 .p3r-slink-tabs {
@@ -3767,10 +4914,11 @@ body,
 }
 
 .p3r-slink-row {
+  position: relative;
   width: 100%;
   border: none;
   background: var(--p3-navy-deep);
-  border-left: 4px solid var(--p3-cyan);
+  border-left: 4px solid var(--slink-accent, var(--p3-cyan));
   color: var(--p3-white);
   text-decoration: none;
   text-align: left;
@@ -3807,6 +4955,23 @@ body,
   white-space: nowrap;
 }
 
+.p3r-slink-row-tag.is-copied {
+  background: #00d2ff;
+  color: #050a1e;
+}
+
+@media (max-width: 1180px) and (min-width: 881px) {
+  .p3r-slink-layout {
+    grid-template-columns: minmax(360px, 47%) minmax(128px, 19%) minmax(220px, 34%);
+    column-gap: 12px;
+    padding: 34px 24px 92px 24px;
+  }
+
+  .p3r-slink-tarot-3d {
+    width: clamp(114px, 11vw, 144px);
+  }
+}
+
 /* Diagonal Persona 3 Reload white wedge behind right-side Social Link character */
 .p3r-slink-white-slash {
   position: fixed;
@@ -3819,22 +4984,26 @@ body,
 
 /* Bottom-Right Authentic P3R Dialogue Note Box + Monochrome Character Portrait */
 .p3r-slink-right {
+  grid-column: 2 / 4;
+  grid-row: 2 / 3;
+  justify-self: end;
+  align-self: end;
+  width: min(100%, 510px);
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 100%;
-  padding-bottom: 24px;
+  padding-bottom: 6px;
 }
 
 .p3r-slink-char-stage {
   position: fixed;
-  right: clamp(8px, 2.6vw, 48px);
+  right: clamp(6px, 2.2vw, 44px);
   bottom: 0;
   z-index: 2;
-  height: clamp(460px, 78vh, 690px);
-  max-height: calc(100vh - 76px);
-  width: clamp(320px, 37vw, 520px);
+  height: clamp(490px, 82vh, 720px);
+  max-height: calc(100vh - 64px);
+  width: clamp(350px, 40vw, 560px);
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
@@ -3913,19 +5082,19 @@ body,
   z-index: 2;
   width: 100%;
   background: var(--p3-navy-deep);
-  padding: 28px 24px 20px;
+  padding: 20px 22px 15px 26px;
   clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 10px;
 }
 
 .p3r-dialogue-text {
-  margin-top: 6px;
-  font-size: 16.5px;
+  margin: 2px 0 0;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.4;
   color: var(--p3-white);
 }
 
@@ -3951,9 +5120,32 @@ body,
   }
 
   .p3r-hud-top {
+    --hud-y: 0px;
     top: 8px;
     right: 10px;
     gap: 5px;
+    transform: translate3d(0, var(--hud-y), 0);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  }
+
+  .p3r-hud-top.is-home {
+    --hud-y: 62px;
+    transform: translate3d(0, var(--hud-y), 0);
+  }
+
+  .p3r-hud-top.is-entering {
+    animation: p3rHudMobileIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes p3rHudMobileIn {
+    0% {
+      opacity: 0;
+      transform: translate3d(16px, var(--hud-y, 0px), 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, var(--hud-y, 0px), 0);
+    }
   }
 
   .p3r-lang-btn,
@@ -3994,14 +5186,25 @@ body,
 
   /* Home Menu Mobile */
   .p3r-brand-title {
-    top: 46px;
-    left: 28px;
-    font-size: clamp(40px, 11.2vw, 56px);
+    top: 108px;
+    left: 22px;
+    font-size: clamp(38px, 10.6vw, 52px);
     transform: rotate(12deg) translateY(-8px);
   }
 
   .p3r-brand-title.mounted {
     transform: rotate(12deg) translateY(0);
+  }
+
+  .p3r-date-hud {
+    top: 10px;
+    right: 8px;
+    transform-origin: top right;
+    transform: translate3d(12px, 0, 0) scale(0.72);
+  }
+
+  .p3r-date-hud.mounted {
+    transform: translate3d(0, 0, 0) scale(0.72);
   }
 
   .p3r-menu-stage {
@@ -4221,6 +5424,27 @@ body,
     border-top: 3px solid var(--p3-cobalt);
   }
 
+  .p3r-works-screen .p3r-works-slab {
+    padding: 18px 12px 14px;
+  }
+
+  .p3r-works-board-bg {
+    clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .p3r-works-wm-inner,
+  .p3r-works-counter-row {
+    display: none;
+  }
+
+  .p3r-works-task {
+    padding: 10px 4px 2px;
+  }
+
+  .p3r-works-task .p3r-ledger-task-label {
+    font-size: 20px;
+  }
+
   .p3r-quest-tabs-row {
     gap: 6px;
   }
@@ -4357,8 +5581,41 @@ body,
     bottom: calc(12px + env(safe-area-inset-bottom));
   }
 
+  .p3r-equip-navy-diamond {
+    clip-path: none;
+  }
+
+  .p3r-equip-screen.is-inspect .p3r-equip-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 52px 12px 72px;
+  }
+
+  .p3r-equip-screen.is-inspect .p3r-equip-sheet {
+    background: rgba(7, 18, 72, 0.96);
+    border-top: 4px solid var(--p3-cyan);
+  }
+
+  .p3r-equip-inspect-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .p3r-equip-inspect-cat {
+    font-size: 16px;
+    min-width: 84px;
+  }
+
+  .p3r-equip-item.is-selected {
+    transform: translate3d(2px, 0, 0);
+  }
+
   .p3r-equip-item-text {
     font-size: 13px;
+  }
+
+  .p3r-equip-item-metric {
+    font-size: 12.5px;
   }
 
   .p3r-equip-notes {
@@ -4376,8 +5633,8 @@ body,
     flex-direction: column;
     width: 100%;
     max-width: 100%;
-    padding: 52px 12px 76px;
-    gap: 18px;
+    padding: 58px 12px 84px;
+    gap: 16px;
     flex: none;
   }
 
@@ -4395,16 +5652,18 @@ body,
     max-height: none;
   }
 
+  .p3r-slink-header-row {
+    margin-bottom: -4px;
+  }
+
   .p3r-slink-giant {
     font-size: 31px;
-    margin: 0 0 -8px 2px;
+    margin: 0 0 0 2px;
     letter-spacing: -1.2px;
   }
 
   .p3r-slink-lr-overlay {
-    top: 10px;
-    left: 4px;
-    right: 2px;
+    inset: auto 2px 2px 2px;
   }
 
   .p3r-slink-key {
@@ -4426,9 +5685,60 @@ body,
 
   .p3r-rank-plate-top {
     min-height: 40px;
-    padding: 12px 54px 8px 46px;
-    font-size: 13px;
-    word-break: break-word;
+    padding: 8px 74px 13px 14px;
+    font-size: 12.5px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .p3r-rank-handle-copy {
+    right: 10px;
+    font-size: 10.5px;
+    padding: 2px 6px;
+  }
+
+  .p3r-slink-tarot-col {
+    display: none;
+  }
+
+  .p3r-slink-bond-wrap {
+    align-items: center;
+    gap: 10px;
+  }
+
+  .p3r-slink-bond-log {
+    padding: 8px 16px 8px 11px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+
+  .p3r-slink-bond-text {
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  .p3r-slink-tarot-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    perspective: 700px;
+    transform: rotate(5deg);
+  }
+
+  .p3r-slink-tarot-3d--mini {
+    width: 60px;
+    aspect-ratio: 360 / 562;
+  }
+
+  .p3r-slink-tarot-3d--mini .p3r-slink-tarot-face {
+    border-width: 2.5px;
+    box-shadow:
+      0 0 0 1px rgba(113, 255, 248, 0.6),
+      4px 5px 0 rgba(7, 26, 118, 0.72);
   }
 
   .p3r-rank-plate-body {
@@ -4438,13 +5748,14 @@ body,
 
   .p3r-arcana-notch {
     left: 8px;
-    top: -5px;
-    padding: 3px 14px 3px 10px;
-    font-size: 10.5px;
+    top: 1px;
+    padding: 2px 12px 3px 9px;
+    font-size: 9.5px;
+    transform: rotate(-6deg) skewX(-6deg);
   }
 
   .p3r-rank-plate-mid {
-    padding-left: 62px;
+    padding-left: 68px;
   }
 
   .p3r-rank-plate-left {
@@ -6081,6 +7392,21 @@ body,
   .p3r-sstats-footer {
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 365px) {
+  .p3r-hud-top.is-home {
+    --hud-y: 54px;
+    transform: translate3d(0, var(--hud-y), 0);
+  }
+
+  .p3r-date-hud {
+    transform: translate3d(12px, 0, 0) scale(0.62);
+  }
+
+  .p3r-date-hud.mounted {
+    transform: translate3d(0, 0, 0) scale(0.62);
   }
 }
 
