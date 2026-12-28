@@ -370,10 +370,6 @@ export default function AboutPage({ locale }) {
               <h2 className="p3r-stats-lower-title">{t(current.major, locale)}</h2>
             </div>
 
-            <span className="p3r-stats-arcana-chip">
-              ARCANA {hero.num} · {hero.arcanaWord.toUpperCase()}
-            </span>
-
             <div className="p3r-stats-mobile-toggle">
               <button
                 type="button"

@@ -7096,21 +7096,6 @@ body,
   text-overflow: ellipsis;
 }
 
-.p3r-stats-arcana-chip {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-  padding: 2px 11px;
-  background: var(--p3-white);
-  color: #050b24;
-  border-bottom: 2px solid var(--p3-cyan);
-  font-family: var(--font-condensed);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-}
-
 .p3r-stats-divider {
   position: relative;
   z-index: 2;
@@ -7310,10 +7295,6 @@ body,
   .p3r-stats-lower-head {
     flex-wrap: wrap;
     gap: 8px;
-  }
-
-  .p3r-stats-arcana-chip {
-    display: none;
   }
 
   .p3r-stats-lower-title {
