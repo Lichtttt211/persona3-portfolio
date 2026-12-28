@@ -127,6 +127,11 @@ function AnimatedRoutes({ locale, onReplayDay }) {
     const incomingEl = incomingRef.current;
     if (!incomingEl) return undefined;
 
+    // Release focus from outgoing layer before marking it inert/aria-hidden (0 Chrome a11y warnings)
+    if (outgoingEl && document.activeElement && outgoingEl.contains(document.activeElement)) {
+      document.activeElement.blur?.();
+    }
+
     let settled = false;
     const promoteToIdle = () => {
       if (settled) return;
@@ -205,7 +210,7 @@ function AnimatedRoutes({ locale, onReplayDay }) {
             <div
               ref={isOutgoing ? outgoingRef : isIncoming ? incomingRef : undefined}
               className={`p3r-portal-layer p3r-portal-layer--${layer.role} p3r-portal-dir--${layer.direction}`}
-              aria-hidden={isOutgoing ? true : undefined}
+              inert={isOutgoing || undefined}
             >
               <RouteView location={layer.location} locale={locale} onReplayDay={onReplayDay} />
               {showWaterFlood && (
