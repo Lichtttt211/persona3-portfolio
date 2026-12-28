@@ -62,12 +62,12 @@ function MoonPhaseIcon({ phase, isFullMoon, isDarkHour }) {
   } else if (illum <= 0.04) {
     litPath = 'NEW';
   } else if (isWaning) {
-    // Left half lit (waning from full toward new)
-    const sweepInner = phase < 0.25 ? 1 : 0;
+    // Left half lit (waning from full toward new): gibbous (phase<0.25) bulges right (sweep=0)
+    const sweepInner = phase < 0.25 ? 0 : 1;
     litPath = `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
   } else {
-    // Right half lit (waxing from new toward full)
-    const sweepInner = phase > 0.75 ? 0 : 1;
+    // Right half lit (waxing from new toward full): gibbous (phase>0.75) bulges left (sweep=1)
+    const sweepInner = phase > 0.75 ? 1 : 0;
     litPath = `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
   }
 
@@ -93,7 +93,7 @@ function MoonPhaseIcon({ phase, isFullMoon, isDarkHour }) {
   );
 }
 
-export default function P3DateMoonHud({ mounted = true }) {
+export default function P3DateMoonHud({ mounted = true, onReplayDay, locale = 'id' }) {
   const [clock, setClock] = useState(() => computeClockState(new Date()));
 
   useEffect(() => {
@@ -108,8 +108,28 @@ export default function P3DateMoonHud({ mounted = true }) {
 
   return (
     <aside
-      className={`p3r-date-hud${mounted ? ' mounted' : ''}${clock.isDarkHour ? ' is-dark-hour' : ''}`}
+      className={`p3r-date-hud${mounted ? ' mounted' : ''}${clock.isDarkHour ? ' is-dark-hour' : ''}${onReplayDay ? ' is-clickable' : ''}`}
       aria-label={`Date ${clock.dateStr} ${clock.dayShort}, ${clock.slotLabel}`}
+      role={onReplayDay ? 'button' : undefined}
+      tabIndex={onReplayDay ? 0 : undefined}
+      title={
+        onReplayDay
+          ? locale === 'id'
+            ? 'Klik untuk putar ulang transisi pergantian hari'
+            : 'Click to replay Day Transition'
+          : undefined
+      }
+      onClick={onReplayDay}
+      onKeyDown={
+        onReplayDay
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onReplayDay();
+              }
+            }
+          : undefined
+      }
     >
       {/* Giant condensed WEEKDAY / WEEKEND watermark sitting behind the ocean waves */}
       <span className="p3r-date-watermark" aria-hidden="true">

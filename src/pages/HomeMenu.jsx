@@ -100,7 +100,7 @@ function renderWaveLabel(label, rowIdx) {
   );
 }
 
-export default function HomeMenu({ locale }) {
+export default function HomeMenu({ locale, onReplayDay }) {
   const navigate = useNavigate();
   const { role, targetPath } = useContext(TransitionLayerContext);
   const isDiving = role === 'outgoing';
@@ -273,8 +273,8 @@ export default function HomeMenu({ locale }) {
         <span>Portofolio</span>
       </h1>
 
-      {/* Authentic Persona 3 Reload Live Date, Time-of-Day & Moon Phase HUD */}
-      <P3DateMoonHud mounted={mounted} />
+      {/* Authentic Persona 3 Reload Live Date, Time-of-Day & Moon Phase HUD (click to replay Day Transition) */}
+      <P3DateMoonHud mounted={mounted} onReplayDay={onReplayDay} locale={locale} />
 
       {/* Center Tightly-Stacked Alternating-Angle Persona 3 Reload Command Menu */}
       <div className="p3r-menu-stage">

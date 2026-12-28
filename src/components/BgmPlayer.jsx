@@ -7,12 +7,22 @@ import { playHoverSfx, setSfxEnabled } from '../utils/sfx';
 
 const TRACKS = PROFILE.bgmTracks || [];
 
-export default function BgmPlayer({ locale, onToggleLocale }) {
+export default function BgmPlayer({
+  locale,
+  onToggleLocale,
+  showHud = true,
+  menuEnterCount = 0,
+}) {
   const { pathname } = useLocation();
   const isHome = pathname === '/' || pathname === '';
   const hudRef = useRef(null);
   const audioRef = useRef(null);
   const autoAttemptedRef = useRef(false);
+  const preUnlockedRef = useRef(false);
+  const preUnlockingRef = useRef(false);
+  const userPausedRef = useRef(false);
+  const fadeRafRef = useRef(null);
+  const showHudRef = useRef(showHud);
   const volumeRef = useRef(42);
   const mutedRef = useRef(false);
   const prevHomeRef = useRef(isHome);
@@ -28,12 +38,59 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
   const [expanded, setExpanded] = useState(false);
 
   const currentTrack = TRACKS[trackIdx] || TRACKS[0];
+  showHudRef.current = showHud;
 
-  // Clear initial mount entrance phase cleanly
+  const cancelFade = () => {
+    if (fadeRafRef.current) {
+      cancelAnimationFrame(fadeRafRef.current);
+      fadeRafRef.current = null;
+    }
+  };
+
+  const playWithFadeIn = (durationMs = 720) => {
+    const audio = audioRef.current;
+    if (!audio || userPausedRef.current) return Promise.resolve(false);
+    preUnlockingRef.current = false;
+    cancelFade();
+    const targetVol = Math.max(0, Math.min(1, volumeRef.current / 100));
+    audio.muted = mutedRef.current;
+    audio.volume = mutedRef.current ? 0 : Math.min(0.04, targetVol);
+
+    return audio
+      .play()
+      .then(() => {
+        autoAttemptedRef.current = true;
+        setIsPlaying(true);
+        if (mutedRef.current || targetVol <= 0.04 || durationMs <= 0) {
+          audio.volume = targetVol;
+          return true;
+        }
+        const startTime = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - startTime) / durationMs);
+          // Smooth ease-out curve from quiet fade-in to target BGM volume
+          const eased = 1 - Math.pow(1 - p, 2);
+          audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100)) * (0.08 + 0.92 * eased);
+          if (p < 1 && !audio.paused && !mutedRef.current) {
+            fadeRafRef.current = requestAnimationFrame(step);
+          } else {
+            audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
+            fadeRafRef.current = null;
+          }
+        };
+        fadeRafRef.current = requestAnimationFrame(step);
+        return true;
+      })
+      .catch(() => false);
+  };
+
+  // Clear initial mount entrance phase cleanly once HUD becomes visible
   useEffect(() => {
+    if (!showHud) return undefined;
+    setHudPhase('entering');
     const t = setTimeout(() => setHudPhase('idle'), 460);
     return () => clearTimeout(t);
-  }, []);
+  }, [showHud]);
 
   // Choreographed route dock transition:
   // - Desktop (>880px): 2-phase edge slide-out (old corner) -> dock swap -> spring slide-in (new corner)
@@ -102,17 +159,33 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
     audio.muted = mutedRef.current;
   }, []);
 
-  // Sync audio element volume & mute
+  // Sync audio element volume & mute (and cancel active fade-in if user adjusts controls)
   useEffect(() => {
     volumeRef.current = volume;
     mutedRef.current = isMuted;
     const audio = audioRef.current;
     if (!audio) return;
-    audio.volume = Math.max(0, Math.min(1, volume / 100));
+    if (!fadeRafRef.current) {
+      audio.volume = Math.max(0, Math.min(1, volume / 100));
+    }
     audio.muted = isMuted;
   }, [volume, isMuted]);
 
-  // Gracefully start BGM on first user gesture anywhere on screen (iOS Safari + Android + Desktop)
+  // Cancel fade-in animation frame on unmount
+  useEffect(() => () => cancelFade(), []);
+
+  // Auto-play Color Your Night smoothly right as Day Transition wipes open into Home Menu
+  useEffect(() => {
+    if (menuEnterCount <= 0) return;
+    const audio = audioRef.current;
+    if (!audio || userPausedRef.current) return;
+    if (!audio.paused && !preUnlockingRef.current) return;
+
+    playWithFadeIn(720);
+  }, [menuEnterCount]);
+
+  // Pre-unlock <audio> silently during Intro/Day Transition so entering Home Menu plays immediately
+  // even on strict iOS Safari / Android Chrome; also serves as fallback if cold-loaded hands-free.
   useEffect(() => {
     const cleanup = () => {
       window.removeEventListener('touchstart', unlockOnGesture);
@@ -129,16 +202,47 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
       if (e.target?.closest?.('.p3r-hud-top')) return;
       const audio = audioRef.current;
       if (!audio) return;
-      audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
-      audio.muted = mutedRef.current;
-      audio
-        .play()
-        .then(() => {
-          autoAttemptedRef.current = true;
-          cleanup();
-          setIsPlaying(true);
-        })
-        .catch(() => {});
+
+      // While Intro Splash or Day Transition is still covering the screen (Home not revealed yet),
+      // silently bless the <audio> element without playing music over the clock ticks.
+      if (!showHudRef.current) {
+        if (preUnlockedRef.current || preUnlockingRef.current) return;
+        preUnlockingRef.current = true;
+        audio.muted = true;
+        audio.volume = 0;
+        audio
+          .play()
+          .then(() => {
+            preUnlockedRef.current = true;
+            if (autoAttemptedRef.current) {
+              preUnlockingRef.current = false;
+              cleanup();
+              return;
+            }
+            // If Home happened to reveal while promise resolved, seamlessly fade in instead of pausing
+            if (showHudRef.current && !userPausedRef.current) {
+              preUnlockingRef.current = false;
+              playWithFadeIn(720).then((ok) => {
+                if (ok) cleanup();
+              });
+              return;
+            }
+            audio.pause();
+            audio.currentTime = 0;
+            audio.muted = mutedRef.current;
+            audio.volume = Math.max(0, Math.min(1, volumeRef.current / 100));
+            preUnlockingRef.current = false;
+          })
+          .catch(() => {
+            audio.muted = mutedRef.current;
+            preUnlockingRef.current = false;
+          });
+        return;
+      }
+
+      playWithFadeIn(520).then((ok) => {
+        if (ok) cleanup();
+      });
     };
 
     window.addEventListener('touchstart', unlockOnGesture, { passive: true });
@@ -152,6 +256,8 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
     const idx = (nextIdx + TRACKS.length) % TRACKS.length;
     setTrackIdx(idx);
     autoAttemptedRef.current = true;
+    userPausedRef.current = !shouldPlay;
+    cancelFade();
     playHoverSfx();
 
     const audio = audioRef.current;
@@ -173,12 +279,15 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
 
   const togglePlay = () => {
     autoAttemptedRef.current = true;
+    cancelFade();
     const audio = audioRef.current;
     if (!audio) return;
     if (isPlaying) {
+      userPausedRef.current = true;
       audio.pause();
       setIsPlaying(false);
     } else {
+      userPausedRef.current = false;
       audio.muted = isMuted;
       audio.volume = Math.max(0, Math.min(1, volume / 100));
       audio
@@ -189,10 +298,12 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
   };
 
   const toggleMute = () => {
+    cancelFade();
     setIsMuted((m) => !m);
   };
 
   const handleVolumeChange = (e) => {
+    cancelFade();
     const val = Number(e.target.value);
     setVolume(val);
     setIsMuted(val === 0);
@@ -210,13 +321,18 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
       <audio
         ref={audioRef}
         preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => {
+          if (!preUnlockingRef.current) setIsPlaying(true);
+        }}
+        onPause={() => {
+          if (!preUnlockingRef.current) setIsPlaying(false);
+        }}
         onEnded={() => switchTrack(trackIdx + 1, true)}
       />
 
       {/* Pure Persona 3 Reload Choreographed HUD (Home bottom-left <-> Subpage top-right) */}
-      <div
+      {showHud && (
+        <div
         ref={hudRef}
         className={`p3r-hud-top${dockHome ? ' is-home' : ''}${hudPhase !== 'idle' ? ` is-${hudPhase}` : ''}`}
       >
@@ -344,7 +460,8 @@ export default function BgmPlayer({ locale, onToggleLocale }) {
             </div>
           </div>
         )}
-      </div>
+        </div>
+      )}
     </>
   );
 }

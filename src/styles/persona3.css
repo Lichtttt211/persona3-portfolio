@@ -137,6 +137,125 @@ body,
   background: #ffffff;
 }
 
+/* Razor-sharp Pure-GPU Persona 3 Reload Underwater Ocean Backdrop for AWARDS (/certs)
+   Matches P3R COMMU LIST & P3RL sunlit cyan-to-cobalt water surface with 0 video compression blur! */
+.p3r-bg--underwater {
+  background: #0b47cc;
+}
+
+.p3r-underwater-base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 96% 44% at 48% 2%, rgba(180, 255, 255, 0.94) 0%, rgba(82, 236, 255, 0.58) 32%, rgba(20, 152, 255, 0) 70%),
+    linear-gradient(180deg, #56f7ff 0%, #24cbff 22%, #0f82ff 54%, #0a48cc 82%, #062594 100%);
+}
+
+.p3r-underwater-surface {
+  position: absolute;
+  inset: -7%;
+  width: 114%;
+  height: 114%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.p3r-underwater-surface--a {
+  animation: p3rWaterDriftA 6.8s ease-in-out infinite alternate;
+}
+
+/* Counter-drifting flipped caustic layer creates organic shimmering underwater wave interference */
+.p3r-underwater-surface--b {
+  opacity: 0.44;
+  animation: p3rWaterDriftB 5.4s ease-in-out infinite alternate;
+}
+
+@keyframes p3rWaterDriftA {
+  0% {
+    transform: translate3d(-4.2%, -1.8%, 0) scale3d(1.06, 1.04, 1);
+  }
+  50% {
+    transform: translate3d(0.8%, 2.0%, 0) scale3d(1.10, 1.08, 1);
+  }
+  100% {
+    transform: translate3d(4.4%, -1.2%, 0) scale3d(1.07, 1.05, 1);
+  }
+}
+
+@keyframes p3rWaterDriftB {
+  0% {
+    opacity: 0.34;
+    transform: scaleX(-1) translate3d(-4.6%, 1.8%, 0) scale3d(1.08, 1.06, 1);
+  }
+  50% {
+    opacity: 0.52;
+    transform: scaleX(-1) translate3d(0.6%, -2.2%, 0) scale3d(1.04, 1.09, 1);
+  }
+  100% {
+    opacity: 0.38;
+    transform: scaleX(-1) translate3d(4.8%, 1.4%, 0) scale3d(1.11, 1.05, 1);
+  }
+}
+
+.p3r-underwater-rays {
+  position: absolute;
+  inset: -12% -14% 6%;
+  background:
+    linear-gradient(112deg, transparent 12%, rgba(224, 255, 255, 0.22) 21%, transparent 31%),
+    linear-gradient(116deg, transparent 40%, rgba(176, 252, 255, 0.18) 50%, transparent 61%),
+    linear-gradient(108deg, transparent 67%, rgba(224, 255, 255, 0.16) 76%, transparent 86%);
+  animation: p3rRaysPulse 5.6s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes p3rRaysPulse {
+  from {
+    opacity: 0.52;
+    transform: translate3d(-32px, -6px, 0) skewX(-2deg);
+  }
+  to {
+    opacity: 0.92;
+    transform: translate3d(34px, 6px, 0) skewX(2deg);
+  }
+}
+
+.p3r-underwater-bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p3r-underwater-bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(226, 252, 255, 0.72);
+  background: radial-gradient(circle at 32% 32%, rgba(255, 255, 255, 0.65) 0%, rgba(145, 244, 255, 0.12) 60%, transparent 100%);
+  animation: p3rBubbleRise var(--bub-dur, 11s) linear var(--bub-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rBubbleRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale3d(0.75, 0.75, 1);
+  }
+  12% {
+    opacity: 0.82;
+  }
+  84% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bub-dx, 14px), -106vh, 0) scale3d(1.08, 1.08, 1);
+  }
+}
+
 .p3r-bg-art {
   position: absolute;
   inset: 0;
@@ -792,7 +911,13 @@ body,
 .p3r-portal-layer--incoming .p3r-date-wave,
 .p3r-portal-layer--incoming .p3r-arrow-idle,
 .p3r-portal-layer--incoming .p3r-slink-tarot-float,
-.p3r-portal-layer--incoming .p3r-rank-big.is-max {
+.p3r-portal-layer--incoming .p3r-rank-big.is-max,
+.p3r-portal-layer--incoming .p3r-certs-makoto-stage,
+.p3r-portal-layer--incoming .p3r-tarot-open-float,
+.p3r-portal-layer--incoming .p3r-tarot-open-sway,
+.p3r-portal-layer--incoming .p3r-underwater-surface,
+.p3r-portal-layer--incoming .p3r-underwater-rays,
+.p3r-portal-layer--incoming .p3r-underwater-bubble {
   animation-play-state: paused !important;
 }
 
@@ -1561,6 +1686,25 @@ body,
   .p3r-slink-screen .p3r-sub-guide-btn b {
     border-color: #061028;
   }
+
+  .p3r-certs-screen .p3r-equip-guide-desc {
+    color: #061028;
+    text-shadow:
+      0 0 8px rgba(255, 255, 255, 0.96),
+      0 0 14px rgba(255, 255, 255, 0.92),
+      0 1px 2px #ffffff;
+  }
+
+  .p3r-certs-screen .p3r-equip-guide-rule span {
+    color: #061028;
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.96),
+      0 1px 2px #ffffff;
+  }
+
+  .p3r-certs-screen .p3r-equip-guide-rule i {
+    background: linear-gradient(90deg, rgba(6, 16, 40, 0.72), rgba(6, 16, 40, 0.22));
+  }
 }
 
 .p3r-action-link {
@@ -2079,8 +2223,10 @@ body,
 
 .p3r-tarot-face--front {
   transform: rotateY(0deg) translateZ(1px);
-  border: 2px solid var(--p3-white);
-  box-shadow: 10px 10px 0 var(--p3-navy-deep);
+  border: 1.5px solid #070d20;
+  box-shadow:
+    6px 8px 0 rgba(5, 16, 62, 0.34),
+    0 8px 20px rgba(4, 14, 58, 0.28);
   background: var(--p3-navy-deep);
 }
 
@@ -2100,8 +2246,10 @@ body,
 .p3r-tarot-face--back {
   transform: rotateY(180deg) translateZ(1px);
   overflow: hidden;
-  border: 2px solid var(--p3-white);
-  box-shadow: -10px 10px 0 var(--p3-navy-deep);
+  border: 1.5px solid #070d20;
+  box-shadow:
+    -6px 8px 0 rgba(5, 16, 62, 0.34),
+    0 8px 20px rgba(4, 14, 58, 0.28);
   background: var(--p3-navy-deep);
 }
 
@@ -2402,7 +2550,53 @@ body,
 }
 
 .p3r-quest-layout--certs {
-  grid-template-columns: minmax(520px, 1.38fr) minmax(240px, 0.62fr);
+  grid-template-columns: minmax(430px, 45.5vw) 1fr minmax(220px, 22vw);
+  gap: 16px;
+  padding: 62px 28px 82px 32px;
+  align-items: stretch;
+  pointer-events: none;
+}
+
+/* Authentic P3R / P3RL right-side slate-grey diagonal stripe + wide pure-white wedge + giant AWARDS watermark */
+.p3r-certs-white-slash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: #ffffff;
+  clip-path: polygon(77.5% 0, 100% 0, 100% 100%, 72.5% 100%);
+  overflow: hidden;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.p3r-certs-screen.is-hand-open .p3r-certs-white-slash {
+  transform: translate3d(5.5%, 0, 0);
+}
+
+.p3r-certs-white-slash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #9aa7c4;
+  clip-path: polygon(77.5% 0, 81% 0, 76% 100%, 72.5% 100%);
+}
+
+.p3r-certs-slash-word {
+  position: absolute;
+  right: -1.8vw;
+  top: 52%;
+  font-family: var(--font-p3r-heavy);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(96px, 10.8vw, 164px);
+  line-height: 0.84;
+  letter-spacing: -4px;
+  color: rgba(154, 158, 168, 0.56);
+  transform: translateY(-50%) rotate(-76deg);
+  transform-origin: center;
+  user-select: none;
+  white-space: nowrap;
 }
 
 /* Giant Midnight-Navy Tilted Quest Ledger Slab (exact match to P3R QUEST screen, zero offscreen filter cost) */
@@ -3408,13 +3602,235 @@ body,
   font-size: clamp(46px, 4.4vw, 68px);
 }
 
-/* Certs Side Arcana Plate */
+/* ==========================================================================
+   AWARDS / CERTS — P3RL / P3R COMMU LIST FULL-HEIGHT MAKOTO + SLEEK LIST CARD
+   ========================================================================== */
+
+/* Direct child of .p3r-certs-screen (100% immune to transform containing-block traps!)
+   Top tucked -12px above viewport so breathing animation NEVER exposes a horizontal top cut line! */
+.p3r-certs-makoto-wrap {
+  position: fixed;
+  top: -12px;
+  bottom: -4px;
+  left: 59%;
+  height: calc(100vh + 16px);
+  transform: translate3d(-48%, 0, 0);
+  z-index: 4;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  pointer-events: none;
+  animation: p3rCertsMakotoIn 0.44s var(--ease-pop) 0.06s both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rCertsMakotoIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-42%, 16px, 0) scale3d(0.97, 0.97, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-48%, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.p3r-certs-makoto-stage {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 960 / 1080;
+  pointer-events: none;
+  animation: p3rMakotoBreath 3.4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes p3rMakotoBreath {
+  from { transform: translate3d(-0.25%, -0.25%, 0); }
+  to { transform: translate3d(0.25%, 0.25%, 0); }
+}
+
+.p3r-certs-makoto-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(-8px 6px 0 rgba(8, 36, 128, 0.14));
+}
+
+/* 7-frame pure-GPU horizontal hand sprite viewport (0=closed grip <-> 6=open palm) */
+.p3r-certs-hand-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p3r-certs-hand-strip {
+  display: block;
+  width: 700%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Exact sub-pixel Tarot card slot locked to native 1080p 960x1080 Makoto hand geometry */
+.p3r-certs-card-slot {
+  position: absolute;
+  left: 44.90%;
+  top: 27.50%;
+  width: 18.13%;
+  height: 24.63%;
+  transform: translate3d(-50%, -50%, 0) rotate(3.4deg) scale3d(1, 1, 1);
+  z-index: 2;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  perspective: 950px;
+  transition: transform 0.42s cubic-bezier(0.22, 1.15, 0.36, 1);
+  will-change: transform;
+}
+
+.p3r-certs-card-slot.is-open {
+  transform: translate3d(-55%, -46%, 0) rotate(5.4deg) scale3d(1.30, 1.30, 1);
+}
+
+.p3r-certs-card-slot.is-open .p3r-tarot-face--front {
+  box-shadow:
+    8px 11px 0 rgba(5, 16, 62, 0.38),
+    0 14px 28px rgba(4, 14, 58, 0.34);
+}
+
+/* Authentic P3R Underwater Zero-Gravity Tarot Levitation:
+   Two independent pure-sine axes at prime-ratio periods (4.9s buoyancy x 6.7s 3D yaw/roll),
+   starting smoothly at 0 with easeOutSine/easeInOutSine/easeInSine -> ZERO stops, ZERO robotic bounce, ZERO flip snap! */
+.p3r-tarot-open-float,
+.p3r-tarot-open-sway {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p3r-certs-card-slot.is-open .p3r-tarot-open-float {
+  animation: p3rOpenCardBuoyancy 4.9s linear 0.32s infinite;
+  will-change: transform;
+}
+
+.p3r-certs-card-slot.is-open .p3r-tarot-open-sway {
+  animation: p3rOpenCardSway 6.7s linear 0.32s infinite;
+  will-change: transform;
+}
+
+@keyframes p3rOpenCardBuoyancy {
+  0% {
+    transform: translate3d(0, 0px, 0);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  25% {
+    transform: translate3d(0, -5px, 0);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  75% {
+    transform: translate3d(0, 3.5px, 0);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+}
+
+@keyframes p3rOpenCardSway {
+  0% {
+    transform: rotateY(0deg) rotateX(0deg) rotateZ(0deg);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  25% {
+    transform: rotateY(9.5deg) rotateX(-2.2deg) rotateZ(1.5deg);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  75% {
+    transform: rotateY(-9.5deg) rotateX(2.2deg) rotateZ(-1.5deg);
+    animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+  }
+  100% {
+    transform: rotateY(0deg) rotateX(0deg) rotateZ(0deg);
+  }
+}
+
+/* Original P3R Tilted Midnight-Navy Quest Slab + Waving AWARDS Header inside /certs */
+.p3r-certs-screen .p3r-quest-slab {
+  grid-column: 1 / 2;
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.p3r-certs-ledger-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.p3r-cert-reveal-pill {
+  border: 1.5px solid rgba(113, 255, 248, 0.78);
+  background: rgba(6, 18, 64, 0.94);
+  color: #71fff8;
+  font-family: var(--font-condensed);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.1px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transform: skewX(-10deg);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.p3r-cert-reveal-pill:hover,
+.p3r-cert-reveal-pill.is-open {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #06102c;
+}
+
+/* Right Side (Desktop Only): Centered & Enlarged P3R Dialogue Plaque across Makoto + White Wedge */
 .p3r-cert-side {
+  grid-column: 2 / 4;
+  position: relative;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.p3r-tarot-tilt--grip {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.p3r-tarot-aura--grip {
+  inset: -26% -42%;
+  width: auto;
+  height: auto;
+  left: -42%;
+  top: -26%;
+  transform: none;
 }
 
 .p3r-cert-arcana-img {
@@ -3426,29 +3842,51 @@ body,
   box-shadow: 10px 10px 0 var(--p3-navy-deep);
 }
 
-/* Authentic P3R Arcana Dialogue Plaque (cobalt triangle wedge + slanted navy trapezoid) */
+.p3r-cert-arcana-img--grip {
+  border: 2px solid #060a16;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(4, 14, 58, 0.14);
+}
+
 .p3r-cert-side-note {
-  width: 100%;
+  position: relative;
+  z-index: 7;
+  width: clamp(395px, 35vw, 490px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-top: 4px;
+  pointer-events: auto;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 1200px) and (min-width: 881px) {
+  .p3r-quest-layout--certs {
+    grid-template-columns: minmax(380px, 47vw) 1fr minmax(190px, 21vw);
+  }
+
+  .p3r-certs-makoto-wrap {
+    left: 60%;
+  }
+
+  .p3r-cert-side-note {
+    width: clamp(320px, 38vw, 420px);
+  }
 }
 
 .p3r-cert-side-tag {
   position: relative;
   z-index: 3;
   isolation: isolate;
-  margin-left: 16px;
-  margin-bottom: -13px;
-  padding: 2px 20px 2px 10px;
+  margin-left: 20px;
+  margin-bottom: -14px;
+  padding: 3px 24px 3px 12px;
   background: transparent;
   color: #3cf4ff;
   font-family: var(--font-body);
   font-weight: 700;
   font-style: italic;
-  font-size: 18px;
-  letter-spacing: 0.6px;
+  font-size: 22px;
+  letter-spacing: 0.7px;
   text-shadow: 0 2px 10px rgba(3, 10, 42, 0.85);
 }
 
@@ -3456,10 +3894,10 @@ body,
   content: '';
   position: absolute;
   z-index: -1;
-  left: -14px;
-  top: -10px;
-  width: calc(100% + 36px);
-  height: calc(100% + 18px);
+  left: -16px;
+  top: -11px;
+  width: calc(100% + 42px);
+  height: calc(100% + 20px);
   background: linear-gradient(122deg, #1b4bff 0%, #0625eb 66%, #0216be 100%);
   clip-path: polygon(0% 60%, 100% 0%, 72% 100%);
   pointer-events: none;
@@ -3470,32 +3908,32 @@ body,
   z-index: 2;
   width: 100%;
   background: rgba(5, 11, 44, 0.96);
-  padding: 20px 26px 14px 22px;
-  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  border-bottom: 3px solid var(--p3-pink);
+  padding: 22px 30px 17px 26px;
+  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  border-bottom: 3.5px solid var(--p3-pink);
 }
 
 .p3r-cert-side-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .p3r-cert-side-rank {
   font-family: var(--font-condensed);
   font-style: italic;
-  font-size: 13px;
-  letter-spacing: 1.2px;
-  color: rgba(226, 245, 255, 0.82);
+  font-size: 15px;
+  letter-spacing: 1.3px;
+  color: rgba(226, 245, 255, 0.86);
 }
 
 .p3r-cert-side-body p {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.42;
+  line-height: 1.44;
   color: var(--p3-white);
 }
 
@@ -5397,7 +5835,7 @@ body,
     flex-direction: column-reverse;
     width: 100%;
     max-width: 100%;
-    padding: 58px 12px 76px;
+    padding: 58px 12px 92px;
     gap: 14px;
     flex: none;
   }
@@ -5408,6 +5846,125 @@ body,
     width: 100%;
     max-width: 100%;
     min-width: 0;
+  }
+
+  .p3r-quest-layout--certs {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(272px, 36.5vh, 332px) 12px 118px;
+    gap: 18px;
+    pointer-events: none;
+  }
+
+  .p3r-certs-white-slash {
+    display: block;
+    z-index: 2;
+    clip-path: polygon(91% 0, 100% 0, 100% 100%, 82% 100%);
+    opacity: 0.94;
+  }
+
+  .p3r-certs-white-slash::before {
+    clip-path: polygon(91% 0, 93.8% 0, 84.8% 100%, 82% 100%);
+  }
+
+  .p3r-certs-slash-word {
+    font-size: 58px;
+    right: -28px;
+    top: 72%;
+    opacity: 0.42;
+  }
+
+  /* Scrollable full-height Makoto + Tarot card on mobile: scrolls smoothly WITH the AWARDS table
+     so waving AWARDS never slides over the card, with a soft bottom fade into the cobalt ocean! */
+  .p3r-certs-makoto-wrap {
+    position: absolute;
+    top: -10px;
+    bottom: auto;
+    left: 52%;
+    height: calc(100vh + 14px);
+    height: calc(100dvh + 14px);
+    transform: translate3d(-49%, 0, 0);
+    animation: none;
+    z-index: 4;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 90%, transparent 100%);
+  }
+
+  .p3r-certs-makoto-stage {
+    height: 100%;
+    aspect-ratio: 960 / 1080;
+  }
+
+  .p3r-certs-card-slot.is-open {
+    transform: translate3d(-54%, -46%, 0) rotate(5.2deg) scale3d(1.22, 1.22, 1);
+  }
+
+  .p3r-certs-screen .p3r-quest-slab {
+    width: 100%;
+    position: relative;
+    z-index: 15;
+    pointer-events: auto;
+  }
+
+  .p3r-certs-screen .p3r-quest-watermark {
+    display: flex;
+    top: -32px;
+    left: 6px;
+    font-size: 42px;
+    z-index: 4;
+  }
+
+  .p3r-certs-ledger-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .p3r-cert-reveal-pill {
+    font-size: 11.5px;
+    padding: 5px 9px;
+  }
+
+  /* Show Persona 3 Reload Arcana Dialogue Plaque on mobile right between Makoto's hand & AWARDS slab */
+  .p3r-cert-side {
+    display: flex;
+    grid-column: auto;
+    height: auto;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 16;
+    pointer-events: auto;
+  }
+
+  .p3r-cert-side-note {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .p3r-cert-side-tag {
+    font-size: 18px;
+    margin-left: 14px;
+    margin-bottom: -12px;
+    padding: 2px 18px 2px 10px;
+  }
+
+  .p3r-cert-side-body {
+    padding: 18px 20px 13px 18px;
+  }
+
+  .p3r-cert-side-rank {
+    font-size: 13px;
+  }
+
+  .p3r-cert-side-body p {
+    font-size: 13px;
+  }
+
+  .p3r-cert-arcana-img--grip {
+    border-width: 2px;
   }
 
   .p3r-quest-slab {
@@ -5524,7 +6081,7 @@ body,
     flex-direction: column;
     width: 100%;
     max-width: 100%;
-    padding: 52px 12px 24px;
+    padding: 52px 12px 92px;
     gap: 14px;
     flex: none;
   }
@@ -6632,7 +7189,7 @@ body,
 
   .p3r-stats-content {
     height: auto;
-    padding: 0 10px calc(72px + env(safe-area-inset-bottom));
+    padding: 0 10px calc(112px + env(safe-area-inset-bottom));
     gap: 12px;
     justify-content: flex-start;
   }
@@ -7408,6 +7965,1405 @@ body,
   .p3r-date-hud.mounted {
     transform: translate3d(0, 0, 0) scale(0.62);
   }
+}
+
+/* ==========================================================================
+   PERSONA 3 RELOAD MOONLIGHT CLASSROOM INTRO SPLASH CURTAIN (Pure GPU 60fps)
+   ========================================================================== */
+
+.p3r-intro-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.p3r-intro-root--peak,
+.p3r-intro-root--wipe-out {
+  pointer-events: none;
+  cursor: default;
+}
+
+.p3r-intro-scene {
+  position: absolute;
+  inset: 0;
+  background: #041038;
+  overflow: hidden;
+}
+
+.p3r-intro-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  user-select: none;
+  pointer-events: none;
+  animation: p3rIntroBgDrift 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+@keyframes p3rIntroBgDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale3d(1.06, 1.06, 1);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale3d(1.01, 1.01, 1);
+  }
+}
+
+.p3r-intro-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    96deg,
+    rgba(2, 12, 54, 0.24) 0%,
+    rgba(4, 22, 92, 0.04) 46%,
+    rgba(2, 10, 42, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+/* Bold vertical Persona-blue accent bar hugging the left edge (exact P3R splash silhouette) */
+.p3r-intro-blue-bar {
+  position: absolute;
+  left: 0;
+  top: 25.5%;
+  width: clamp(26px, 3.8vw, 56px);
+  height: clamp(168px, 33vh, 290px);
+  background: #0010c8;
+  box-shadow: 0 12px 32px rgba(0, 12, 92, 0.45);
+  z-index: 2;
+  animation: p3rIntroBarIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rIntroBarIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.p3r-intro-typo {
+  position: absolute;
+  left: clamp(32px, 4.4vw, 68px);
+  top: 22%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vh, 10px);
+  user-select: none;
+}
+
+.p3r-intro-eyebrow {
+  font-family: 'Archivo Black', 'Helvetica Neue', Arial, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(16px, 2.05vw, 30px);
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  text-shadow: 0 3px 14px rgba(0, 14, 72, 0.55);
+  animation: p3rIntroEyebrowIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rIntroEyebrowIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.p3r-intro-title-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.p3r-intro-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Archivo Black', 'Helvetica Neue', Arial, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(44px, 5.8vw, 90px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.p3r-intro-title--outline {
+  color: transparent;
+  -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.94);
+}
+
+/* Solid pure-white fill sweeping diagonally from bottom-left -> top-right across outline letters */
+.p3r-intro-title--fill {
+  position: absolute;
+  inset: 0;
+  color: #ffffff;
+  text-shadow: 0 6px 24px rgba(0, 16, 86, 0.38);
+  clip-path: polygon(-25% 100%, 0% 100%, -25% 0%, -50% 0%);
+  animation: p3rIntroTitleSweep 1.05s cubic-bezier(0.36, 0.08, 0.24, 1) 0.14s forwards;
+  will-change: clip-path;
+}
+
+@keyframes p3rIntroTitleSweep {
+  0% {
+    clip-path: polygon(-25% 100%, 0% 100%, -25% 0%, -50% 0%);
+  }
+  100% {
+    clip-path: polygon(-25% 100%, 155% 100%, 130% 0%, -50% 0%);
+  }
+}
+
+/* Single Pure-GPU Slanted White Wipe Curtain (180vmax x 180vmax covers 100% of every viewport!) */
+.p3r-intro-curtain {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  margin-left: -90vmax;
+  margin-top: -90vmax;
+  background: #ffffff;
+  z-index: 6;
+  pointer-events: none;
+  transform: rotate(15deg) translate3d(0, 92%, 0);
+  will-change: transform;
+}
+
+.p3r-intro-root--wipe-in .p3r-intro-curtain {
+  animation: p3rIntroCurtainIn 0.34s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+.p3r-intro-root--peak .p3r-intro-curtain {
+  transform: rotate(15deg) translate3d(0, 0%, 0);
+}
+
+.p3r-intro-root--wipe-out .p3r-intro-curtain {
+  animation: p3rIntroCurtainOut 0.40s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes p3rIntroCurtainIn {
+  0% {
+    transform: rotate(15deg) translate3d(0, 92%, 0);
+  }
+  100% {
+    transform: rotate(15deg) translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes p3rIntroCurtainOut {
+  0% {
+    transform: rotate(15deg) translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: rotate(15deg) translate3d(0, -92%, 0);
+  }
+}
+
+@media (max-width: 880px) {
+  .p3r-intro-bg {
+    object-position: 50% center;
+  }
+
+  .p3r-intro-blue-bar {
+    top: 17%;
+    width: 24px;
+    height: 152px;
+  }
+
+  .p3r-intro-typo {
+    left: 28px;
+    top: 14.5%;
+    gap: 5px;
+  }
+
+  .p3r-intro-eyebrow {
+    font-size: 16px;
+  }
+
+  .p3r-intro-title {
+    font-size: clamp(44px, 12.6vw, 68px);
+    letter-spacing: -1.6px;
+  }
+
+  .p3r-intro-title--outline {
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
+  }
+}
+
+/* ==========================================================================
+   PERSONA 3 RELOAD LIVE DAY TRANSITION OVERLAY (Pure GPU SVG + CSS, 60fps)
+   ========================================================================== */
+
+.p3r-date-hud.is-clickable {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.p3r-date-hud.is-clickable:hover .p3r-date-content {
+  filter: brightness(1.08);
+}
+
+.p3r-day-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9400;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  --day-step-x: 112px;
+  --day-step-y: 78px;
+}
+
+.p3r-day-root--wipe {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Outer slanted right-to-left wipe frame (pure GPU translate3d, with cobalt bevel stripe on right edge!) */
+.p3r-day-wipe-frame {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.p3r-day-root--wipe .p3r-day-wipe-frame {
+  animation: p3rDaySlantedSweepOut 0.50s cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+@keyframes p3rDaySlantedSweepOut {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-126vw, 0, 0);
+  }
+}
+
+.p3r-day-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 64% 52%, #151b32 0%, #0e111d 68%, #090c16 100%);
+  overflow: hidden;
+  /* Right slanted edge extends smoothly out to +20vw so the cobalt bevel sweeps cleanly across the viewport */
+  right: -20vw;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18vw) 100%, 0 100%);
+}
+
+/* Glowing Persona cobalt bevel stripe riding the exact slanted trailing edge of the exit wipe! */
+.p3r-day-exit-bevel {
+  position: absolute;
+  top: -10vh;
+  bottom: -10vh;
+  right: -13vw;
+  width: 6.5vw;
+  min-width: 34px;
+  background: linear-gradient(90deg, rgba(16, 78, 232, 0.96) 0%, #2486ff 55%, rgba(84, 198, 255, 0.85) 100%);
+  transform: skewX(-16deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.p3r-day-root--wipe .p3r-day-exit-bevel {
+  opacity: 1;
+}
+
+/* Initial solid Persona cobalt flash (0:00.0 - 0:00.45 of WVC46ey-IgU!) that opens into dark slate */
+.p3r-day-cobalt-flash {
+  position: absolute;
+  inset: 0;
+  right: 20vw;
+  background: #0c52ce;
+  z-index: 9;
+  pointer-events: none;
+  animation: p3rDayCobaltFlashOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+  will-change: opacity, transform;
+}
+
+@keyframes p3rDayCobaltFlashOut {
+  0% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.18);
+  }
+}
+
+/* Giant Right-Side Full Moon Countdown & Concentric Radar Arcs (visible cleanly across sash like P3R!) */
+.p3r-day-limit-bg {
+  position: absolute;
+  right: 24vw;
+  top: 63%;
+  transform: translate3d(0, -48%, 0);
+  width: clamp(280px, 34vw, 460px);
+  height: clamp(280px, 34vw, 460px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  animation: p3rDayFadeIn 0.45s ease-out 0.22s both;
+  transition: opacity 0.36s ease;
+}
+
+.p3r-day-root--retract .p3r-day-limit-bg,
+.p3r-day-root--wipe .p3r-day-limit-bg {
+  opacity: 0;
+}
+
+@keyframes p3rDayFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, -48%, 0) scale3d(0.94, 0.94, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, -48%, 0) scale3d(1, 1, 1);
+  }
+}
+
+.p3r-day-radar-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.p3r-day-limit-val {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.85;
+  animation: p3rDayLimitPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes p3rDayLimitPop {
+  0% {
+    opacity: 0.25;
+    transform: translate3d(0, -16px, 0) scale3d(1.12, 1.12, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.p3r-day-limit-tag {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: clamp(16px, 1.6vw, 24px);
+  letter-spacing: 3px;
+  color: rgba(154, 210, 255, 0.56);
+}
+
+.p3r-day-limit-val strong {
+  font-family: 'Archivo Black', var(--font-p3r-heavy);
+  font-weight: 400;
+  font-size: clamp(104px, 12vw, 176px);
+  letter-spacing: -6px;
+  color: rgba(118, 186, 255, 0.34);
+}
+
+/* Diagonal Cobalt Blue Month Sash (carved open from solid cobalt -> glides up-right out in 'retract') */
+.p3r-day-sash {
+  position: absolute;
+  left: -18vw;
+  top: 46%;
+  width: 144vw;
+  height: clamp(114px, 19vh, 182px);
+  background: linear-gradient(96deg, #0b5be0 0%, #0c52ce 54%, #0941b4 100%);
+  transform-origin: center center;
+  transform: translate3d(0, -50%, 0) rotate(15deg) scaleY(1);
+  z-index: 2;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 16, 78, 0.42);
+  animation: p3rDaySashCarveIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rDaySashCarveIn {
+  0% {
+    transform: translate3d(0, -50%, 0) rotate(15deg) scaleY(4.5);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0) rotate(15deg) scaleY(1);
+  }
+}
+
+/* Authentic P3R Retract (out_10fps.jpg row 3!): Sash & 2026/12 slide up-right & pinch out cleanly */
+.p3r-day-root--retract .p3r-day-sash,
+.p3r-day-root--wipe .p3r-day-sash {
+  animation: p3rDaySashGlideOut 0.44s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes p3rDaySashGlideOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) rotate(15deg) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10vw, -165%, 0) rotate(15deg) scaleY(0.12);
+  }
+}
+
+/* Expanding Concentric Cobalt Ripple Waves inside the Sash when Today locks in */
+.p3r-day-ripples {
+  position: absolute;
+  left: 56%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.p3r-day-ripple {
+  position: absolute;
+  left: -180px;
+  top: -180px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 14px solid rgba(112, 196, 255, 0.36);
+  opacity: 0;
+  transform: scale3d(0.18, 0.18, 1);
+  will-change: transform, opacity;
+}
+
+.p3r-day-root--advance .p3r-day-ripple--1 {
+  animation: p3rDayRippleBloom 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+}
+
+.p3r-day-root--advance .p3r-day-ripple--2 {
+  border-width: 10px;
+  border-color: rgba(164, 224, 255, 0.28);
+  animation: p3rDayRippleBloom 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.34s forwards;
+}
+
+.p3r-day-root--advance .p3r-day-ripple--3 {
+  border-width: 6px;
+  border-color: rgba(255, 255, 255, 0.24);
+  animation: p3rDayRippleBloom 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.48s forwards;
+}
+
+@keyframes p3rDayRippleBloom {
+  0% {
+    opacity: 0.92;
+    transform: scale3d(0.16, 0.16, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.55, 1.55, 1);
+  }
+}
+
+/* Year, Month Name & Giant Bold Month Number gliding up inside Left Side of Blue Sash */
+.p3r-day-month-block {
+  position: absolute;
+  left: 20vw;
+  top: 50%;
+  transform: translate3d(0, -50%, 0) rotate(-15deg);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  color: #ffffff;
+  z-index: 2;
+  animation: p3rDayMonthRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rDayMonthRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 10%, 0) rotate(-15deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) rotate(-15deg);
+  }
+}
+
+.p3r-day-month-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.04;
+}
+
+.p3r-day-year {
+  font-family: 'Archivo Black', var(--font-p3r-heavy);
+  font-weight: 400;
+  font-size: clamp(20px, 2.2vw, 34px);
+  letter-spacing: -0.5px;
+}
+
+.p3r-day-month-name {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(14px, 1.35vw, 22px);
+  letter-spacing: 0.2px;
+  opacity: 0.94;
+}
+
+.p3r-day-month-num {
+  font-family: 'Archivo Black', var(--font-p3r-heavy);
+  font-weight: 400;
+  font-size: clamp(78px, 11vw, 158px);
+  line-height: 0.82;
+  letter-spacing: -5px;
+}
+
+/* Intersecting White Diagonal Hairline & Calendar Date Staircase */
+.p3r-day-rail-anchor {
+  position: absolute;
+  left: 58vw;
+  top: 53%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+}
+
+/* Hairline shoots bottom-left -> top-right on enter, retracts cleanly top-right -> bottom-left in 'retract'! */
+.p3r-day-hairline {
+  position: absolute;
+  left: -115vmax;
+  top: -1px;
+  width: 230vmax;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.94);
+  transform-origin: left center;
+  transform: rotate(-35deg) scaleX(1);
+  animation: p3rDayLineShoot 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+  will-change: transform;
+}
+
+@keyframes p3rDayLineShoot {
+  0% {
+    transform: rotate(-35deg) scaleX(0);
+  }
+  100% {
+    transform: rotate(-35deg) scaleX(1);
+  }
+}
+
+.p3r-day-root--retract .p3r-day-hairline,
+.p3r-day-root--wipe .p3r-day-hairline {
+  animation: p3rDayLineRetract 0.50s cubic-bezier(0.4, 0, 0.2, 1) 0.14s forwards;
+}
+
+@keyframes p3rDayLineRetract {
+  0% {
+    transform: rotate(-35deg) scaleX(1);
+  }
+  100% {
+    transform: rotate(-35deg) scaleX(0);
+  }
+}
+
+.p3r-day-track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(var(--day-step-x), calc(var(--day-step-y) * -1), 0);
+  transition: transform 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.p3r-day-track.is-advanced {
+  transform: translate3d(0, 0, 0);
+}
+
+.p3r-day-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(
+    calc(var(--day-idx) * var(--day-step-x)),
+    calc(var(--day-idx) * var(--day-step-y) * -1),
+    0
+  );
+  transition: opacity 0.42s ease;
+  opacity: 0.72;
+}
+
+.p3r-day-node.is-past {
+  opacity: 0.9;
+}
+
+.p3r-day-node.is-focused {
+  opacity: 1;
+}
+
+/* Sequential bottom-left -> top-right pop-in & reverse top-right -> bottom-left cascade-out! */
+.p3r-day-node-anim {
+  position: relative;
+  animation: p3rDayNodeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 280ms) both;
+  will-change: transform, opacity;
+}
+
+@keyframes p3rDayNodeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14px, 10px, 0) scale3d(0.86, 0.86, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.p3r-day-root--retract .p3r-day-node-anim,
+.p3r-day-root--wipe .p3r-day-node-anim {
+  animation: p3rDayNodeOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) var(--exit-delay, 120ms) forwards;
+}
+
+@keyframes p3rDayNodeOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-14px, 10px, 0) scale3d(0.84, 0.84, 1);
+  }
+}
+
+/* Date Number + Weekday positioned cleanly above-left of the white diagonal hairline */
+.p3r-day-label {
+  position: absolute;
+  right: 26px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  color: #ffffff;
+  transform-origin: right bottom;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p3r-day-node.is-focused .p3r-day-label {
+  transform: scale3d(1.12, 1.12, 1);
+}
+
+.p3r-day-num {
+  font-family: 'Archivo Black', var(--font-p3r-heavy);
+  font-weight: 400;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 0.9;
+  letter-spacing: -1.5px;
+}
+
+.p3r-day-dow {
+  position: relative;
+  font-family: 'Archivo Black', var(--font-ui);
+  font-weight: 400;
+  font-size: clamp(13px, 1.3vw, 20px);
+  letter-spacing: 0.5px;
+  padding-bottom: 4px;
+}
+
+/* Iconic P3R red weekend underline on SAT / SUN */
+.p3r-day-dow.is-weekend::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: #f22e42;
+}
+
+/* Astronomical Moon Phase Disc positioned cleanly below-right of the white diagonal hairline */
+.p3r-day-moon-wrap {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  width: clamp(38px, 4.2vw, 58px);
+  height: clamp(38px, 4.2vw, 58px);
+  transition: transform 0.44s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.p3r-day-node.is-focused .p3r-day-moon-wrap {
+  transform: scale3d(1.22, 1.22, 1);
+}
+
+.p3r-day-moon-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 8, 36, 0.45));
+}
+
+.p3r-day-moon-svg.is-active {
+  filter: drop-shadow(0 0 14px rgba(255, 226, 38, 0.55));
+}
+
+@media (max-width: 880px) {
+  .p3r-day-root {
+    --day-step-x: 72px;
+    --day-step-y: 50px;
+  }
+
+  .p3r-day-limit-bg {
+    right: 19vw;
+    top: 66%;
+    width: 240px;
+    height: 240px;
+  }
+
+  .p3r-day-limit-val strong {
+    font-size: 96px;
+    letter-spacing: -4px;
+  }
+
+  .p3r-day-sash {
+    left: -24vw;
+    width: 156vw;
+    height: clamp(92px, 13.5vh, 126px);
+    top: 49%;
+  }
+
+  .p3r-day-month-block {
+    left: 27vw;
+    gap: 8px;
+  }
+
+  .p3r-day-year {
+    font-size: 16px;
+  }
+
+  .p3r-day-month-name {
+    font-size: 11.5px;
+  }
+
+  .p3r-day-month-num {
+    font-size: 62px;
+    letter-spacing: -3px;
+  }
+
+  .p3r-day-rail-anchor {
+    left: 60%;
+    top: 52%;
+  }
+
+  .p3r-day-label {
+    right: 18px;
+    bottom: 8px;
+    gap: 5px;
+  }
+
+  .p3r-day-num {
+    font-size: 26px;
+  }
+
+  .p3r-day-dow {
+    font-size: 11px;
+    padding-bottom: 3px;
+  }
+
+  .p3r-day-dow.is-weekend::after {
+    height: 2.5px;
+  }
+
+  .p3r-day-moon-wrap {
+    left: 12px;
+    top: 6px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ==========================================================================
+   AUTHENTIC PERSONA 3 RELOAD SUBPAGE IDLE ANIMATIONS (ZERO-JS PURE-GPU 60FPS)
+   Zero canvas uploads on subpages, zero scale() on drop-shadow/mask portraits,
+   zero inner-SVG repaints — every layer runs strictly on the GPU compositor!
+   ========================================================================== */
+
+/* 0. Pure-GPU Subpage Ambient Particle Layer (0ms JS/frame, contain: strict) */
+.p3r-sub-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  --pt-accent: #48ecff;
+}
+
+/* Rising Fresnel-rimmed translucent underwater bubble */
+.p3r-pt-bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(215, 248, 255, 0.72);
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.14) 36%,
+    transparent 70%
+  );
+  will-change: transform, opacity;
+  animation: p3rPtRise var(--pt-dur, 9.5s) linear var(--pt-delay, 0s) infinite;
+}
+
+/* Rising crystalline P3R glass shard (diamond polygon, hero-accented) */
+.p3r-pt-shard {
+  position: absolute;
+  bottom: -26px;
+  background: var(--pt-accent, #48ecff);
+  clip-path: polygon(50% 0%, 82% 48%, 42% 100%, 16% 42%);
+  will-change: transform, opacity;
+  animation: p3rPtShardRise var(--pt-dur, 10.5s) linear var(--pt-delay, 0s) infinite;
+}
+
+/* Works luminous underwater cyan light mote */
+.p3r-pt-mote {
+  position: absolute;
+  bottom: -18px;
+  border-radius: 50%;
+  background: rgba(185, 248, 255, 0.92);
+  will-change: transform, opacity;
+  animation: p3rPtRise var(--pt-dur, 9s) linear var(--pt-delay, 0s) infinite;
+}
+
+/* Social Link 4-point Arcana starlight mote */
+.p3r-pt-star {
+  position: absolute;
+  bottom: -20px;
+  background: var(--pt-accent, #63f3ff);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  will-change: transform, opacity;
+  animation: p3rPtRise var(--pt-dur, 10s) linear var(--pt-delay, 0s) infinite;
+}
+
+/* Resume (Equip) -15deg diagonal stencil slashes & HUD '+' glints */
+.p3r-pt-slash {
+  position: absolute;
+  clip-path: polygon(16% 0%, 100% 0%, 84% 100%, 0% 100%);
+  will-change: transform, opacity;
+  animation: p3rPtEquipSlash var(--pt-dur, 11s) linear var(--pt-delay, 0s) infinite;
+}
+
+.p3r-pt-slash--cobalt {
+  background: rgba(0, 102, 255, 0.24);
+}
+
+.p3r-pt-slash--cyan {
+  background: rgba(54, 216, 255, 0.28);
+}
+
+.p3r-pt-slash--white {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.p3r-pt-cross {
+  position: absolute;
+  font-family: var(--font-ui);
+  font-weight: 400;
+  line-height: 1;
+  color: rgba(0, 118, 255, 0.38);
+  will-change: transform, opacity;
+  animation: p3rPtCrossPulse var(--pt-dur, 4.8s) ease-in-out var(--pt-delay, 0s) infinite;
+}
+
+/* Social Link Expanding Concentric Pond-Ripple Rings (pure GPU scale+opacity) */
+.p3r-pt-ripples {
+  position: absolute;
+  left: 62%;
+  top: 52%;
+  width: 0;
+  height: 0;
+}
+
+.p3r-pt-ripple {
+  position: absolute;
+  left: -180px;
+  top: -180px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 2px solid var(--pt-accent, #63f3ff);
+  will-change: transform, opacity;
+  animation: p3rPtPondRipple 6.6s cubic-bezier(0.18, 0.65, 0.35, 1) infinite;
+}
+
+.p3r-pt-ripple--2 {
+  animation-delay: -2.2s;
+}
+
+.p3r-pt-ripple--3 {
+  animation-delay: -4.4s;
+}
+
+@keyframes p3rPtRise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.46;
+  }
+  85% {
+    opacity: 0.36;
+  }
+  100% {
+    transform: translate3d(var(--pt-dx, 14px), -108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes p3rPtShardRise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.32;
+  }
+  84% {
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate3d(var(--pt-dx, -16px), -108vh, 0) rotate(145deg);
+    opacity: 0;
+  }
+}
+
+@keyframes p3rPtEquipSlash {
+  0% {
+    transform: translate3d(-60px, 24px, 0) rotate(-15deg);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  84% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(180px, -48px, 0) rotate(-15deg);
+    opacity: 0;
+  }
+}
+
+@keyframes p3rPtCrossPulse {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes p3rPtPondRipple {
+  0% {
+    transform: scale(0.14);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+/* Reduce particle count & expensive video-overlay backdrop blur cleanly on mobile screens */
+@media (max-width: 880px) {
+  .p3r-sub-particles > span:nth-child(even) {
+    display: none;
+  }
+
+  .p3r-pt-ripples {
+    left: 72%;
+    top: 34%;
+  }
+
+  .p3r-lang-btn,
+  .p3r-bgm-bar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(8, 22, 62, 0.72);
+  }
+}
+
+/* 1. STATUS (/about): Pure translate3d Breathing (0 drop-shadow/mask re-raster!) */
+.p3r-stats-portrait-img {
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.p3r-stats-portrait-img.p3r-portrait-cutin {
+  animation:
+    p3rPortraitCutin 0.4s var(--ease-pop) 0.06s both,
+    p3rStatusHeroBreath 5.4s ease-in-out 0.52s infinite;
+}
+
+.p3r-stats-portrait-ghost {
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.p3r-stats-portrait-ghost.p3r-ghost-lag {
+  animation:
+    p3rGhostLag 0.48s var(--ease-pop) 0.12s both,
+    p3rStatusGhostDrift 6.7s ease-in-out 0.66s infinite;
+}
+
+@keyframes p3rStatusHeroBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes p3rStatusGhostDrift {
+  0%, 100% {
+    transform: translate3d(-26px, 14px, 0) scale(1.01);
+  }
+  50% {
+    transform: translate3d(-33px, 10px, 0) scale(1.01);
+  }
+}
+
+@media (max-width: 880px) {
+  .p3r-stats-portrait-ghost.p3r-ghost-lag {
+    animation:
+      p3rGhostLag 0.48s var(--ease-pop) 0.12s both,
+      p3rStatusGhostDriftMobile 6.7s ease-in-out 0.66s infinite;
+  }
+
+  @keyframes p3rStatusGhostDriftMobile {
+    0%, 100% {
+      transform: translate3d(-14px, 8px, 0) scale(1.01);
+    }
+    50% {
+      transform: translate3d(-18px, 5px, 0) scale(1.01);
+    }
+  }
+}
+
+/* Status Specialty Starburst Gentle Pulse */
+.p3r-atk-burst {
+  transform-origin: center center;
+  animation:
+    p3rBurstPop 0.38s var(--ease-pop) 0.16s both,
+    p3rStarburstPulse 4.2s ease-in-out 0.62s infinite;
+}
+
+@keyframes p3rStarburstPulse {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+/* Status Top Hero Mini-Meters Periodic Specular Light-Sweep (lightweight 2-bar sheen) */
+.p3r-mini-track i {
+  position: relative;
+  overflow: hidden;
+}
+
+.p3r-mini-track i::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto -2px 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-24deg);
+  animation: p3rBarSheen 4.8s cubic-bezier(0.37, 0, 0.63, 1) 0.9s infinite;
+  pointer-events: none;
+}
+
+@keyframes p3rBarSheen {
+  0%, 60% {
+    transform: translate3d(-160%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+  66% {
+    opacity: 0.92;
+  }
+  92% {
+    transform: translate3d(380%, 0, 0) skewX(-24deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(400%, 0, 0) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+/* Status -> Social Stats Overlay: Opacity/Translate Breathing (0 drop-shadow re-raster!) */
+.p3r-sstats-overlay.is-open .p3r-sstats-ring--left {
+  animation:
+    p3rSstatsRingIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both,
+    p3rSstatsRingPulse 4.9s ease-in-out 0.72s infinite;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-ring--right {
+  animation:
+    p3rSstatsRingIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both,
+    p3rSstatsRingPulse 5.4s ease-in-out 0.82s infinite;
+}
+
+.p3r-sstats-overlay.is-open .p3r-sstats-prism {
+  animation:
+    p3rSstatsPrismIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both,
+    p3rSstatsPrismBreath 4.4s ease-in-out 0.56s infinite;
+}
+
+@keyframes p3rSstatsRingPulse {
+  0%, 100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 0.98;
+  }
+}
+
+@keyframes p3rSstatsPrismBreath {
+  0%, 100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* 2. WORKS (/works): Pure-CSS GPU-Composited Velvet Lattice Drift (0 SVG repaints!) */
+.p3r-works-lattice-css {
+  position: absolute;
+  inset: -260px;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #000030 4.5px, transparent 5px),
+    linear-gradient(to right, #000030 2.2px, transparent 2.2px),
+    linear-gradient(to bottom, #000030 2.2px, transparent 2.2px);
+  background-size: 160px 144px;
+  background-position: -4.5px -4.5px, 0 0, 0 0;
+  will-change: transform;
+  animation: p3rWorksLatticeCssDrift 24s linear infinite;
+}
+
+@keyframes p3rWorksLatticeCssDrift {
+  0% {
+    transform: rotate(-11deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(-11deg) translate3d(160px, -144px, 0);
+  }
+}
+
+.p3r-work-screen-wrap {
+  overflow: hidden;
+}
+
+.p3r-work-screen-wrap::after {
+  content: '';
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(195, 244, 255, 0.22) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-20deg);
+  animation: p3rPreviewGlassSheen 7.2s cubic-bezier(0.37, 0, 0.63, 1) 1.4s infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes p3rPreviewGlassSheen {
+  0%, 66% {
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+  94% {
+    transform: translate3d(380%, 0, 0) skewX(-20deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(400%, 0, 0) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.p3r-work-status-dot {
+  display: inline-block;
+  animation: p3rHudPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes p3rHudPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 3. RESUME (/resume — Equip): Active Strip Edge Breath + EQUIP Watermark Drift + Crosshair Pulse */
+.p3r-equip-strip.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--strip-accent, var(--p3-cobalt));
+  animation: p3rEquipEdgeBreath 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes p3rEquipEdgeBreath {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.p3r-equip-navy-wm {
+  will-change: transform;
+  animation: p3rEquipWmDrift 11s ease-in-out infinite;
+}
+
+@keyframes p3rEquipWmDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(26px, -4px, 0);
+  }
+}
+
+.p3r-equip-crosshair {
+  transform-origin: center center;
+  animation: p3rEquipCrossPulse 4.8s ease-in-out infinite;
+}
+
+@keyframes p3rEquipCrossPulse {
+  0%, 100% {
+    opacity: 0.82;
+    transform: rotate(0deg);
+  }
+  50% {
+    opacity: 0.44;
+    transform: rotate(90deg);
+  }
+}
+
+.p3r-equip-inspect-face {
+  animation: p3rEquipFaceBreath 4.8s ease-in-out infinite;
+}
+
+@keyframes p3rEquipFaceBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+/* 4. SOCIAL LINK (/socials): Pure translate3d Character Breathing + Opacity Aura + Star Twinkle */
+.p3r-slink-portrait {
+  backface-visibility: hidden;
+  animation:
+    p3rSlinkCharIn 0.44s var(--ease-pop) 0.14s both,
+    p3rSlinkCharBreath 5.4s ease-in-out 0.66s infinite;
+}
+
+@keyframes p3rSlinkCharBreath {
+  0%, 100% {
+    transform: translate3d(0, var(--char-offset-y, 0px), 0) scale(var(--char-scale, 1));
+  }
+  50% {
+    transform: translate3d(0, calc(var(--char-offset-y, 0px) + 5px), 0) scale(var(--char-scale, 1));
+  }
+}
+
+.p3r-slink-aura {
+  animation: p3rSlinkAuraBreath 6.6s ease-in-out infinite;
+}
+
+@keyframes p3rSlinkAuraBreath {
+  0%, 100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.p3r-rank-stars span.filled.p3r-star-pop {
+  animation:
+    p3rStarPop 0.32s var(--ease-pop) var(--star-delay, 120ms) both,
+    p3rRankStarTwinkle 4.0s ease-in-out calc(var(--star-delay, 120ms) + 0.55s) infinite;
+}
+
+@keyframes p3rRankStarTwinkle {
+  0%, 74%, 100% {
+    opacity: 1;
+  }
+  87% {
+    opacity: 0.58;
+  }
+}
+
+/* Pause ALL infinite subpage idles & particles during route portal transitions for locked 60fps */
+.p3r-portal-layer--incoming .p3r-sub-particles *,
+.p3r-portal-layer--outgoing .p3r-sub-particles *,
+.p3r-portal-layer--incoming .p3r-works-lattice-css,
+.p3r-portal-layer--outgoing .p3r-works-lattice-css,
+.p3r-portal-layer--incoming .p3r-slink-aura,
+.p3r-portal-layer--outgoing .p3r-slink-aura,
+.p3r-portal-layer--incoming .p3r-equip-navy-wm,
+.p3r-portal-layer--outgoing .p3r-equip-navy-wm {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,8 @@ import { P3BadgeIcon, P3NewStamp } from '../components/P3Icons';
 import { TransitionLayerContext } from '../utils/transitionContext';
 
 const CAT_BADGES = ['star', 'evoker', 'diamond'];
+const HAND_MAX_FRAME = 6;
+const HAND_STEP_MS = 34;
 
 const ARCANA_DECK = [
   // Category 0: Honors & Awards (4 items)
@@ -44,24 +46,70 @@ export default function CertsPage({ locale = 'id' }) {
   const tiltRef = useRef(null);
   const auraRef = useRef(null);
   const swapTimerRef = useRef(null);
+  const handRafRef = useRef(0);
+  const handFrameRef = useRef(0);
+
   const [catIdx, setCatIdx] = useState(0);
   const [itemIdx, setItemIdx] = useState(0);
+  const [handOpen, setHandOpen] = useState(false);
+  const [handFrame, setHandFrame] = useState(0);
 
   const currentCat = CERT_CATEGORIES[catIdx];
   const currentItem = currentCat.items[itemIdx] || currentCat.items[0];
   const deckForCat = ARCANA_DECK[catIdx] || ARCANA_DECK[0];
   const currentCard = deckForCat[itemIdx % deckForCat.length] || deckForCat[0];
 
+  // Start closed (180deg = back.webp gripped inside Makoto's 4 fingers, exact P3R COMMU LIST!)
   const [frontSrc, setFrontSrc] = useState(currentCard.src);
-  const [flipAngle, setFlipAngle] = useState(0);
-  const [isIntro, setIsIntro] = useState(true);
+  const [flipAngle, setFlipAngle] = useState(180);
   const prevTargetSrcRef = useRef(currentCard.src);
 
-  // Defer batch Tarot pre-decoding until portal transition settles (0 texture uploads during bloom)
+  // Smoothly animate the 7-frame transparent hand sprite (0=closed grip <-> 6=full open palm)
+  const animateHandTo = (targetOpen) => {
+    if (handRafRef.current) cancelAnimationFrame(handRafRef.current);
+    const targetFrame = targetOpen ? HAND_MAX_FRAME : 0;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      handFrameRef.current = targetFrame;
+      setHandFrame(targetFrame);
+      return;
+    }
+
+    let lastStep = performance.now();
+    const tick = (now) => {
+      if (now - lastStep >= HAND_STEP_MS) {
+        lastStep = now;
+        const cur = handFrameRef.current;
+        if (cur === targetFrame) {
+          handRafRef.current = 0;
+          return;
+        }
+        const next = cur < targetFrame ? cur + 1 : cur - 1;
+        handFrameRef.current = next;
+        setHandFrame(next);
+        if (next === targetFrame) {
+          handRafRef.current = 0;
+          return;
+        }
+      }
+      handRafRef.current = requestAnimationFrame(tick);
+    };
+    handRafRef.current = requestAnimationFrame(tick);
+  };
+
+  // Defer batch Tarot + Makoto sprite sheet + organic water pre-decoding until portal settles (60fps lock)
   useEffect(() => {
     if (role !== 'idle') return undefined;
     const decodeTimer = window.setTimeout(() => {
-      const urls = ['/art/tarot/back.webp', ...ALL_TAROT_CARDS.map((c) => c.src)];
+      const urls = [
+        '/art/awards-water-bg.webp',
+        '/art/awards-makoto-body.webp',
+        '/art/awards-makoto-hand-sheet.webp',
+        '/art/tarot/back.webp',
+        ...ALL_TAROT_CARDS.map((c) => c.src),
+      ];
       urls.forEach((u) => {
         const img = new Image();
         img.decoding = 'async';
@@ -71,62 +119,96 @@ export default function CertsPage({ locale = 'id' }) {
         }
       });
     }, 80);
-    const introTimer = window.setTimeout(() => setIsIntro(false), 540);
     return () => {
       window.clearTimeout(decodeTimer);
-      window.clearTimeout(introTimer);
       if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+      if (handRafRef.current) cancelAnimationFrame(handRafRef.current);
     };
   }, [role]);
 
-  const triggerCardFlip = (nextCard, dir = 1) => {
-    if (!nextCard || nextCard.src === prevTargetSrcRef.current) return;
-    prevTargetSrcRef.current = nextCard.src;
-    if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
-    setIsIntro(false);
-
-    // Continuous GPU-composited 360deg rotation right inside Makoto's grip (Opsi A Murni)
-    setFlipAngle((prev) => prev + dir * 360);
-
-    // Subtle crisp 3D tilt & pulse in place without leaving Makoto's fingers
+  const pulseAuraAndTilt = (dir = 1) => {
     if (tiltRef.current && typeof tiltRef.current.animate === 'function') {
       tiltRef.current.animate(
         [
           { transform: 'rotateZ(0deg) scale(1)' },
-          { transform: `rotateZ(${dir * 3}deg) scale(1.06)`, offset: 0.35 },
+          { transform: `rotateZ(${dir * 3.5}deg) scale(1.07)`, offset: 0.36 },
           { transform: 'rotateZ(0deg) scale(1)' },
         ],
-        { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
+        { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
       );
     }
-
-    // Electric-blue aura flash peaking right at 180deg (168ms)
     if (auraRef.current && typeof auraRef.current.animate === 'function') {
       auraRef.current.animate(
         [
-          { opacity: 0, transform: 'scale(0.66)' },
-          { opacity: 0.92, transform: 'scale(1.22)', offset: 0.35 },
-          { opacity: 0, transform: 'scale(1.34)' },
+          { opacity: 0, transform: 'scale(0.65)' },
+          { opacity: 0.94, transform: 'scale(1.24)', offset: 0.36 },
+          { opacity: 0, transform: 'scale(1.36)' },
         ],
-        { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' }
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
       );
     }
+  };
 
-    // Swap front texture at exact 180deg midpoint (~168ms) while card is face-down showing back.webp
+  // Open Makoto's hand & flip card from back.webp (180deg) -> front Arcana (0deg mod 360)
+  const openHandWithCard = (card, dir = 1) => {
+    if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+    prevTargetSrcRef.current = card.src;
+    setFrontSrc(card.src);
+    setHandOpen(true);
+    animateHandTo(true);
+    setFlipAngle((prev) => {
+      // Snap cleanly from face-down (180 mod 360) to next face-up (0 mod 360)
+      const mod = ((prev % 360) + 360) % 360;
+      if (mod === 180) return prev + dir * 180;
+      return prev + dir * 360;
+    });
+    pulseAuraAndTilt(dir);
+  };
+
+  // Close Makoto's hand & flip card cleanly back to back.webp inside his 4 fingers
+  const closeHand = () => {
+    if (!handOpen) return;
+    if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+    setHandOpen(false);
+    animateHandTo(false);
+    setFlipAngle((prev) => {
+      const mod = ((prev % 360) + 360) % 360;
+      if (mod === 0) return prev - 180;
+      return prev;
+    });
+  };
+
+  // While already open, spin 360deg to reveal newly selected Arcana card
+  const spinToCardWhileOpen = (nextCard, dir = 1) => {
+    if (!nextCard || nextCard.src === prevTargetSrcRef.current) return;
+    prevTargetSrcRef.current = nextCard.src;
+    if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+    setFlipAngle((prev) => prev + dir * 360);
+    pulseAuraAndTilt(dir);
     swapTimerRef.current = window.setTimeout(() => {
       setFrontSrc(nextCard.src);
     }, 168);
   };
 
-  const selectItem = (nextIdx, explicitDir) => {
+  const selectItem = (nextIdx, explicitDir, shouldOpen = false) => {
     const itemsLen = currentCat.items.length;
     const clamped = (nextIdx + itemsLen) % itemsLen;
-    if (clamped === itemIdx) return;
-    const dir = explicitDir ?? (clamped > itemIdx ? 1 : -1);
+    const dir = explicitDir ?? (clamped >= itemIdx ? 1 : -1);
     const nextDeck = ARCANA_DECK[catIdx] || ARCANA_DECK[0];
     const nextCard = nextDeck[clamped % nextDeck.length] || nextDeck[0];
+
     setItemIdx(clamped);
-    triggerCardFlip(nextCard, dir);
+    if (shouldOpen && !handOpen) {
+      openHandWithCard(nextCard, dir);
+    } else if (handOpen) {
+      if (clamped !== itemIdx) {
+        spinToCardWhileOpen(nextCard, dir);
+      }
+    } else {
+      // Hand is closed: update front texture silently while card stays face-down (back.webp)
+      prevTargetSrcRef.current = nextCard.src;
+      setFrontSrc(nextCard.src);
+    }
   };
 
   const switchCat = (nextIdx, explicitDir) => {
@@ -137,14 +219,36 @@ export default function CertsPage({ locale = 'id' }) {
     setCatIdx(idx);
     setItemIdx(0);
     const nextDeck = ARCANA_DECK[idx] || ARCANA_DECK[0];
-    triggerCardFlip(nextDeck[0], dir);
+    if (handOpen) {
+      spinToCardWhileOpen(nextDeck[0], dir);
+    } else {
+      prevTargetSrcRef.current = nextDeck[0].src;
+      setFrontSrc(nextDeck[0].src);
+    }
+  };
+
+  const toggleHandCard = () => {
+    if (handOpen) {
+      playBackSfx();
+      closeHand();
+    } else {
+      playConfirmSfx();
+      openHandWithCard(currentCard, 1);
+    }
   };
 
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' || e.key === 'Backspace') {
         playBackSfx();
-        navigate('/');
+        if (handOpen) {
+          closeHand();
+        } else {
+          navigate('/');
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleHandCard();
       } else if (e.key === 'ArrowLeft') {
         switchCat(catIdx - 1, -1);
       } else if (e.key === 'ArrowRight') {
@@ -152,23 +256,122 @@ export default function CertsPage({ locale = 'id' }) {
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
         playHoverSfx();
-        selectItem(itemIdx + 1, 1);
+        selectItem(itemIdx + 1, 1, false);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         playHoverSfx();
-        selectItem(itemIdx - 1, -1);
+        selectItem(itemIdx - 1, -1, false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [catIdx, itemIdx, currentCat.items.length, navigate]);
+  }, [catIdx, itemIdx, handOpen, currentCat.items.length, navigate]);
+
+  const handShiftPct = ((handFrame * 100) / 7).toFixed(4);
 
   return (
-    <section className="p3r-screen p3r-quest-screen p3r-certs-screen" aria-label="Awards and Certificates">
+    <section
+      className={`p3r-screen p3r-quest-screen p3r-certs-screen${handOpen ? ' is-hand-open' : ''}`}
+      aria-label="Awards and Certificates"
+    >
       <P3Backdrop variant="certs" />
 
+      {/* Authentic P3R / P3RL Right Diagonal Grey Stripe + Wide White Wedge + Giant AWARDS Watermark */}
+      <div className="p3r-certs-white-slash" aria-hidden="true">
+        <span className="p3r-certs-slash-word">AWARDS</span>
+      </div>
+
+      {/* Direct-Child Full-Height Native 1080p Makoto Stage (Centered on PC, Full-Height Behind Cards on Mobile!) */}
+      <div className="p3r-certs-makoto-wrap">
+        <div className="p3r-certs-makoto-stage">
+          {/* Layer 1 (Back): Native 1080p full-body Makoto (960x1080 uncropped sleeves + full cyan hair!) */}
+          <img
+            src={assetUrl('/art/awards-makoto-body.webp')}
+            alt="Makoto Yuki holding Arcana card"
+            className="p3r-certs-makoto-body"
+            width="960"
+            height="1080"
+            decoding="async"
+          />
+
+          {/* Layer 2 (Middle): Live 3D Tarot Card (back.webp while gripped -> flips to Front when hand opens!) */}
+          <button
+            type="button"
+            className={`p3r-certs-card-slot${handOpen ? ' is-open' : ''}`}
+            onClick={toggleHandCard}
+            title={
+              handOpen
+                ? locale === 'id'
+                  ? 'Klik untuk tutup tangan Makoto'
+                  : 'Click to close Makoto hand'
+                : locale === 'id'
+                  ? `Klik untuk buka tangan & lihat ${currentCard.label}`
+                  : `Click to open hand & reveal ${currentCard.label}`
+            }
+            aria-label={handOpen ? 'Close Tarot card' : `Reveal Tarot card (${currentCard.label})`}
+          >
+            <div ref={auraRef} className="p3r-tarot-aura p3r-tarot-aura--grip" aria-hidden="true" />
+            <div className="p3r-tarot-open-float">
+              <div className="p3r-tarot-open-sway">
+                <div ref={tiltRef} className="p3r-tarot-tilt p3r-tarot-tilt--grip">
+                  <div
+                    className="p3r-tarot-card-3d"
+                    style={{ transform: `rotateY(${flipAngle}deg)` }}
+                  >
+                    <div className="p3r-tarot-face p3r-tarot-face--front">
+                      {ALL_TAROT_CARDS.map((card) => (
+                        <img
+                          key={card.src}
+                          src={assetUrl(card.src)}
+                          alt={
+                            card.src === frontSrc
+                              ? `Persona 3 Tarot Card — ${currentCard.label}`
+                              : ''
+                          }
+                          aria-hidden={card.src !== frontSrc}
+                          className={`p3r-cert-arcana-img p3r-cert-arcana-img--grip p3r-tarot-deck-img${
+                            card.src === frontSrc ? ' is-shown' : ''
+                          }`}
+                          width="360"
+                          height="562"
+                          decoding="async"
+                        />
+                      ))}
+                    </div>
+                    <div className="p3r-tarot-face p3r-tarot-face--back" aria-hidden="true">
+                      <img
+                        src={assetUrl('/art/tarot/back.webp')}
+                        alt=""
+                        className="p3r-cert-arcana-img p3r-cert-arcana-img--grip"
+                        width="360"
+                        height="562"
+                        decoding="async"
+                      />
+                      <div className="p3r-tarot-back-glow" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          {/* Layer 3 (Front): 7-frame native 1080p hand-opening sprite sheet (0=closed grip <-> 6=open palm!) */}
+          <div className="p3r-certs-hand-viewport" aria-hidden="true">
+            <img
+              src={assetUrl('/art/awards-makoto-hand-sheet.webp')}
+              alt=""
+              className="p3r-certs-hand-strip"
+              style={{ transform: `translate3d(-${handShiftPct}%, 0, 0)` }}
+              width="4088"
+              height="657"
+              decoding="async"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Foreground Content Layer: Exact Original P3R Tilted Midnight-Navy Quest Slab + Waving AWARDS */}
       <div className="p3r-quest-layout p3r-quest-layout--certs">
-        {/* Tilted Midnight-Navy Credential Ledger (mirrors P3R Quest Ledger) */}
         <div className="p3r-quest-slab p3r-pop-left">
           <div className="p3r-quest-slab-shadow" aria-hidden="true" />
           <div className="p3r-quest-watermark" aria-hidden="true">
@@ -184,7 +387,12 @@ export default function CertsPage({ locale = 'id' }) {
           </div>
 
           <div className="p3r-quest-tabs-row">
-            <button type="button" className="p3r-lr-btn" onClick={() => switchCat(catIdx - 1, -1)} aria-label="Previous">
+            <button
+              type="button"
+              className="p3r-lr-btn"
+              onClick={() => switchCat(catIdx - 1, -1)}
+              aria-label="Previous"
+            >
               <span className="p3r-lr-arrow">◄</span>
               <span className="p3r-lr-letter">L</span>
             </button>
@@ -204,7 +412,12 @@ export default function CertsPage({ locale = 'id' }) {
               ))}
             </div>
 
-            <button type="button" className="p3r-lr-btn" onClick={() => switchCat(catIdx + 1, 1)} aria-label="Next">
+            <button
+              type="button"
+              className="p3r-lr-btn"
+              onClick={() => switchCat(catIdx + 1, 1)}
+              aria-label="Next"
+            >
               <span className="p3r-lr-letter">R</span>
               <span className="p3r-lr-arrow">►</span>
             </button>
@@ -231,12 +444,12 @@ export default function CertsPage({ locale = 'id' }) {
                   onMouseEnter={() => {
                     if (!isActive) {
                       playHoverSfx();
-                      selectItem(idx);
+                      selectItem(idx, undefined, false);
                     }
                   }}
                   onClick={() => {
                     playConfirmSfx();
-                    selectItem(idx);
+                    selectItem(idx, undefined, true);
                   }}
                 >
                   <span className="row-no">{String(idx + 1).padStart(2, '0')}</span>
@@ -259,64 +472,37 @@ export default function CertsPage({ locale = 'id' }) {
                 <div className="p3r-ledger-task-label">{currentCat.subtitle}</div>
                 <p className="p3r-ledger-task-text">{currentItem.sub}</p>
               </div>
-              {currentItem.href && (
-                <a
-                  href={currentItem.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p3r-action-link"
+              <div className="p3r-certs-ledger-actions">
+                <button
+                  type="button"
+                  className={`p3r-cert-reveal-pill${handOpen ? ' is-open' : ''}`}
+                  onClick={toggleHandCard}
                 >
-                  Verify <ArrowUpRight size={14} />
-                </a>
-              )}
+                  {handOpen
+                    ? locale === 'id'
+                      ? 'Tutup Kartu'
+                      : 'Close Hand'
+                    : locale === 'id'
+                      ? 'Buka Kartu ↵'
+                      : 'Reveal Card ↵'}
+                </button>
+                {currentItem.href && (
+                  <a
+                    href={currentItem.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p3r-action-link"
+                  >
+                    Verify <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </div>
             </div>
           )}
         </div>
 
-        {/* Right Side: Silky 60fps GPU-Composited 2-Sided 3D Persona 3 Reload Tarot Card */}
+        {/* Right Side (Desktop Only): Sleek Arcana Info Plate tucked cleanly on bottom-right white wedge */}
         <aside className="p3r-cert-side p3r-pop-card">
-          <div className="p3r-cert-card-stage">
-            <div ref={auraRef} className="p3r-tarot-aura" aria-hidden="true" />
-            <div ref={tiltRef} className="p3r-tarot-tilt">
-              <div
-                className={`p3r-tarot-card-3d${isIntro ? ' p3r-tarot-flip--intro' : ''}`}
-                style={{ transform: `rotateY(${flipAngle}deg)` }}
-              >
-                <div className="p3r-tarot-face p3r-tarot-face--front">
-                  {ALL_TAROT_CARDS.map((card) => (
-                    <img
-                      key={card.src}
-                      src={assetUrl(card.src)}
-                      alt={
-                        card.src === frontSrc
-                          ? `Persona 3 Tarot Card — ${currentCard.label}`
-                          : ''
-                      }
-                      aria-hidden={card.src !== frontSrc}
-                      className={`p3r-cert-arcana-img p3r-tarot-deck-img${
-                        card.src === frontSrc ? ' is-shown' : ''
-                      }`}
-                      width="360"
-                      height="510"
-                      decoding="async"
-                    />
-                  ))}
-                </div>
-                <div className="p3r-tarot-face p3r-tarot-face--back" aria-hidden="true">
-                  <img
-                    src={assetUrl('/art/tarot/back.webp')}
-                    alt=""
-                    className="p3r-cert-arcana-img"
-                    width="360"
-                    height="510"
-                    decoding="async"
-                  />
-                  <div className="p3r-tarot-back-glow" />
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div key={`note-${catIdx}-${itemIdx}`} className="p3r-cert-side-note">
             <div className="p3r-cert-side-tag p3r-pop-plate">{currentCard.label}</div>
             <div className="p3r-cert-side-body p3r-dialogue-slash">
@@ -335,9 +521,13 @@ export default function CertsPage({ locale = 'id' }) {
       <footer className="p3r-equip-guide-footer">
         <div className="p3r-equip-guide-prompt">
           <div className="p3r-equip-guide-desc">
-            {locale === 'id'
-              ? 'Periksa penghargaan nasional, sertifikasi & kartu Arcana'
-              : 'Inspect national awards, credentials & Arcana cards'}
+            {handOpen
+              ? locale === 'id'
+                ? 'Pilih item lain untuk putar kartu, atau tekan Esc untuk menutup tangan'
+                : 'Pick another item to spin the card, or press Esc to close hand'
+              : locale === 'id'
+                ? 'Klik item atau kartu di tangan Makoto untuk membuka Arcana'
+                : 'Click any item or the card in Makoto’s hand to reveal its Arcana'}
           </div>
           <div className="p3r-equip-guide-rule">
             <span>Guide</span>
@@ -345,8 +535,11 @@ export default function CertsPage({ locale = 'id' }) {
           </div>
         </div>
         <div className="p3r-equip-guide-actions">
+          <button type="button" className="p3r-sub-guide-btn" onClick={toggleHandCard}>
+            <b>↵</b> {handOpen ? 'Close' : 'Reveal'}
+          </button>
           <button type="button" className="p3r-sub-guide-btn" onClick={() => switchCat(catIdx + 1)}>
-            <b>L/R</b> Switch Category
+            <b>L/R</b> Switch
           </button>
           <button
             type="button"

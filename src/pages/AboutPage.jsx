@@ -175,7 +175,7 @@ export default function AboutPage({ locale }) {
       style={{ '--hero-accent': hero.accent, '--hero-ghost': hero.ghost }}
       aria-label="Persona 3 Reload Status Screen"
     >
-      <P3Backdrop variant="about" />
+      <P3Backdrop variant="about" accentColor={hero.accent} />
 
       {/* Top-Right Iconic Slanted Dual Pills (mirrors ZL THEURGY / PERSONA ZR) */}
       <div className="p3r-stats-top-pills p3r-pop-right" role="tablist" aria-label="View mode">

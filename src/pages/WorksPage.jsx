@@ -174,8 +174,9 @@ export default function WorksPage({ locale }) {
             ))}
           </div>
 
-          {/* Clipped Indigo Board Surface: Two-Tone Diagonal Split + Velvet Room Lattice + Ghost WORKS Overlay */}
+          {/* Clipped Indigo Board Surface: Two-Tone Diagonal Split + Pure-GPU Velvet Room Lattice + Ghost WORKS Overlay */}
           <div className="p3r-works-board-bg" aria-hidden="true">
+            <div className="p3r-works-lattice-css" />
             <svg
               className="p3r-works-lattice"
               viewBox="0 0 800 860"
@@ -189,38 +190,6 @@ export default function WorksPage({ locale }) {
                 <rect x="2" y="138" width="118" height="22" rx="8" />
                 <path d="M 14 160 L 26 160 L 14 275 L 2 275 Z" />
                 <path d="M 94 160 L 106 160 L 118 275 L 106 275 Z" />
-              </g>
-              {/* Diagonal Lattice Grid Lines + Circular Intersection Dots */}
-              <g transform="rotate(-11 400 430)" stroke="#000030" strokeWidth="2.4" fill="#000030">
-                <line x1="-120" y1="120" x2="960" y2="120" />
-                <line x1="-120" y1="280" x2="960" y2="280" />
-                <line x1="-120" y1="440" x2="960" y2="440" />
-                <line x1="-120" y1="600" x2="960" y2="600" />
-                <line x1="-120" y1="760" x2="960" y2="760" />
-                <line x1="110" y1="-120" x2="110" y2="980" />
-                <line x1="290" y1="-120" x2="290" y2="980" />
-                <line x1="470" y1="-120" x2="470" y2="980" />
-                <line x1="650" y1="-120" x2="650" y2="980" />
-                <circle cx="110" cy="120" r="5" />
-                <circle cx="290" cy="120" r="5" />
-                <circle cx="470" cy="120" r="5" />
-                <circle cx="650" cy="120" r="5" />
-                <circle cx="110" cy="280" r="5" />
-                <circle cx="290" cy="280" r="5" />
-                <circle cx="470" cy="280" r="5" />
-                <circle cx="650" cy="280" r="5" />
-                <circle cx="110" cy="440" r="5" />
-                <circle cx="290" cy="440" r="5" />
-                <circle cx="470" cy="440" r="5" />
-                <circle cx="650" cy="440" r="5" />
-                <circle cx="110" cy="600" r="5" />
-                <circle cx="290" cy="600" r="5" />
-                <circle cx="470" cy="600" r="5" />
-                <circle cx="650" cy="600" r="5" />
-                <circle cx="110" cy="760" r="5" />
-                <circle cx="290" cy="760" r="5" />
-                <circle cx="470" cy="760" r="5" />
-                <circle cx="650" cy="760" r="5" />
               </g>
             </svg>
             <div className="p3r-works-wm-inner">WORKS</div>

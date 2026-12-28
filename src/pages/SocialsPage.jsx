@@ -195,7 +195,7 @@ export default function SocialsPage({ locale = 'id' }) {
         '--slink-aura': meta.aura,
       }}
     >
-      <P3Backdrop variant="socials" />
+      <P3Backdrop variant="socials" accentColor={meta.accent} />
       <div className="p3r-slink-aura" aria-hidden="true" />
       <div className="p3r-slink-white-slash" aria-hidden="true" />
 

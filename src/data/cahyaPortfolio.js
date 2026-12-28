@@ -115,7 +115,7 @@ export const ABOUT_PROFILES = [
     subtitle: "FULL-STACK & CV/NLP",
     arcanaLabel: "I // THE MAGICIAN",
     portraitTag: "ENGINEER // AI & BACKEND",
-    portraitSrc: "/art/p3-arcana-card.jpg",
+    portraitSrc: "/art/p3r-stat-akihiko.webp",
     portraitIsPhoto: false,
     stats: [
       { tag: "ACC", value: "91.3%", color: "#00e5ff" },

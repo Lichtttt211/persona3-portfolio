@@ -2,6 +2,8 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 're
 import { Route, Routes, useLocation } from 'react-router-dom';
 import BgmPlayer from './components/BgmPlayer';
 import P3ClickSpark from './components/P3ClickSpark';
+import P3DayTransition from './components/P3DayTransition';
+import P3IntroSplash from './components/P3IntroSplash';
 import HomeMenu from './pages/HomeMenu';
 import { assetUrl } from './utils/asset';
 import { TransitionLayerContext } from './utils/transitionContext';
@@ -22,21 +24,20 @@ const POSTER_PRECACHE = [
   '/media/p3r-bg-status-poster.jpg',
   '/media/p3r-bg-works-poster.jpg',
   '/media/p3r-bg-equip-poster.jpg',
-  '/media/p3r-bg-awards-poster.jpg',
   '/media/p3r-bg-socials-poster.jpg',
 ];
 
-function RouteView({ location, locale }) {
+function RouteView({ location, locale, onReplayDay }) {
   return (
     <Suspense fallback={<div className="p3-loading-fallback" />}>
       <Routes location={location}>
-        <Route path="/" element={<HomeMenu locale={locale} />} />
+        <Route path="/" element={<HomeMenu locale={locale} onReplayDay={onReplayDay} />} />
         <Route path="/about" element={<AboutPage locale={locale} />} />
         <Route path="/works" element={<WorksPage locale={locale} />} />
         <Route path="/resume" element={<ResumePage locale={locale} />} />
         <Route path="/certs" element={<CertsPage locale={locale} />} />
         <Route path="/socials" element={<SocialsPage locale={locale} />} />
-        <Route path="*" element={<HomeMenu locale={locale} />} />
+        <Route path="*" element={<HomeMenu locale={locale} onReplayDay={onReplayDay} />} />
       </Routes>
     </Suspense>
   );
@@ -52,7 +53,7 @@ function RouteView({ location, locale }) {
      Incoming Home renders cleanly underneath (z-index: 2), while outgoing subpage sits on top
      (z-index: 6) and sweeps cleanly out via a pure-GPU circular arc shrinking into the top-right
      corner (`circle(155% -> 0% at calc(100% - 34px) 30px)` in 350ms, 0 JS per frame!). */
-function AnimatedRoutes({ locale }) {
+function AnimatedRoutes({ locale, onReplayDay }) {
   const location = useLocation();
   const uidRef = useRef(1);
   const outgoingRef = useRef(null);
@@ -206,7 +207,7 @@ function AnimatedRoutes({ locale }) {
               className={`p3r-portal-layer p3r-portal-layer--${layer.role} p3r-portal-dir--${layer.direction}`}
               aria-hidden={isOutgoing ? true : undefined}
             >
-              <RouteView location={layer.location} locale={locale} />
+              <RouteView location={layer.location} locale={locale} onReplayDay={onReplayDay} />
               {showWaterFlood && (
                 <div className="p3r-water-tint-wrap" aria-hidden="true">
                   <svg
@@ -231,9 +232,27 @@ function AnimatedRoutes({ locale }) {
 
 export default function App() {
   const [locale, setLocale] = useState('id');
+  const location = useLocation();
 
-  // Prefetch subpage chunks + tiny HD poster frames once after initial paint for 0ms decode hitch
+  // 3-Act Opening Flow on initial landing/refresh of '/':
+  // Act 1: Moonlight Classroom Intro ('CAHYA PORTOFOLIO') -> white diagonal flash peak
+  // Act 2: Live P3R Day Transition ('Yesterday -> Today') -> diagonal exit wipe
+  // Act 3: Main Home Menu (plus Date HUD click replays Day Transition anytime!)
+  const initialPlayIntro = (() => {
+    if (typeof window === 'undefined') return false;
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return false;
+    return location.pathname === '/';
+  });
+
+  const [showSplash, setShowSplash] = useState(initialPlayIntro);
+  const [showDayTransition, setShowDayTransition] = useState(false);
+  const [homeMounted, setHomeMounted] = useState(() => !initialPlayIntro());
+  const [menuEnterCount, setMenuEnterCount] = useState(() => (initialPlayIntro() ? 0 : 1));
+
+  // Prefetch subpage chunks + tiny HD poster frames once Home mounts for 0ms decode hitch
   useEffect(() => {
+    if (!homeMounted) return undefined;
     const chunkTimer = setTimeout(() => {
       import('./pages/AboutPage');
       import('./pages/WorksPage');
@@ -257,7 +276,12 @@ export default function App() {
       clearTimeout(chunkTimer);
       clearTimeout(posterTimer);
     };
-  }, []);
+  }, [homeMounted]);
+
+  const handleRevealHome = () => {
+    setHomeMounted(true);
+    setMenuEnterCount((c) => c + 1);
+  };
 
   return (
     <main className="p3-app-root">
@@ -265,8 +289,27 @@ export default function App() {
       <BgmPlayer
         locale={locale}
         onToggleLocale={() => setLocale((l) => (l === 'en' ? 'id' : 'en'))}
+        showHud={homeMounted}
+        menuEnterCount={menuEnterCount}
       />
-      <AnimatedRoutes locale={locale} />
+      {homeMounted && (
+        <AnimatedRoutes
+          locale={locale}
+          onReplayDay={() => setShowDayTransition(true)}
+        />
+      )}
+      {showDayTransition && (
+        <P3DayTransition
+          onRevealHome={handleRevealHome}
+          onDone={() => setShowDayTransition(false)}
+        />
+      )}
+      {showSplash && (
+        <P3IntroSplash
+          onPeakWhite={() => setShowDayTransition(true)}
+          onDone={() => setShowSplash(false)}
+        />
+      )}
     </main>
   );
 }
